@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>빛의 편광</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>빛의 편광</h1>
+    <p>자연광이 편광판을 지나면 어떻게 되는지, 편광판을 돌리면 밝기가 어떻게 변하는지 알아보자.
+       <span class="tag">전자기와 양자 66~71쪽</span><span class="tag">이상적인 편광판(흡수 손실 없음)</span></p>
+  </header>
+
+  <div class="layout">
+
+    <!-- ─────────── 무대 ─────────── -->
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="two">(가) 편광판 2개 · 말뤼스 법칙</button>
+        <button class="tab" data-mode="three">(나) 편광판 3개 · 사이에 끼워 넣기</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <!-- ─────────── 조작 패널 ─────────── -->
+    <div class="card panel">
+      <h2>편광판 돌리기</h2>
+
+      <div class="ctl">
+        <div class="top"><span>편광판 2의 편광축 <span class="sym">θ</span></span>
+          <span class="val" id="vT2">60°</span></div>
+        <input type="range" id="sT2" min="0" max="180" step="1" value="60">
+      </div>
+
+      <div class="ctl m" id="ctlM">
+        <div class="top"><span id="labM">가운데 편광판 <span class="sym">θ</span><sub>M</sub></span>
+          <span class="val" id="vTM">45°</span></div>
+        <input type="range" id="sTM" min="0" max="90" step="1" value="45">
+      </div>
+
+      <h2>세기 계산</h2>
+      <div class="calc" id="calc"></div>
+
+      <div class="btnrow">
+        <button class="b pri" id="play">▶ 빛 진행</button>
+        <button class="b" id="rot">⟳ 회전</button>
+        <button class="b" id="reset">↺ 처음</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="cWave" checked> 진동면(파동) 보기</label>
+      <label class="chk"><input type="checkbox" id="cAxis" checked> 편광축 화살표 보기</label>
+      <label class="chk"><input type="checkbox" id="cCmp" checked> 그래프에 편광판 2개 곡선 함께 보기</label>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets">
+        <button class="preset" data-p="two,0,45">(가) <b>θ = 0°</b> · 편광축이 나란함</button>
+        <button class="preset" data-p="two,60,45">(가) <b>θ = 60°</b> · <span class="sym">I</span>₀/8 통과</button>
+        <button class="preset" data-p="two,90,45">(가) <b>θ = 90°</b> · 완전히 차단</button>
+        <button class="preset" data-p="three,90,45">(나) <b>교차 + 가운데 45°</b> · 다시 밝아짐</button>
+        <button class="preset" data-p="three,90,0">(나) <b>교차 + 가운데 0°</b> · 여전히 캄캄함</button>
+      </div>
+    </div>
+
+  <!-- ─────────── 탐구 활동 ─────────── -->
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        (가)에서 <span class="sym">θ</span>를 0°에서 90°까지 바꾸어 보자.
+        <span class="sym">θ</span> = 60°일 때 스크린에 도달하는 빛의 세기는 자연광 세기
+        <span class="sym">I</span><sub>0</sub>의 몇 배인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">편광판 1을 지나면서 세기가 절반이 되어
+          <span class="sym">I</span><sub>1</sub> = <span class="sym">I</span><sub>0</sub>/2 = 50.0 W/m²가 된다.
+          편광판 2에서는 말뤼스 법칙에 따라
+          <span class="sym">I</span> = <span class="sym">I</span><sub>1</sub>cos²60° = 50.0 × 0.25 =
+          <b>12.5 W/m²</b>이므로 <span class="sym">I</span><sub>0</sub>의 <b>1/8배</b>이다.
+          cos60° = 0.5이고 세기는 그 <b>제곱</b>에 비례한다는 점이 핵심이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        자연광이 편광판 1을 지나면 왜 세기가 정확히 <b>절반</b>이 되는가?
+        (편광판 1을 아무리 돌려도 밝기가 변하지 않는 까닭도 함께 설명해 보자.)</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">자연광은 진행 방향에 수직인 <b>모든 방향</b>으로 고르게 진동한다.
+          진동 방향이 편광축과 <span class="sym">φ</span>인 성분은 cos²<span class="sym">φ</span>만큼 통과하는데,
+          <span class="sym">φ</span>를 0°~360°에 대해 평균하면 cos²<span class="sym">φ</span>의 평균값이 <b>1/2</b>이다.
+          그래서 <span class="sym">I</span><sub>1</sub> = <span class="sym">I</span><sub>0</sub>/2이다.
+          모든 방향이 대칭이므로 편광판 1을 돌려도 평균값은 그대로여서 <b>밝기가 변하지 않는다</b>(교과서 66쪽).</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        <b>[오개념 확인]</b> 편광축이 수직으로 교차된 두 편광판 사이는 캄캄하다.
+        여기에 편광판을 <b>하나 더</b> 끼워 넣으면 빛을 더 가리니까 <b>더 어두워져야</b> 하지 않을까?
+        (나) 탭에서 가운데 판을 0° → 45°로 돌려 확인해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">틀린 생각이다. 편광판은 빛을 <b>가리기만 하는 가림막이 아니라</b>,
+          통과한 빛의 <b>진동 방향을 자기 편광축 방향으로 바꾸어 내보내는</b> 소자이다.
+          가운데 판이 0°이면 편광 방향이 그대로 0°여서 90°인 편광판 2를 통과하지 못해 <b>0 W/m²</b>이지만,
+          45°로 돌리면 빛의 진동 방향이 45°가 되어 편광판 2와 이루는 각이 90°가 아닌 <b>45°</b>가 된다.
+          그래서 <span class="sym">I</span> = (<span class="sym">I</span><sub>0</sub>/2)cos²45°cos²45°
+          = 50.0 × 0.5 × 0.5 = <b>12.5 W/m²</b>로 <b>다시 밝아진다</b>.
+          판을 하나 더 넣었는데 밝아지는, 편광의 대표적인 현상이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        낚시할 때 편광 선글라스를 쓰면 물속이 잘 보인다. 또 노트북 화면(LCD)을 편광 선글라스를 쓰고
+        고개를 기울여 보면 화면이 까맣게 변한다. 각각의 까닭은 무엇인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">수면에서 반사된 빛은 대부분 <b>수면과 나란한 방향(수평)</b>으로 편광되어 있다.
+          편광 선글라스의 편광축은 <b>수직</b>이므로 이 수평 편광된 눈부신 반사광이 거의 차단되고
+          (<span class="sym">θ</span> = 90° 상황), 물속에서 나온 빛만 눈에 들어와 물속이 잘 보인다.
+          LCD 화면에서 나오는 빛도 이미 한 방향으로 편광되어 있어서, 고개를 기울여 선글라스의 편광축을
+          화면의 편광 방향과 수직으로 맞추면 <span class="sym">I</span> = 0이 되어 <b>화면이 까맣게 보인다</b>.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        (나)에서 편광판 2를 90°에 고정하고 가운데 판의 각도 <span class="sym">θ</span><sub>M</sub>을
+        0°에서 90°까지 바꾸어 보자. 어느 각도에서 가장 밝고, 그때 세기는 얼마인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">I</span> = (<span class="sym">I</span><sub>0</sub>/2)
+          cos²<span class="sym">θ</span><sub>M</sub>·cos²(90° − <span class="sym">θ</span><sub>M</sub>)
+          = (<span class="sym">I</span><sub>0</sub>/2) cos²<span class="sym">θ</span><sub>M</sub>·sin²<span class="sym">θ</span><sub>M</sub>
+          = (<span class="sym">I</span><sub>0</sub>/8) sin²(2<span class="sym">θ</span><sub>M</sub>) 이다.
+          따라서 2<span class="sym">θ</span><sub>M</sub> = 90°, 즉 <b><span class="sym">θ</span><sub>M</sub> = 45°</b>일 때 최대이고
+          그 값은 <span class="sym">I</span><sub>0</sub>/8 = <b>12.5 W/m²</b>이다.
+          <span class="sym">θ</span><sub>M</sub> = 0°나 90°이면 세기는 0이 된다.</div>
+      </details>
+    </div>
+  </div>
+  </div><!-- /layout -->
+
+  <div class="foot">빛의 편광 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>{const v=x.toFixed(d);return v==='-0.0'?'0.0':v;};
+
+/* ── 3차원 느낌을 주는 투영: 깊이축(+z, 화면 오른쪽 안쪽)의 화면 방향 ──
+   빛의 진행 방향(+x)에서 편광판을 바라보면 +z 는 오른쪽으로 보인다.
+   그래서 정면도(아래쪽 그림)와 무대 그림에서 편광축이 기우는 방향이 일치한다. */
+const DU=[0.55,0];
+const R=78;          // 편광판 반지름(면 위에서의 실제 반지름)
+const HALF=52;       // 편광판이 차지하는 좌우 여유
+const YC=175;        // 광축의 y
+const SX=845;        // 스크린 왼쪽 끝
+const XS=145;        // 광원에서 빛이 나오는 지점
+const I0=100;        // 자연광의 세기 (W/m²)
+const AMP=32;        // 편광판 1 통과 후 전기장 진폭(px)
+const LAM=62;        // 화면상 파장(px)
+
+const st={mode:'two', th2:60, thM:45, wave:true, axis:true, cmp:true,
+          playing:false, rotating:false, phase:0};
+
+/* ══════ 공통 헬퍼 (템플릿) ══════ */
+function arrowA(x,y,len,angleDeg,color,dark,th,hl,hw){
+  th=th||12; hl=hl||20; hw=hw||25;
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function lbl(x,y,main,sub,color,size,anchor){
+  const s=size||22;
+  return `<text x="${x}" y="${y}" fill="${color}" text-anchor="${anchor||'start'}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+function txt(x,y,s,size,color,anchor,weight){
+  return `<text x="${x}" y="${y}" text-anchor="${anchor||'middle'}" font-size="${size||13.5}"
+    font-family="Pretendard, Malgun Gothic, sans-serif" font-weight="${weight||600}" fill="${color||'#8a7c68'}"
+    paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round">${s}</text>`;
+}
+function dbl(x,y,ux,uy,L,color,dark,th,hl,hw){
+  const a=Math.atan2(uy,ux)*180/Math.PI;
+  return arrowA(x,y,L,a,color,dark,th,hl,hw)+arrowA(x,y,L,a+180,color,dark,th,hl,hw);
+}
+
+/* ══════ 투영 ══════ */
+/* 편광판 면 위의 좌표 (d = 깊이축, u = 연직 위) → 화면 좌표 */
+function map(cx,cy,d,u){ return [cx+d*DU[0], cy+d*DU[1]-u]; }
+/* 편광 각도 th(연직에서 잰 각) 방향의 화면 단위벡터와 축소율 */
+function pdir(th){
+  const s=Math.sin(th), c=Math.cos(th);
+  const x=s*DU[0], y=s*DU[1]-c;
+  const m=Math.hypot(x,y);
+  /* k : 진동 화살표·파동의 길이 보정(너무 납작해지지 않도록 완만하게 줄인다) */
+  return {x:x/m, y:y/m, m:m, k:0.55+0.45*m};
+}
+function discPath(cx,cy,r){
+  let p='';
+  for(let i=0;i<=72;i++){
+    const t=i/72*2*Math.PI;
+    const q=map(cx,cy,r*Math.cos(t),r*Math.sin(t));
+    p+=(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1);
+  }
+  return p+' Z';
+}
+
+/* ══════ 편광판 ══════ */
+function polarizer(cx,thDeg){
+  const t=thDeg*Math.PI/180;
+  const ax=[Math.sin(t),Math.cos(t)], pe=[Math.cos(t),-Math.sin(t)];
+  let s='';
+  s+=`<path d="${discPath(cx,YC,R+9)}" fill="#d7dee5" stroke="${OUT}" stroke-width="3"/>`;
+  s+=`<path d="${discPath(cx,YC,R)}" fill="#eaf3fb"/>`;
+  let g='';
+  const sp=13;
+  for(let o=-R+6.5;o<R;o+=sp){
+    const h=Math.sqrt(Math.max(0,R*R-o*o))*0.985;
+    const p1=map(cx,YC,ax[0]*(-h)+pe[0]*o, ax[1]*(-h)+pe[1]*o);
+    const p2=map(cx,YC,ax[0]*( h)+pe[0]*o, ax[1]*( h)+pe[1]*o);
+    g+=`<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}"/>`;
+  }
+  s+=`<g stroke="#5b9bd5" stroke-width="3.3" stroke-linecap="round">${g}</g>`;
+  s+=`<path d="${discPath(cx,YC,R)}" fill="none" stroke="${OUT}" stroke-width="3"/>`;
+  if(st.axis){
+    const d=pdir(t), L=R*0.88*d.m;
+    s+=dbl(cx,YC,d.x,d.y,L,'#2ba39b','#1d7a74',10,17,21);
+  }
+  return s;
+}
+
+/* ══════ 광선·파동 ══════ */
+function raySeg(x0,x1,rel){
+  if(rel<=0.0005) return '';
+  const op=(0.32+0.68*rel).toFixed(2);
+  let s=`<line x1="${x0}" y1="${YC}" x2="${x1}" y2="${YC}" stroke="#f0a92e"
+      stroke-width="5" stroke-linecap="round" opacity="${op}"/>`;
+  const n=Math.max(1,Math.floor((x1-x0)/70));
+  for(let i=1;i<=n;i++){
+    const px=x0+(x1-x0)*(i/(n+1))+16;
+    s+=`<g opacity="${op}">${arrowA(px-14,YC,17,0,'#f5bf55','#d98d1c',0,15,17)}</g>`;
+  }
+  return s;
+}
+function waveSeg(x0,x1,thDeg,amp,rel){
+  if(amp<0.6||rel<=0.0005) return '';
+  const t=thDeg*Math.PI/180;
+  const pv=pdir(t);
+  const dx=pv.x*pv.k, dy=pv.y*pv.k;
+  let pts=[];
+  for(let x=x0;x<=x1+0.01;x+=3){
+    const D=amp*Math.sin(2*Math.PI*(x-st.phase)/LAM);
+    pts.push([x+D*dx, YC+D*dy]);
+  }
+  let d='M '+x0+' '+YC;
+  for(const p of pts) d+=` L ${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+  d+=` L ${x1} ${YC} Z`;
+  let c='M '+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+  for(let i=1;i<pts.length;i++) c+=` L ${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)}`;
+  return `<path d="${d}" fill="#d93a2b" opacity="${(0.10+0.10*rel).toFixed(2)}"/>
+          <path d="${c}" fill="none" stroke="#d93a2b" stroke-width="2.6"
+            stroke-linejoin="round" opacity="${(0.45+0.5*rel).toFixed(2)}"/>`;
+}
+function vibArrows(x0,x1,thDeg,amp,rel){
+  if(amp<0.6||rel<=0.0005) return '';
+  const d=pdir(thDeg*Math.PI/180);
+  const L=amp*d.k;
+  const w=x1-x0, n=Math.max(2,Math.round(w/58));
+  let s='';
+  for(let i=0;i<n;i++){
+    const x=x0+w*(i+0.5)/n;
+    s+=dbl(x,YC,d.x,d.y,L,'#d93a2b','#a52a1e',8,14,18);
+  }
+  return s;
+}
+function star(cx,r){
+  let s='';
+  for(let k=0;k<6;k++){
+    const a=k*30*Math.PI/180;
+    s+=dbl(cx,YC,Math.cos(a),Math.sin(a),r,'#d93a2b','#a52a1e',8,14,18);
+  }
+  return s;
+}
+
+/* ══════ 광원 ══════ */
+function lamp(){
+  return `
+  <rect x="22" y="152" width="76" height="46" rx="10" fill="#4b4b55" stroke="${OUT}" stroke-width="3"/>
+  <g stroke="#7a7a86" stroke-width="3" stroke-linecap="round">
+    <line x1="38" y1="163" x2="38" y2="187"/><line x1="50" y1="163" x2="50" y2="187"/>
+    <line x1="62" y1="163" x2="62" y2="187"/></g>
+  <rect x="94" y="147" width="16" height="56" rx="4" fill="#3a3a44" stroke="${OUT}" stroke-width="3"/>
+  <path d="M 108,142 L 134,126 L 134,224 L 108,208 Z" fill="#5a5a66" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="134" cy="175" rx="8" ry="49" fill="#ffe9a8" stroke="${OUT}" stroke-width="3"/>
+  ${txt(70,232,'광원','13.5','#8a7c68')}`;
+}
+
+/* ══════ 물리 계산 ══════ */
+function config(){
+  const P = st.mode==='two'
+    ? [{cx:312,th:0,name:'편광판 1'},{cx:620,th:st.th2,name:'편광판 2'}]
+    : [{cx:278,th:0,name:'편광판 1'},{cx:472,th:st.thM,name:'가운데 편광판'},{cx:666,th:st.th2,name:'편광판 2'}];
+  const I=[I0], A=[AMP];
+  I.push(I0/2); A.push(AMP);
+  for(let k=1;k<P.length;k++){
+    const c=Math.cos((P[k].th-P[k-1].th)*Math.PI/180);
+    I.push(I[I.length-1]*c*c);
+    A.push(A[A.length-1]*Math.abs(c));
+  }
+  return {P,I,A};
+}
+
+/* ══════ 스크린 ══════ */
+function screenBox(rel){
+  const g=Math.pow(Math.max(0,Math.min(1,rel)),0.62);
+  const mix=(a,b)=>Math.round(a+(b-a)*g);
+  const c1=`rgb(${mix(44,255)},${mix(42,250)},${mix(54,206)})`;
+  const c0=`rgb(${mix(30,222)},${mix(29,204)},${mix(40,128)})`;
+  return `<defs><radialGradient id="spot" cx="46%" cy="50%" r="62%">
+      <stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c0}"/></radialGradient></defs>
+    <rect x="${SX}" y="80" width="112" height="192" rx="6" fill="url(#spot)"
+      stroke="${OUT}" stroke-width="3.5"/>
+    <rect x="${SX+8}" y="88" width="96" height="176" rx="4" fill="none" stroke="#ffffff"
+      stroke-width="1.5" opacity="0.22"/>`;
+}
+
+/* ══════ 정면도 ══════ */
+function frontView(){
+  const FX=162, FY=476, RR=76;
+  const thP = st.mode==='two' ? 0 : st.thM;
+  const th2 = st.th2;
+  const dlt = th2-thP;
+  const c = Math.cos(dlt*Math.PI/180);
+  const dir=(a)=>[Math.sin(a*Math.PI/180), -Math.cos(a*Math.PI/180)];
+  const A=(a)=>Math.atan2(-Math.cos(a*Math.PI/180), Math.sin(a*Math.PI/180))*180/Math.PI;
+  let s='';
+  s+=txt(25,364,'빛이 오는 쪽에서 본 편광판 2','15','#5f574a','start',700);
+  s+=txt(25,384,'점선 = 앞 편광판의 축 · 청록 = 편광판 2의 축','11.5','#9a8a6d','start',500);
+  s+=`<circle cx="${FX}" cy="${FY}" r="${RR}" fill="#eaf3fb" stroke="${OUT}" stroke-width="3"/>`;
+  /* 편광판 2의 격자 */
+  let g='';
+  const d2=dir(th2), p2=[-d2[1],d2[0]];
+  for(let o=-RR+7;o<RR;o+=13){
+    const h=Math.sqrt(Math.max(0,RR*RR-o*o))*0.985;
+    g+=`<line x1="${(FX+d2[0]*(-h)+p2[0]*o).toFixed(1)}" y1="${(FY+d2[1]*(-h)+p2[1]*o).toFixed(1)}"
+             x2="${(FX+d2[0]*( h)+p2[0]*o).toFixed(1)}" y2="${(FY+d2[1]*( h)+p2[1]*o).toFixed(1)}"/>`;
+  }
+  s+=`<g stroke="#5b9bd5" stroke-width="2.6" stroke-linecap="round" opacity="0.85">${g}</g>`;
+  s+=`<circle cx="${FX}" cy="${FY}" r="${RR}" fill="none" stroke="${OUT}" stroke-width="3"/>`;
+  /* 앞 편광판의 축 (점선) */
+  const dp=dir(thP);
+  s+=`<line x1="${(FX-dp[0]*RR).toFixed(1)}" y1="${(FY-dp[1]*RR).toFixed(1)}"
+        x2="${(FX+dp[0]*RR).toFixed(1)}" y2="${(FY+dp[1]*RR).toFixed(1)}"
+        stroke="#9a8a6d" stroke-width="2.2" stroke-dasharray="7 5"/>`;
+  /* 편광판 2 축 (실선, 청록) */
+  s+=`<line x1="${(FX-d2[0]*RR).toFixed(1)}" y1="${(FY-d2[1]*RR).toFixed(1)}"
+        x2="${(FX+d2[0]*RR).toFixed(1)}" y2="${(FY+d2[1]*RR).toFixed(1)}"
+        stroke="#1d7a74" stroke-width="2.6"/>`;
+  /* 각 표시 — 아래쪽 반원에 그려 위쪽 화살표와 겹치지 않게 한다 */
+  const rA=30;
+  const a0=A(thP)+180, a1=A(th2)+180;
+  let dd=a1-a0; while(dd>180)dd-=360; while(dd<-180)dd+=360;
+  if(Math.abs(dd)>2){
+    const p0=[FX+rA*Math.cos(a0*Math.PI/180), FY+rA*Math.sin(a0*Math.PI/180)];
+    const p1=[FX+rA*Math.cos(a1*Math.PI/180), FY+rA*Math.sin(a1*Math.PI/180)];
+    s+=`<path d="M ${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A ${rA} ${rA} 0 0 ${dd>0?1:0} ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}"
+          fill="none" stroke="#b83c17" stroke-width="2.4"/>`;
+    const am=(a0+dd/2)*Math.PI/180;
+    s+=lbl(FX+(rA+20)*Math.cos(am)-11, FY+(rA+20)*Math.sin(am)+7,
+          Math.abs(dlt).toFixed(0)+'°','', '#b83c17',18);
+  }
+  /* 전기장 E 와 투과 성분 */
+  const LE=62;
+  s+=arrowA(FX,FY,LE,Math.atan2(dp[1],dp[0])*180/Math.PI,'#d93a2b','#a52a1e',9,16,20);
+  const sgn = c>=0?1:-1;
+  const LC=LE*Math.abs(c);
+  if(LC>3) s+=arrowA(FX,FY,LC,Math.atan2(d2[1]*sgn,d2[0]*sgn)*180/Math.PI,'#e8562a','#b83c17',11,18,23);
+  /* 투영 점선 */
+  if(LC>3){
+    s+=`<line x1="${(FX+dp[0]*LE).toFixed(1)}" y1="${(FY+dp[1]*LE).toFixed(1)}"
+          x2="${(FX+d2[0]*sgn*LC).toFixed(1)}" y2="${(FY+d2[1]*sgn*LC).toFixed(1)}"
+          stroke="#b83c17" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+  }
+  const pp=[-dp[1],dp[0]];
+  s+=lbl(FX+dp[0]*(LE+8)+pp[0]*16-7, FY+dp[1]*(LE+8)+pp[1]*16+7,'E','','#a52a1e',21);
+  if(LC>14 && Math.abs(Math.sin(dlt*Math.PI/180))>0.12){
+    const tx=Math.max(56,Math.min(284, FX+d2[0]*sgn*(LC+34)));
+    const ty=Math.max(410,Math.min(548, FY+d2[1]*sgn*(LC+34)+6));
+    s+=`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" fill="#b83c17"
+        font-family="Times New Roman, serif" font-style="italic" font-size="18" font-weight="700"
+        paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round">E cos θ</text>`;
+  }
+  s+=txt(FX,572, LC>3 ? '투과하는 성분 = E cos θ → 세기는 그 제곱에 비례'
+                      : '두 편광축이 수직 → 투과 성분이 없다', '13','#7d7263');
+  return s;
+}
+
+/* ══════ 세기 그래프 ══════ */
+const GX0=400, GX1=960, GY0=396, GY1=552;
+function graph(){
+  const half=I0/2;
+  const X=a=>GX0+(a/180)*(GX1-GX0);
+  const Y=v=>GY1-(v/half)*(GY1-GY0);
+  const f2=a=>half*Math.pow(Math.cos(a*Math.PI/180),2);
+  const f3=a=>half*Math.pow(Math.cos(st.thM*Math.PI/180),2)
+                 *Math.pow(Math.cos((a-st.thM)*Math.PI/180),2);
+  const F = st.mode==='two'?f2:f3;
+  const path=fn=>{let d='';for(let a=0;a<=180.001;a+=1.5){
+      const x=X(a),y=Y(fn(a)); d+=(d?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);} return d;};
+  let s='';
+  s+=txt(330,368,'편광판 2의 각도에 따른 투과 세기','15','#5f574a','start',700);
+  /* 격자 */
+  let g='';
+  for(let a=0;a<=180;a+=30) g+=`<line x1="${X(a).toFixed(1)}" y1="${GY0}" x2="${X(a).toFixed(1)}" y2="${GY1}"/>`;
+  for(let v=0;v<=half+0.01;v+=half/4) g+=`<line x1="${GX0}" y1="${Y(v).toFixed(1)}" x2="${GX1}" y2="${Y(v).toFixed(1)}"/>`;
+  s+=`<g stroke="#ece3d0" stroke-width="1.4">${g}</g>`;
+  s+=`<line x1="${GX0}" y1="${GY0-8}" x2="${GX0}" y2="${GY1}" stroke="#a89b86" stroke-width="2.2"/>`;
+  s+=`<line x1="${GX0}" y1="${GY1}" x2="${GX1+8}" y2="${GY1}" stroke="#a89b86" stroke-width="2.2"/>`;
+  for(let a=0;a<=180;a+=30) s+=txt(X(a),GY1+20,a+'','12.5','#8a7c68');
+  for(let v=0;v<=half+0.01;v+=half/4)
+    s+=txt(GX0-9,Y(v)+4,fmt(v,1),'12','#8a7c68','end',500);
+  s+=`<text x="345" y="474" text-anchor="middle" font-size="13" font-weight="700"
+      font-family="Pretendard, Malgun Gothic, sans-serif" fill="#7d7263"
+      transform="rotate(-90 345 474)">세기 I (W/m²)</text>`;
+  s+=txt(680,590,'편광판 2의 편광축 각도 θ (°)','13','#7d7263');
+  /* 비교 곡선 */
+  if(st.mode==='three'&&st.cmp)
+    s+=`<path d="${path(f2)}" fill="none" stroke="#a89b86" stroke-width="2"
+         stroke-dasharray="7 5" opacity="0.8"/>`+
+       txt(X(18),Y(f2(18))-12,'편광판 2개','12','#8a7c68');
+  /* 본 곡선 */
+  s+=`<path d="${path(F)}" fill="none" stroke="#e8562a" stroke-width="3.2" stroke-linejoin="round"/>`;
+  /* 현재 점 */
+  const cx=X(st.th2), cy=Y(F(st.th2));
+  s+=`<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${GY1}"
+        stroke="#b83c17" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  s+=`<line x1="${GX0}" y1="${cy.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}"
+        stroke="#b83c17" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  s+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7" fill="#e8562a" stroke="#b83c17" stroke-width="2.5"/>`;
+  const vy = cy<GY0+26 ? cy+26 : cy-14;
+  s+=txt(Math.max(GX0+46, Math.min(cx, GX1-46)), vy, fmt(F(st.th2),1)+' W/m²','13','#b83c17','middle',700);
+  return s;
+}
+
+/* ══════ 전체 그리기 ══════ */
+function render(){
+  const {P,I,A}=config();
+  const n=P.length;
+  let back='', mid='', front='';
+
+  /* 세기 표시에 단위를 붙일 수 있는지(가장 좁은 구간 기준) */
+  let minW=1e9;
+  for(let i=0;i<=n;i++){
+    const a=(i===0?XS:P[i-1].cx+HALF), b=(i<n?P[i].cx-HALF:SX);
+    minW=Math.min(minW,b-a);
+  }
+  const unit = minW>104 ? ' W/m²' : '';
+  if(!unit) back += txt(28,40,'빛의 세기 단위 : W/m²','12.5','#a89b86','start',600);
+
+  /* 광선 구간 */
+  for(let i=0;i<=n;i++){
+    const x0 = i===0 ? XS : P[i-1].cx+HALF;
+    const x1 = i<n ? P[i].cx-HALF : SX;
+    const rel = I[i]/I0;
+    back += raySeg(x0,x1,rel);
+    if(i===0){
+      back += star((x0+x1)/2, 32);
+      back += txt((x0+x1)/2, 58, '편광되지 않은 빛', '13.5','#8a7c68');
+    }else{
+      const th=P[i-1].th;
+      if(st.wave) back += waveSeg(x0,x1,th,A[i],rel);
+      back += vibArrows(x0,x1,th,A[i],rel);
+      const nm = th===0 ? '수직으로 편광된 빛' : th.toFixed(0)+'° 방향으로 편광된 빛';
+      if(I[i]>=0.05)
+        back += txt((x0+x1)/2, 58, (x1-x0<170? (th===0?'수직 편광':th.toFixed(0)+'° 편광') : nm), '13.5','#8a7c68');
+      else{
+        back += txt((x0+x1)/2, 164, '빛이','14','#a52a1e','middle',700);
+        back += txt((x0+x1)/2, 185, '통과하지 못한다','14','#a52a1e','middle',700);
+      }
+    }
+    /* 세기 표시 */
+    const sub = i===0?'0':String(i);
+    back += `<text x="${((x0+x1)/2).toFixed(1)}" y="248" text-anchor="middle"
+      font-family="Times New Roman, serif" font-size="16" fill="#6b6152"
+      paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"
+      ><tspan font-style="italic">I</tspan><tspan font-size="11" dy="4">${sub}</tspan
+      ><tspan dy="-4"> = ${fmt(I[i],1)}${unit}</tspan></text>`;
+  }
+
+  /* 편광판 */
+  for(let k=0;k<n;k++){
+    mid += polarizer(P[k].cx,P[k].th);
+    front += txt(P[k].cx, 292, P[k].name, '14.5','#5f574a','middle',700);
+    front += txt(P[k].cx, 313, '편광축 '+(P[k].th===0?'수직(0°)':P[k].th.toFixed(0)+'°'), '13','#8a7c68');
+  }
+
+  /* 스크린 */
+  const rel2 = I[n]/(I0/2);
+  mid += screenBox(rel2);
+  front += txt(SX+56, 292, '스크린','14.5','#5f574a','middle',700);
+  front += txt(SX+56, 313, '밝기 '+fmt(rel2*100,1)+' %','13.5','#b83c17','middle',700);
+
+  const divider = `<line x1="20" y1="341" x2="980" y2="341" stroke="${'#e0d6c2'}"
+      stroke-width="2" stroke-dasharray="8 6"/>`;
+
+  stage.innerHTML = lamp()+back+mid+front+divider+frontView()+graph();
+
+  /* ── 패널 ── */
+  $('vT2').textContent = st.th2.toFixed(0)+'°';
+  $('vTM').textContent = st.thM.toFixed(0)+'°';
+  const three = st.mode==='three';
+  $('sTM').disabled = !three;
+  $('ctlM').style.opacity = three ? '1' : '0.4';
+  $('labM').innerHTML = three
+    ? '가운데 편광판 <span class="sym">θ</span><sub>M</sub>'
+    : '가운데 편광판 (3개일 때)';
+
+  const half=I0/2, fin=I[n];
+  const c2=Math.cos((st.th2-(three?st.thM:0))*Math.PI/180);
+  const cm=Math.cos(st.thM*Math.PI/180);
+  let eq, sub;
+  if(!three){
+    eq = `<span class="sym">I</span> = <span class="sym">I</span><sub>1</sub>cos²<span class="sym">θ</span>
+          = ${fmt(half,1)} × cos²${st.th2}° = <b>${fmt(fin,2)}</b> W/m²`;
+    sub = `자연광 <span class="sym">I</span><sub>0</sub> = ${I0} W/m² →
+           편광판 1 통과 후 <span class="sym">I</span><sub>1</sub> =
+           <span class="sym">I</span><sub>0</sub>/2 = ${fmt(half,1)} W/m²<br>
+           cos${st.th2}° = ${fmt(c2,3)} → cos²${st.th2}° = <b>${fmt(c2*c2,3)}</b>`;
+  }else{
+    const d2=st.th2-st.thM;
+    eq = `<span class="sym">I</span> = <span class="sym">I</span><sub>1</sub>cos²<span class="sym">θ</span><sub>M</sub>·cos²(<span class="sym">θ</span>−<span class="sym">θ</span><sub>M</sub>)
+          = <b>${fmt(fin,2)}</b> W/m²`;
+    sub = `${fmt(half,1)} × cos²${st.thM}° × cos²${d2.toFixed(0)}°
+           = ${fmt(half,1)} × ${fmt(cm*cm,3)} × ${fmt(c2*c2,3)}<br>
+           가운데 판 통과 후 <span class="sym">I</span><sub>2</sub> = ${fmt(I[2],2)} W/m²`;
+  }
+  const calc=$('calc');
+  calc.className='calc'+(fin<0.05?' bad':(fin>half*0.6?' good':''));
+  calc.innerHTML=`<div class="eq">${eq}</div><div class="st">${sub}</div>`;
+
+  $('live').innerHTML = `스크린 세기 <b>${fmt(fin,2)} W/m²</b> ·
+      <span class="sym">I</span><sub>0</sub>의 <b>${fmt(fin/I0*100,1)} %</b> ·
+      최대 밝기의 <b>${fmt(rel2*100,1)} %</b>`;
+
+  /* ── 캡션 ── */
+  let cap;
+  if(!three){
+    cap = `<b>(가)</b> 자연광이 편광판 1을 지나면 세기가 <b>절반</b>
+      (<span class="fig">I</span><sub>0</sub>/2 = ${fmt(half,1)} W/m²)이 되고 <b>수직으로 편광</b>된다.
+      편광판 2를 <span class="fig">θ</span> = ${st.th2}° 돌리면 말뤼스 법칙에 따라
+      <span class="fig">I</span> = (<span class="fig">I</span><sub>0</sub>/2)cos²${st.th2}° =
+      <b>${fmt(fin,2)} W/m²</b>가 통과한다.`;
+    if(fin<0.05) cap += ` 두 편광축이 <b>수직</b>이므로 빛이 <b>전혀 통과하지 못한다</b>.`;
+  }else{
+    cap = `<b>(나)</b> 편광판 1(수직) → 가운데 판(${st.thM}°) → 편광판 2(${st.th2}°).
+      가운데 판은 빛을 가리기만 하는 것이 아니라 통과한 빛의 <b>진동 방향을 자기 편광축 쪽으로 바꾸어</b> 내보낸다.
+      그래서 <span class="fig">I</span> = (<span class="fig">I</span><sub>0</sub>/2)cos²${st.thM}°cos²${(st.th2-st.thM).toFixed(0)}°
+      = <b>${fmt(fin,2)} W/m²</b>가 된다.`;
+    if(st.th2===90 && st.thM===45)
+      cap += ` 교차된 두 편광판 사이에 45° 판을 끼우자 <b>다시 밝아졌다</b>
+        (<span class="fig">I</span><sub>0</sub>/8).`;
+  }
+  $('caption').innerHTML = cap;
+}
+
+/* ══════ 애니메이션 ══════ */
+let last=0;
+function loop(ts){
+  if(!st.playing&&!st.rotating){last=0;return;}
+  if(!last)last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){requestAnimationFrame(loop);return;}
+  if(st.playing) st.phase=(st.phase+58*dt)%LAM;
+  if(st.rotating){
+    st.th2=(st.th2+26*dt)%180;
+    $('sT2').value=st.th2.toFixed(0);
+  }
+  render();
+  requestAnimationFrame(loop);
+}
+function kick(){ if((st.playing||st.rotating)&&!last) requestAnimationFrame(loop); }
+
+/* ══════ 이벤트 ══════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); st.mode=t.dataset.mode; render();
+  };
+});
+$('sT2').oninput=e=>{st.th2=+e.target.value;render();};
+$('sTM').oninput=e=>{st.thM=+e.target.value;render();};
+$('cWave').onchange=e=>{st.wave=e.target.checked;render();};
+$('cAxis').onchange=e=>{st.axis=e.target.checked;render();};
+$('cCmp').onchange =e=>{st.cmp =e.target.checked;render();};
+
+$('play').onclick=()=>{
+  st.playing=!st.playing;
+  $('play').textContent = st.playing ? '⏸ 멈춤' : '▶ 빛 진행';
+  kick();
+};
+$('rot').onclick=()=>{
+  st.rotating=!st.rotating;
+  $('rot').textContent = st.rotating ? '⏸ 회전' : '⟳ 회전';
+  kick();
+};
+$('reset').onclick=()=>{
+  st.playing=false; st.rotating=false; last=0;
+  st.th2=60; st.thM=45; st.phase=0;
+  $('play').textContent='▶ 빛 진행'; $('rot').textContent='⟳ 회전';
+  $('sT2').value=60; $('sTM').value=45;
+  render();
+};
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const [m,a,c]=b.dataset.p.split(',');
+    st.rotating=false; $('rot').textContent='⟳ 회전';
+    st.mode=m; st.th2=+a; st.thM=+c;
+    $('sT2').value=st.th2; $('sTM').value=st.thM;
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.mode===m));
+    render(); kick();
+  };
+});
+
+/* 주소 끝에 #three/90/45 처럼 붙이면 그 상황으로 바로 열린다 */
+(function(){
+  const h=decodeURIComponent(location.hash.slice(1)).trim();
+  if(!h) return;
+  const p=h.split(/[\/,\s]+/);
+  if(p[0]==='three'||p[0]==='3'||p[0]==='나') st.mode='three';
+  if(p[0]==='two'  ||p[0]==='2'||p[0]==='가') st.mode='two';
+  if(p[1]!==undefined&&p[1]!==''&&!isNaN(+p[1])){st.th2=Math.max(0,Math.min(180,Math.round(+p[1])));$('sT2').value=st.th2;}
+  if(p[2]!==undefined&&p[2]!==''&&!isNaN(+p[2])){st.thM=Math.max(0,Math.min(90,Math.round(+p[2])));$('sTM').value=st.thM;}
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.mode===st.mode));
+})();
+
+render();
+</script>
+</body>
+</html>

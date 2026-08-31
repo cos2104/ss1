@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전자기 유도</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .btnrow{display:flex;gap:8px;margin-bottom:8px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:6px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent)}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>전자기 유도</h1>
+    <p>코일 근처에서 자석을 움직이면 코일을 지나는 자기 선속이 변하면서 전류가 유도된다.
+       <span class="tag">물리학 Ⅱ-2 · 104~107쪽 연계</span><span class="tag">자석을 직접 드래그!</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <svg id="stage" viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>자석 움직이기</h2>
+      <div class="btnrow">
+        <button class="b pri" id="bIn">▶ 넣기</button>
+        <button class="b pri" id="bOut">◀ 빼기</button>
+        <button class="b pri" id="bOsc">⇄ 왕복</button>
+        <button class="b" id="bStop">⏸</button>
+      </div>
+      <div class="ctl">
+        <div class="top"><span>자석의 속력</span>
+          <span class="val" id="vSpd">보통</span></div>
+        <input type="range" id="sSpd" min="60" max="420" step="20" value="200">
+      </div>
+      <div class="ctl">
+        <div class="top"><span>코일의 감은 수 <span class="sym">N</span></span>
+          <span class="val" id="vN">6 회</span></div>
+        <input type="range" id="sN" min="3" max="12" step="1" value="6">
+      </div>
+      <div class="btnrow">
+        <button class="b" id="bFlip">⇄ 자석 극 뒤집기</button>
+        <button class="b" id="bReset">↺ 초기화</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <h2>패러데이 법칙</h2>
+      <div class="calc">
+        <div class="eq"><span class="sym">V</span> = −<span class="sym">N</span> <span style="font-size:15px">ΔΦ/Δt</span></div>
+        <div class="st">유도 기전력은 <b>감은 수</b>와 <b>자기 선속의 시간적 변화율</b>에 비례한다.<br>
+        자석이 <b>빠르게</b> 움직일수록, 코일을 <b>많이</b> 감을수록 유도 전류가 세다.</div>
+      </div>
+
+      <h2>렌츠 법칙</h2>
+      <div class="calc">
+        <div class="st">유도 전류는 자기 선속의 변화를 <b>방해하는 방향</b>으로 흐른다.<br>
+        자석이 다가오면 밀어내고, 멀어지면 끌어당긴다.</div>
+      </div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        자석을 코일 속에 넣은 채 <b>가만히 있으면</b> 검류계 바늘은 어떻게 되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>0을 가리킨다</b>(전류가 흐르지 않는다). 코일을 지나는 자기 선속이 아무리 커도
+          <b>변하지 않으면</b> 유도 기전력은 생기지 않는다. 유도 전류를 만드는 것은
+          자기 선속의 크기가 아니라 <b>변화</b>이다. 드래그를 멈추고 확인해 보자.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        자석을 빠르게 넣을 때와 천천히 넣을 때 검류계 바늘의 움직임을 비교해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">빠르게 넣을수록 같은 자기 선속 변화가 <b>짧은 시간</b>에 일어나므로
+          ΔΦ/Δt가 커져 바늘이 <b>크게</b> 움직인다. 속력 슬라이더를 바꿔 가며
+          «넣기»를 눌러 비교해 보자.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        N극을 넣을 때와 뺄 때 유도 전류의 방향은 어떻게 다른가? S극을 넣을 때는?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">넣을 때와 뺄 때 유도 전류의 방향은 <b>서로 반대</b>이다.
+          또 N극을 넣을 때와 S극을 넣을 때도 반대이다. 코일은 항상 자석의 운동을
+          <b>방해하는 극</b>을 만든다: N극이 다가오면 마주보는 면이 N극(밀어냄),
+          N극이 멀어지면 S극(끌어당김)이 된다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        자석이 코일을 밀고 당기는 힘을 거슬러 움직이는 동안 자석의 역학적 에너지는 어떻게 되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">유도 전류가 만드는 자기장이 항상 자석의 운동을 방해하므로, 자석을 움직이려면
+          <b>일을 해 주어야</b> 한다. 이 일이 코일의 <b>전기 에너지로 전환</b>된다.
+          흔들이 손전등, 발전기가 모두 이 원리로 역학적 에너지를 전기 에너지로 바꾼다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        스마트폰 무선 충전기에는 자석 대신 무엇이 자기 선속을 변화시킬까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">충전판의 송신 코일에 흐르는 <b>시간에 따라 변하는 전류</b>가 변하는 자기장을 만들고,
+          이 자기장이 스마트폰 속 수신 코일의 자기 선속을 변화시켜 유도 전류가 흐른다.
+          자석을 흔드는 대신 전류를 진동시키는 것이다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">전자기 유도 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>x.toFixed(d);
+
+const CX=470;         // 코일 중심 x
+const CY=180;         // 축 y
+const MXMIN=95, MXMAX=CX;
+
+const st={mx:170, pol:+1, N:6, spd:200,
+  auto:null, dragging:false,
+  phi:0, emf:0, hist:[], t:0, needle:0};
+
+function fluxOf(mx){
+  const d=(CX-mx);
+  return st.pol*st.N*1.0/Math.pow(1+(d/95)*(d/95),1.5);
+}
+
+/* ═════ 그리기 ═════ */
+function magnetSVG(mx){
+  const w=126,h=42;
+  const nRight=st.pol>0;
+  return `<g id="mag" style="cursor:grab">
+   <rect x="${mx-w/2}" y="${CY-h/2}" width="${w/2}" height="${h}" rx="6"
+     fill="${nRight?'#7fb3e8':'#e0655a'}" stroke="${OUT}" stroke-width="3.5"/>
+   <rect x="${mx}" y="${CY-h/2}" width="${w/2}" height="${h}" rx="6"
+     fill="${nRight?'#e0655a':'#7fb3e8'}" stroke="${OUT}" stroke-width="3.5"/>
+   <text x="${mx-w/4}" y="${CY+9}" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">${nRight?'S':'N'}</text>
+   <text x="${mx+w/4}" y="${CY+9}" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">${nRight?'N':'S'}</text>
+  </g>`;
+}
+function render(){
+  let out='';
+  /* 안내선(자석이 미끄러지는 축) */
+  out+=`<line x1="70" y1="${CY}" x2="640" y2="${CY}" stroke="#efe8d9" stroke-width="2" stroke-dasharray="7 6"/>
+   <text x="70" y="${CY-96}" font-size="13.5" fill="#8a7c68">자석을 좌우로 드래그해 보자 ⟷</text>`;
+
+  /* ── 코일(솔레노이드) ──
+     자석이 코일 '안으로' 들어가 보이도록 뒤쪽 반원 → 자석 → 앞쪽 반원 순서로 그린다. */
+  const loops=st.N, RY=50, SPAN=Math.min(196, 30+loops*22);
+  const x0=CX-SPAN/2, x1=CX+SPAN/2;
+  const dxT=loops>1?SPAN/(loops-1):0;
+  /* 코일 안쪽(자석이 지나가는 통로) */
+  out+=`<rect x="${x0}" y="${CY-RY}" width="${SPAN}" height="${2*RY}" fill="#fdf6e8" opacity=".65"/>`;
+  /* 뒤쪽 반원 */
+  for(let i=0;i<loops;i++){
+    const x=x0+i*dxT;
+    out+=`<path d="M ${x} ${CY-RY} A 11 ${RY} 0 0 0 ${x} ${CY+RY}"
+      fill="none" stroke="#c9813a" stroke-width="3.4" stroke-dasharray="7 5" opacity=".5"/>`;
+  }
+  /* 자석 (코일 안쪽에 놓인 것처럼 보인다) */
+  out+=magnetSVG(st.mx);
+  /* 앞쪽 반원 */
+  for(let i=0;i<loops;i++){
+    const x=x0+i*dxT;
+    out+=`<path d="M ${x} ${CY-RY} A 11 ${RY} 0 0 1 ${x} ${CY+RY}"
+      fill="none" stroke="#c9813a" stroke-width="4.6"/>`;
+  }
+  /* ── 코일 끝 → 검류계 배선 (직각으로만 꺾는다) ── */
+  const g={x:CX, y:392, r:50};
+  out+=`<path d="M ${x0} ${CY+RY} L ${x0} ${g.y} L ${g.x-g.r-4} ${g.y}"
+     fill="none" stroke="#8b8071" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+   <path d="M ${x1} ${CY+RY} L ${x1} ${g.y} L ${g.x+g.r+4} ${g.y}"
+     fill="none" stroke="#8b8071" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+  /* 유도 전류 표시 */
+  const cur=-st.needle;   // 부호는 표시용
+  if(Math.abs(st.needle)>3){
+    const up=st.needle>0;
+    out+=`<g transform="translate(${CX},${CY-78})">
+      <path d="M ${up?-34:34} 0 A 34 12 0 0 ${up?1:0} ${up?34:-34} 0"
+        fill="none" stroke="#d93a2b" stroke-width="4"/>
+      <g transform="translate(${up?34:-34},0) rotate(${up?40:140})">
+        <path d="M -3 -7 L 10 0 L -3 7 Z" fill="#d93a2b"/></g>
+      <text x="0" y="-14" text-anchor="middle" font-size="14" font-weight="700" fill="#a52a1e"
+        paint-order="stroke" stroke="#fff" stroke-width="4">유도 전류</text></g>`;
+    /* 렌츠: 코일 왼쪽 면의 극 */
+    const dphi=st.emf!==0?Math.sign(-st.emf):0;  /* emf=-dΦ/dt → dΦ/dt=-emf */
+    const faceN=dphi>0;
+    const op=Math.min(1,Math.abs(st.needle)/22);
+    out+=`<circle cx="${x0-30}" cy="${CY-RY-16}" r="16" fill="${faceN?'#e0655a':'#7fb3e8'}" stroke="${OUT}" stroke-width="2.6" opacity="${op}"/>
+     <text x="${x0-30}" y="${CY-RY-10}" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" opacity="${op}">${faceN?'N':'S'}</text>
+     <text x="${x0-30}" y="${CY-RY-38}" text-anchor="middle" font-size="11.5" fill="#8a7c68" opacity="${op}">코일이 만드는 극</text>`;
+  }
+
+  /* 검류계 */
+  out+=`<circle cx="${g.x}" cy="${g.y}" r="${g.r}" fill="#fffdf7" stroke="${OUT}" stroke-width="3.5"/>`;
+  for(let a=-60;a<=60;a+=15){
+    const rad=(a-90)*Math.PI/180;
+    const r1=g.r-8, r2=a%30===0?g.r-15:g.r-11;
+    out+=`<line x1="${g.x+r1*Math.cos(rad)}" y1="${g.y+r1*Math.sin(rad)}"
+      x2="${g.x+r2*Math.cos(rad)}" y2="${g.y+r2*Math.sin(rad)}" stroke="#8b8071" stroke-width="1.6"/>`;
+  }
+  out+=`<text x="${g.x}" y="${g.y-g.r+24}" text-anchor="middle" font-size="12" fill="#8a7c68">0</text>
+   <text x="${g.x-g.r+18}" y="${g.y-6}" font-size="12" fill="#8a7c68">−</text>
+   <text x="${g.x+g.r-18}" y="${g.y-6}" text-anchor="end" font-size="12" fill="#8a7c68">+</text>`;
+  const na=(st.needle-90)*Math.PI/180;
+  out+=`<line x1="${g.x}" y1="${g.y}" x2="${g.x+(g.r-16)*Math.cos(na)}" y2="${g.y+(g.r-16)*Math.sin(na)}"
+    stroke="#b83c17" stroke-width="4" stroke-linecap="round"/>
+   <circle cx="${g.x}" cy="${g.y}" r="6" fill="#b83c17"/>
+   <text x="${g.x}" y="${g.y+34}" text-anchor="middle" font-size="15" font-weight="800" fill="#5f574a">G</text>
+   <text x="${g.x}" y="${g.y+g.r+24}" text-anchor="middle" font-size="13" fill="#8a7c68">검류계 (유도 전류 측정)</text>`;
+
+  /* ── 그래프 ── */
+  out+=graph(690,26,'코일을 지나는 자기 선속 Φ', st.hist.map(h=>[h.t,h.phi]), '#1d7a74', st.N*1.15);
+  out+=graph(690,246,'유도 기전력 V (= 검류계 눈금)', st.hist.map(h=>[h.t,h.emf]), '#b83c17', 30);
+  stage.innerHTML=out;
+
+  $('vN').textContent=st.N+' 회';
+  const spdName=st.spd<140?'느리게':st.spd<300?'보통':'빠르게';
+  $('vSpd').textContent=spdName;
+  $('live').innerHTML= st.dragging?'드래그 중 — 속도에 따라 바늘이 움직인다!'
+    : st.auto? `자동 이동 중 (${st.auto==='in'?'넣는 중':st.auto==='out'?'빼는 중':'왕복 중'})`
+    : Math.abs(st.needle)<2 ? '자석이 멈추면 자기 선속이 변하지 않아 <b>전류가 흐르지 않는다</b>.'
+    : '';
+  $('caption').innerHTML=`자석이 움직여 코일을 지나는 <b>자기 선속(Φ)이 변하는 동안에만</b> 유도 전류가 흐른다.
+    위 그래프에서 Φ가 <b>가파르게 변할 때</b> 유도 기전력이 커지는 것을 확인해 보자.`;
+}
+
+function graph(gx,gy,title,data,color,ymax){
+  const W=286,H=196,padL=14,padT=34,ih=H-padT-14,iw=W-2*padL;
+  const tNow=st.t, tW=6;
+  let out=`<rect x="${gx}" y="${gy}" width="${W}" height="${H}" rx="10" fill="#fbf8f1" stroke="#e0d6c2"/>
+   <text x="${gx+14}" y="${gy+22}" font-size="13" font-weight="700" fill="#5f574a">${title}</text>
+   <line x1="${gx+padL}" y1="${gy+padT+ih/2}" x2="${gx+W-padL}" y2="${gy+padT+ih/2}" stroke="#cfc4ae" stroke-width="1.4"/>
+   <text x="${gx+W-padL}" y="${gy+padT+ih/2+14}" text-anchor="end" font-size="10.5" fill="#a89b86">시간 →</text>`;
+  if(data.length>1){
+    let d='';
+    for(let i=0;i<data.length;i++){
+      const [t,v]=data[i];
+      if(t<tNow-tW)continue;
+      const X=gx+padL+ (1-(tNow-t)/tW)*iw;
+      const Y=gy+padT+ih/2 - Math.max(-1,Math.min(1,v/ymax))*(ih/2-4);
+      d+=`${d?'L':'M'} ${X.toFixed(1)} ${Y.toFixed(1)} `;
+    }
+    out+=`<path d="${d}" fill="none" stroke="${color}" stroke-width="2.6"/>`;
+  }
+  return out;
+}
+
+/* ═════ 물리 루프 ═════ */
+let last=0, prevPhi=null, oscDir=1;
+function loop(ts){
+  if(!last)last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){ requestAnimationFrame(loop); return; }
+  st.t+=dt;
+
+  /* 자동 이동 */
+  if(st.auto==='in'){
+    st.mx+=st.spd*dt;
+    if(st.mx>=MXMAX){st.mx=MXMAX; st.auto=null;}
+  }else if(st.auto==='out'){
+    st.mx-=st.spd*dt;
+    if(st.mx<=MXMIN){st.mx=MXMIN; st.auto=null;}
+  }else if(st.auto==='osc'){
+    st.mx+=oscDir*st.spd*dt;
+    if(st.mx>=MXMAX){st.mx=MXMAX;oscDir=-1;}
+    if(st.mx<=170){st.mx=170;oscDir=1;}
+  }
+
+  /* 자속·기전력 */
+  const phi=fluxOf(st.mx);
+  if(prevPhi===null)prevPhi=phi;
+  const emfRaw=-(phi-prevPhi)/dt;
+  prevPhi=phi;
+  st.phi=phi;
+  /* 저역 필터로 바늘 안정화 */
+  st.emf=st.emf*0.75+emfRaw*0.25;
+  const target=Math.max(-58,Math.min(58, st.emf*7));
+  st.needle+= (target-st.needle)*Math.min(1,dt*14);
+
+  st.hist.push({t:st.t, phi:st.phi, emf:Math.max(-30,Math.min(30,st.emf*3.6))});
+  while(st.hist.length&&st.hist[0].t<st.t-6.5)st.hist.shift();
+
+  render();
+  requestAnimationFrame(loop);
+}
+
+/* ═════ 드래그 ═════ */
+function svgX(ev){
+  const pt=stage.createSVGPoint();
+  pt.x=ev.clientX; pt.y=ev.clientY;
+  return pt.matrixTransform(stage.getScreenCTM().inverse());
+}
+stage.addEventListener('pointerdown',ev=>{
+  const p=svgX(ev);
+  if(Math.abs(p.x-st.mx)<90&&Math.abs(p.y-CY)<50){
+    st.dragging=true; st.auto=null;
+    stage.setPointerCapture(ev.pointerId);
+  }
+});
+stage.addEventListener('pointermove',ev=>{
+  if(!st.dragging)return;
+  const p=svgX(ev);
+  st.mx=Math.max(MXMIN,Math.min(MXMAX,p.x));
+});
+stage.addEventListener('pointerup',()=>{st.dragging=false;});
+
+/* ═════ 이벤트 ═════ */
+$('bIn').onclick=()=>{st.auto='in';};
+$('bOut').onclick=()=>{st.auto='out';};
+$('bOsc').onclick=()=>{st.auto='osc';oscDir=st.mx<MXMAX-30?1:-1;};
+$('bStop').onclick=()=>{st.auto=null;};
+$('bFlip').onclick=()=>{st.pol=-st.pol;};
+$('bReset').onclick=()=>{
+  st.mx=170;st.pol=1;st.N=6;st.spd=200;st.auto=null;st.hist=[];st.emf=0;st.needle=0;prevPhi=null;
+  $('sN').value=6;$('sSpd').value=200;
+};
+$('sN').oninput=e=>{st.N=+e.target.value;};
+$('sSpd').oninput=e=>{st.spd=+e.target.value;};
+
+render();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

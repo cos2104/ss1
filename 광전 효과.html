@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>광전 효과</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  #stage{display:block;width:100%;height:auto;background:#fff}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:18px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.no{background:#f4f4fb;border-color:#d3d3ec}
+  .calc.no .eq{color:#4c4c96}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>광전 효과</h1>
+    <p>금속 표면에 빛을 비추면 전자가 튀어나온다 — 단, 아무 빛이나 되는 것은 아니다!
+       <span class="tag">물리학 Ⅲ-1 · 136쪽 연계</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <svg id="stage" viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>빛 조절</h2>
+      <div class="ctl">
+        <div class="top"><span>빛의 파장 <span class="sym">λ</span> (진동수)</span>
+          <span class="val" id="vLam">500 nm</span></div>
+        <input type="range" id="sLam" min="180" max="700" step="10" value="500">
+      </div>
+      <div class="ctl">
+        <div class="top"><span>빛의 세기 (광자 수)</span>
+          <span class="val" id="vInt">보통</span></div>
+        <input type="range" id="sInt" min="1" max="10" step="1" value="5">
+      </div>
+
+      <h2>금속판 고르기</h2>
+      <div class="seg" id="segMetal">
+        <button class="segbtn on" data-m="cs">세슘 (일함수 1.9 eV)</button>
+        <button class="segbtn" data-m="na">나트륨 (일함수 2.3 eV)</button>
+        <button class="segbtn" data-m="zn">아연 (일함수 4.3 eV)</button>
+      </div>
+
+      <h2>광양자설로 계산</h2>
+      <div class="calc" id="calc"></div>
+
+      <div class="btnrow">
+        <button class="b" id="reset">↺ 초기화</button>
+      </div>
+      <div class="live" id="live"></div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        진동수가 한계 진동수보다 작은 빛을 아무리 <b>세게</b>(밝게) 비추어도 전자가 나오지 않는 까닭은?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">빛은 에너지 <span class="sym">E</span> = <span class="sym">hf</span> 인 광자의 흐름이고,
+          전자 하나는 광자 <b>하나</b>와만 상호작용한다. 광자 한 개의 에너지가 일함수보다 작으면
+          아무리 광자 수(세기)가 많아도 전자를 떼어낼 수 없다.
+          빛을 파동으로만 보면 설명할 수 없는 결과로, 빛의 <b>입자성</b>의 증거이다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        한계 진동수보다 큰 빛에서 세기를 높이면 무엇이 변하고 무엇이 변하지 않는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">튀어나오는 <b>전자의 수</b>(광전류)는 많아지지만, 전자 하나하나의
+          <b>최대 운동 에너지는 변하지 않는다</b>. 전자의 에너지는 광자 한 개의 에너지,
+          즉 빛의 진동수가 결정하기 때문이다. 시뮬레이션에서 세기를 바꾸며
+          전자의 속력을 관찰해 보자.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        같은 빛(500 nm)을 세슘과 아연에 비추면 결과가 어떻게 다른가? 왜 그럴까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">500 nm 광자의 에너지는 약 2.5 eV이다. 일함수가 1.9 eV인 <b>세슘에서는
+          전자가 방출</b>되지만, 일함수가 4.3 eV인 <b>아연에서는 방출되지 않는다</b>.
+          금속마다 전자를 붙잡는 힘(일함수)이 달라 한계 진동수도 다르다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        그래프에서 직선의 기울기와 가로축 절편은 각각 무엇을 뜻하는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">E</span><sub>k</sub> = <span class="sym">hf</span> − <span class="sym">W</span> 이므로 기울기는
+          금속의 종류와 관계없는 <b>플랑크 상수 <span class="sym">h</span></b>이고, 가로축 절편은
+          <b>한계 진동수 <span class="sym">f</span><sub>0</sub></b>(= <span class="sym">W</span>/<span class="sym">h</span>)이다.
+          금속을 바꾸면 직선이 평행 이동한다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        광전 효과를 이용하는 기술을 두 가지 이상 말해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">디지털카메라·스마트폰의 <b>이미지 센서</b>(빛 신호→전기 신호),
+          <b>태양 전지</b>(빛에너지→전기 에너지), 자동문·가로등의 <b>광센서</b> 등.
+          모두 빛이 전자를 움직이게 하는 성질을 이용한다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">광전 효과 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>x.toFixed(d);
+
+const METAL={cs:{name:'세슘',W:1.9},na:{name:'나트륨',W:2.3},zn:{name:'아연',W:4.3}};
+const st={lam:500,inten:5,metal:'cs',photons:[],electrons:[],acc:0,ecount:0};
+
+function eV(){return 1240/st.lam;}
+function f14(){return 3000/st.lam;}   /* ×10^14 Hz */
+function Ek(){return eV()-METAL[st.metal].W;}
+
+function lamColor(l,b=1){
+  if(l<380){const v=0.55+0.45*(l-180)/200;return `rgba(${Math.round(150*b)},${Math.round(90*b)},${Math.round(220*b)},${v})`;}
+  let r,g,bl;
+  if(l<440){r=-(l-440)/60;g=0;bl=1;}
+  else if(l<490){r=0;g=(l-440)/50;bl=1;}
+  else if(l<510){r=0;g=1;bl=-(l-510)/20;}
+  else if(l<580){r=(l-510)/70;g=1;bl=0;}
+  else if(l<645){r=1;g=-(l-645)/65;bl=0;}
+  else {r=1;g=0;bl=0;}
+  return `rgb(${Math.round(r*255*b)},${Math.round(g*255*b)},${Math.round(bl*255*b)})`;
+}
+
+/* 광자: 물결 화살표 */
+function photonSVG(x,y,ang,col){
+  let d='M 0 0';
+  for(let i=1;i<=24;i++){
+    d+=` L ${i*2.2} ${Math.sin(i*0.9)*4.5}`;
+  }
+  return `<g transform="translate(${x},${y}) rotate(${ang})">
+    <path d="${d}" fill="none" stroke="${col}" stroke-width="2.6"/>
+    <path d="M 52 -6 L 66 0 L 52 6 Z" fill="${col}" transform="translate(0,0)"/>
+  </g>`;
+}
+
+function render(){
+  const m=METAL[st.metal];
+  const ejected=Ek()>0;
+  const col=lamColor(st.lam);
+  let out='';
+
+  /* 램프 */
+  out+=`<g transform="translate(120,66) rotate(35)">
+    <rect x="-46" y="-30" width="86" height="60" rx="10" fill="#8b8071" stroke="${OUT}" stroke-width="3"/>
+    <path d="M 40 -22 L 66 0 L 40 22 Z" fill="#5f574a" stroke="${OUT}" stroke-width="2.5"/>
+  </g>
+  <text x="94" y="30" font-size="13.5" fill="#6b6152">광원 ${st.lam<380?'(자외선)':''}</text>`;
+
+  /* 빛 원뿔 */
+  out+=`<path d="M 170 110 L 355 320 L 240 400 L 130 150 Z" fill="${col}" opacity="${0.06+st.inten*0.012}"/>`;
+
+  /* 광자들 */
+  for(const p of st.photons)
+    out+=photonSVG(p.x,p.y,35,col);
+
+  /* 금속판 */
+  out+=`<g>
+    <rect x="250" y="330" width="330" height="34" rx="6" fill="#c9cdd4" stroke="${OUT}" stroke-width="3.5"/>
+    <rect x="250" y="330" width="330" height="10" rx="5" fill="#e6e9ee"/>
+    <text x="415" y="392" text-anchor="middle" font-size="14.5" font-weight="700" fill="#5f574a">${m.name} 금속판 (일함수 ${fmt(m.W)} eV)</text>
+    <text x="415" y="414" text-anchor="middle" font-size="12.5" fill="#8a7c68">한계 진동수 <tspan font-family="Times New Roman,serif" font-style="italic">f</tspan>₀ = ${fmt(m.W/0.4136,1)}×10¹⁴ Hz</text>
+  </g>`;
+
+  /* 전자들 */
+  for(const e of st.electrons){
+    out+=`<circle cx="${e.x}" cy="${e.y}" r="7" fill="#5b8fd9" stroke="#1c4c96" stroke-width="2"/>
+     <text x="${e.x}" y="${e.y+3.5}" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">e⁻</text>`;
+  }
+
+  /* 방출 불가 안내 */
+  if(!ejected){
+    out+=`<g transform="translate(415,262)">
+      <rect x="-160" y="-26" width="320" height="52" rx="12" fill="#f4f4fb" stroke="#4c4c96" stroke-width="2"/>
+      <text x="0" y="-3" text-anchor="middle" font-size="14.5" font-weight="800" fill="#4c4c96">광자 에너지 &lt; 일함수 → 전자가 나오지 않는다</text>
+      <text x="0" y="17" text-anchor="middle" font-size="12" fill="#6b6b96">아무리 세게 비추어도 소용없다!</text></g>`;
+  }
+
+  /* ── Ek-f 그래프 ── */
+  const gx=660,gy=40,GW=300,GH=330;
+  const fMax=18, EkMax=4.5;
+  const X=f=>gx+40+(f/fMax)*(GW-56);
+  const Y=E=>gy+GH-36-(E/EkMax)*(GH-70);
+  out+=`<rect x="${gx}" y="${gy}" width="${GW}" height="${GH}" rx="12" fill="#fbf8f1" stroke="#e0d6c2"/>
+   <text x="${gx+18}" y="${gy+26}" font-size="13.5" font-weight="800" fill="#5f574a">광전자의 최대 운동 에너지</text>
+   <line x1="${X(0)}" y1="${Y(0)}" x2="${X(fMax)}" y2="${Y(0)}" stroke="#8b8071" stroke-width="1.6"/>
+   <line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${gy+40}" stroke="#8b8071" stroke-width="1.6"/>
+   <text x="${X(fMax)}" y="${Y(0)+18}" text-anchor="end" font-size="11.5" fill="#8a7c68"><tspan font-family="Times New Roman,serif" font-style="italic">f</tspan> (×10¹⁴ Hz)</text>
+   <text x="${gx+16}" y="${gy+46}" font-size="11.5" fill="#8a7c68"><tspan font-family="Times New Roman,serif" font-style="italic">E</tspan><tspan font-size="9" dy="2">k</tspan> (eV)</text>`;
+  for(const ff of [5,10,15])
+    out+=`<line x1="${X(ff)}" y1="${Y(0)}" x2="${X(ff)}" y2="${Y(0)+4}" stroke="#8b8071"/>
+     <text x="${X(ff)}" y="${Y(0)+17}" text-anchor="middle" font-size="10.5" fill="#8a7c68">${ff}</text>`;
+  /* 금속별 직선 */
+  const f0=m.W/0.4136;
+  out+=`<line x1="${X(f0)}" y1="${Y(0)}" x2="${X(fMax)}" y2="${Y(0.4136*fMax-m.W)}" stroke="#b83c17" stroke-width="3"/>
+   <circle cx="${X(f0)}" cy="${Y(0)}" r="5" fill="#b83c17"/>
+   <text x="${X(f0)}" y="${Y(0)+30}" text-anchor="middle" font-size="12" font-weight="700" fill="#b83c17"><tspan font-family="Times New Roman,serif" font-style="italic">f</tspan>₀</text>
+   <text x="${X(fMax)-6}" y="${Y(Math.max(0,0.4136*fMax-m.W))-10}" text-anchor="end" font-size="11.5" fill="#b83c17">기울기 = <tspan font-family="Times New Roman,serif" font-style="italic">h</tspan></text>`;
+  /* 현재 점 */
+  const fx=f14();
+  if(fx<=fMax){
+    const Ey=Math.max(0,Ek());
+    out+=`<circle cx="${X(fx)}" cy="${Y(Ey)}" r="7" fill="${ejected?'#1d7a74':'#8a8ac0'}" stroke="#fff" stroke-width="2.4"/>
+     <line x1="${X(fx)}" y1="${Y(0)}" x2="${X(fx)}" y2="${Y(Ey)}" stroke="#cfc4ae" stroke-dasharray="3 4"/>`;
+  }
+  stage.innerHTML=out;
+
+  /* 패널 */
+  $('vLam').textContent=st.lam+' nm';
+  $('vInt').textContent=st.inten<=3?'약하게':st.inten<=7?'보통':'세게';
+  const calc=$('calc');
+  if(ejected){
+    calc.className='calc';
+    calc.innerHTML=`
+      <div class="eq"><span class="sym">E</span><sub>k</sub> = <span class="sym">hf</span> − <span class="sym">W</span> = ${fmt(eV(),2)} − ${fmt(m.W,1)} = <b>${fmt(Ek(),2)} eV</b></div>
+      <div class="st">광자 1개의 에너지 <span class="sym">hf</span> = ${fmt(eV(),2)} eV
+       (<span class="sym">f</span> = ${fmt(f14(),1)}×10¹⁴ Hz)<br>전자가 방출된다! 세기를 높이면 <b>더 많이</b> 나온다.</div>`;
+  }else{
+    calc.className='calc no';
+    calc.innerHTML=`
+      <div class="eq"><span class="sym">hf</span> = ${fmt(eV(),2)} eV &lt; <span class="sym">W</span> = ${fmt(m.W,1)} eV</div>
+      <div class="st">광자 1개의 에너지가 일함수보다 작다.<br><b>전자가 방출되지 않는다.</b> (세기와 무관!)</div>`;
+  }
+  $('live').innerHTML= ejected
+    ? `초당 방출 전자 수 ∝ 빛의 세기 · 전자의 속력 ∝ √(<span class="sym">hf</span>−<span class="sym">W</span>)`
+    : `파장을 짧게(진동수를 크게) 하거나 일함수가 작은 금속으로 바꿔 보자.`;
+  $('caption').innerHTML=`빛은 에너지 <span class="sym" style="font-size:16px">E</span> = <span class="sym" style="font-size:16px">hf</span> 인
+    <b>광자</b>의 흐름이다. 광자 하나의 에너지가 금속의 <b>일함수</b>보다 클 때만 전자가 방출되며,
+    남은 에너지가 광전자의 운동 에너지가 된다. — 아인슈타인의 광양자설`;
+}
+
+/* ═════ 입자 루프 ═════ */
+let last=0;
+function loop(ts){
+  if(!last)last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+
+  /* 광자 생성 */
+  st.acc+=dt*st.inten*2.2;
+  while(st.acc>=1){
+    st.acc-=1;
+    const t0=Math.random();
+    st.photons.push({x:150+t0*60, y:100+t0*40, sx:150+t0*60, sy:100+t0*40});
+  }
+  const SP=240, ang=35*Math.PI/180;
+  for(const p of st.photons){
+    p.x+=Math.cos(ang)*SP*dt;
+    p.y+=Math.sin(ang)*SP*dt;
+    if(p.y>=322){
+      p.dead=true;
+      if(Ek()>0){
+        const v=60+Math.sqrt(Ek())*110;
+        const th=-Math.PI/2+ (Math.random()-0.5)*1.1;
+        st.electrons.push({x:p.x+10,y:326,vx:Math.cos(th)*v,vy:Math.sin(th)*v});
+      }
+    }
+  }
+  st.photons=st.photons.filter(p=>!p.dead);
+  for(const e of st.electrons){
+    e.x+=e.vx*dt; e.y+=e.vy*dt;
+    if(e.y<20||e.x>640||e.x<20)e.dead=true;
+  }
+  st.electrons=st.electrons.filter(e=>!e.dead);
+
+  render();
+  requestAnimationFrame(loop);
+}
+
+$('sLam').oninput=e=>{st.lam=+e.target.value;st.electrons=[];};
+$('sInt').oninput=e=>{st.inten=+e.target.value;};
+document.querySelectorAll('#segMetal .segbtn').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#segMetal .segbtn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); st.metal=b.dataset.m; st.electrons=[];
+  };
+});
+$('reset').onclick=()=>{
+  st.lam=500;st.inten=5;st.metal='cs';st.photons=[];st.electrons=[];
+  $('sLam').value=500;$('sInt').value=5;
+  document.querySelectorAll('#segMetal .segbtn').forEach(x=>
+    x.classList.toggle('on',x.dataset.m==='cs'));
+};
+
+render();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

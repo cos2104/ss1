@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로런츠 힘과 사이클로트론</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>로런츠 힘과 사이클로트론</h1>
+    <p>자기장 속에서 운동하는 전하가 받는 힘을 살펴보고, 그 힘으로 입자를 가속하는 장치를 알아보자.
+       <span class="tag">전자기와 양자 24~27쪽</span><span class="tag">비상대론적 근사</span><span class="tag">중력·복사 무시</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="a">(가) 자기장 속 대전 입자의 원운동</button>
+        <button class="tab" data-mode="b">(나) 사이클로트론</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+
+      <!-- ══════════ (가) 패널 ══════════ -->
+      <div id="pa">
+        <h2>전하와 자기장</h2>
+        <div class="seg" style="margin-bottom:12px">
+          <button class="segbtn on" id="gPos">전하의 부호 &nbsp;<b>양(+)</b></button>
+          <button class="segbtn" id="gNeg">전하의 부호 &nbsp;<b>음(−)</b></button>
+        </div>
+        <div class="seg" style="margin-bottom:14px">
+          <button class="segbtn on" id="gIn">자기장 &nbsp;<b>⊗ 화면 안으로</b></button>
+          <button class="segbtn" id="gOut">자기장 &nbsp;<b>⊙ 화면 밖으로</b></button>
+        </div>
+
+        <div class="ctl">
+          <div class="top"><span>전하량 <span class="sym">q</span></span><span class="val" id="vQ">1 e</span></div>
+          <input type="range" id="sQ" min="1" max="3" step="1" value="1">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>질량 <span class="sym">m</span></span><span class="val" id="vM">1 m<sub>p</sub></span></div>
+          <input type="range" id="sM" min="1" max="4" step="1" value="1">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>속력 <span class="sym">v</span></span><span class="val" id="vV">1.0</span></div>
+          <input type="range" id="sV" min="0.4" max="2.4" step="0.1" value="1.0">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>자기장 <span class="sym">B</span></span><span class="val" id="vB">0.20 T</span></div>
+          <input type="range" id="sB" min="0.08" max="0.50" step="0.01" value="0.20">
+        </div>
+
+        <h2>계산</h2>
+        <div class="calc" id="cR"></div>
+        <div class="calc good" id="cT"></div>
+        <div class="calc" id="cF"></div>
+
+        <div class="btnrow">
+          <button class="b pri" id="playA">▶ 돌려 보기</button>
+          <button class="b" id="resetA">↺ 처음으로</button>
+        </div>
+        <div class="live" id="liveA"></div>
+
+        <label class="chk"><input type="checkbox" id="cOrbit" checked> 원 궤도 안내선 보기</label>
+        <label class="chk"><input type="checkbox" id="cThree" checked> 세 위치의 힘·속도 보기(그림 Ⅰ-17)</label>
+        <label class="chk"><input type="checkbox" id="cTrail" checked> 지나온 궤적 남기기</label>
+
+        <h2>상황 불러오기</h2>
+        <div class="presets">
+          <button class="preset" data-a="1,1,1.0,0.20,1,1">기본 <b>양성자</b> · <span class="sym">v</span>=1.0×10⁶ · <span class="sym">B</span>=0.20 T</button>
+          <button class="preset" data-a="1,1,2.0,0.20,1,1"><b>속력만 2배</b> → 반지름 2배, 주기는 그대로</button>
+          <button class="preset" data-a="1,1,1.0,0.40,1,1"><b>자기장만 2배</b> → 반지름·주기 모두 절반</button>
+          <button class="preset" data-a="1,1,1.0,0.20,-1,1"><b>음(−)전하</b> → 회전 방향이 반대</button>
+          <button class="preset" data-a="2,4,1.0,0.20,1,1"><b>알파 입자</b>(<span class="sym">q</span>=2e, <span class="sym">m</span>=4m<sub>p</sub>)</button>
+          <button class="preset" data-a="1,1,1.0,0.20,1,-1"><b>자기장 ⊙</b>(화면 밖) → 방향 반대</button>
+        </div>
+      </div>
+
+      <!-- ══════════ (나) 패널 ══════════ -->
+      <div id="pb" style="display:none">
+        <h2>사이클로트론 조작</h2>
+        <div class="ctl">
+          <div class="top"><span>가속 전압 <span class="sym">V</span></span><span class="val" id="vV2">20 kV</span></div>
+          <input type="range" id="sV2" min="5" max="60" step="1" value="20">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>자기장 <span class="sym">B</span></span><span class="val" id="vB2">0.60 T</span></div>
+          <input type="range" id="sB2" min="0.20" max="1.20" step="0.05" value="0.60">
+        </div>
+        <div class="live" style="margin-top:2px">가속되는 입자는 <b>양성자</b>, 인출 반지름
+          <span class="sym">R</span> = <b>28 cm</b>로 고정한다.</div>
+
+        <h2>계산</h2>
+        <div class="calc" id="cV2"></div>
+        <div class="calc good" id="cK2"></div>
+        <div class="calc" id="cN2"></div>
+
+        <div class="btnrow">
+          <button class="b pri" id="playB">▶ 가속 시작</button>
+          <button class="b" id="resetB">↺ 처음으로</button>
+        </div>
+        <div class="live" id="liveB"></div>
+
+        <label class="chk"><input type="checkbox" id="cFast"> 빠르게 보기(×3)</label>
+        <label class="chk"><input type="checkbox" id="cFB" checked> 자기력 <span class="sym">F</span><sub>B</sub> 화살표 보기</label>
+
+        <h2>상황 불러오기</h2>
+        <div class="presets">
+          <button class="preset" data-b="20,0.60">기본 <b>20 kV</b> · <b>0.60 T</b></button>
+          <button class="preset" data-b="40,0.60"><b>전압 2배</b> → 가속 횟수 절반, 최종 에너지는 그대로</button>
+          <button class="preset" data-b="20,1.20"><b>자기장 2배</b> → 최종 에너지 4배</button>
+          <button class="preset" data-b="10,0.40"><b>약한 자기장</b> → 큰 궤도, 낮은 에너지</button>
+        </div>
+      </div>
+
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        (가)에서 자기장 <span class="sym">B</span>만 0.20 T → 0.40 T로 <b>2배</b>로 하면
+        반지름 <span class="sym">r</span>와 주기 <span class="sym">T</span>는 각각 어떻게 되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">r</span> = <span class="sym">mv</span>/<span class="sym">qB</span>,
+          <span class="sym">T</span> = 2π<span class="sym">m</span>/<span class="sym">qB</span> 에서
+          둘 다 <span class="sym">B</span>에 <b>반비례</b>하므로 모두 <b>절반</b>이 된다.
+          양성자·<span class="sym">v</span> = 1.0×10⁶ m/s 조건에서 <span class="sym">r</span>는 5.22 cm → 2.61 cm,
+          <span class="sym">T</span>는 0.328 μs → 0.164 μs로 줄어든다. 시뮬레이션의 원이 작아지면서
+          도는 속도(회전수)는 2배로 빨라진다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        이번에는 속력 <span class="sym">v</span>만 1.0×10⁶ → 2.0×10⁶ m/s로 <b>2배</b>로 해 보자.
+        반지름과 주기는 각각 어떻게 되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">반지름은 <span class="sym">r</span> = <span class="sym">mv</span>/<span class="sym">qB</span> 에서
+          <span class="sym">v</span>에 비례하므로 5.22 cm → <b>10.44 cm로 2배</b>가 되지만,
+          주기 <span class="sym">T</span> = 2π<span class="sym">m</span>/<span class="sym">qB</span> 에는
+          <span class="sym">v</span>가 들어 있지 않으므로 <b>0.328 μs 그대로</b>이다.
+          빨라진 만큼 정확히 그 비율로 더 긴 원둘레(2π<span class="sym">r</span>)를 돌기 때문이다.
+          사이클로트론은 바로 이 성질 덕분에 <b>일정한 진동수의 교류 전압</b>으로 계속 가속할 수 있다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        자기력(로런츠 힘)이 계속 작용하니 입자의 <b>속력이 점점 빨라진다</b>고 생각하기 쉽다.
+        정말 그럴까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>아니다.</b> 로런츠 힘은 <span class="sym">F</span> = <span class="sym">qv</span>×<span class="sym">B</span>
+          이므로 <b>항상 속도와 수직</b>이다. 힘과 이동 방향이 수직이면 한 일
+          <span class="sym">W</span> = <span class="sym">Fs</span>cos90° = <b>0</b>이므로
+          운동 에너지가 변하지 않는다. 즉 자기력은 <b>속력은 그대로 두고 운동 방향만 바꾸는</b>
+          구심력 역할만 한다. (가)에서 아무리 오래 돌려도 속력 표시가 변하지 않는 것을 확인해 보자.
+          (나)의 사이클로트론에서 속력을 키우는 것은 자기력이 아니라 <b>틈(gap)의 전기장</b>(주황 화살표)이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        태양에서 날아온 대전 입자가 지구에 곧장 도달하지 못하고 극지방 상공에서 오로라를 만든다.
+        로런츠 힘으로 어떻게 설명할 수 있는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">지구 자기장 속으로 들어온 대전 입자는 자기장에 수직인 속도 성분 때문에
+          로런츠 힘을 받아 <b>원운동</b>을 하고, 자기장에 나란한 속도 성분은 그대로 유지되어
+          결국 <b>자기력선을 감아 도는 나선 운동</b>을 한다. 그래서 입자는 자기력선을 따라
+          극지방으로 끌려가 대기와 충돌하며 오로라를 만든다. 같은 원리로 사이클로트론에서 만든
+          방사성 동위원소(예: F-18)는 PET 검사에, 질량 분석기는
+          <span class="sym">r</span> = <span class="sym">mv</span>/<span class="sym">qB</span> 를 이용해
+          질량이 다른 이온을 갈라내는 데 쓰인다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        (나)에서 가속 전압 <span class="sym">V</span>를 20 kV → 40 kV로 2배로 하면
+        최종 운동 에너지는 2배가 될까? 자기장 <span class="sym">B</span>를 2배로 하면 어떻게 될까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">최종 에너지는 인출 반지름 <span class="sym">R</span>에서 결정되므로
+          <span class="sym">K</span><sub>max</sub> = (<span class="sym">qBR</span>)²/2<span class="sym">m</span> 이다.
+          <b><span class="sym">V</span>는 이 식에 없다.</b> 따라서 전압을 2배로 해도 최종 에너지는
+          1.35 MeV 그대로이고, 대신 가속 횟수가 67회 → 33회로 <b>절반</b>이 되어 더 빨리 도달할 뿐이다.
+          반면 <span class="sym">B</span>를 2배로 하면 <span class="sym">K</span><sub>max</sub>는
+          <b>4배</b>(1.35 MeV → 5.39 MeV)가 된다. 사이클로트론의 성능은 전압이 아니라
+          <b>자기장의 세기와 통의 크기</b>가 결정한다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">로런츠 힘과 사이클로트론 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   ★ SVG 좌표계 검산 (STYLE_GUIDE 4장)
+   SVG는 y축이 아래로 증가한다. 실제 물리 좌표(y 위)와 반대다.
+
+   자기장이 화면 안으로(−z), 양전하(q>0)가 오른쪽(+x)으로 갈 때
+     F = q v×B = q (v x̂) × (−B ẑ) = qvB · ( −(x̂×ẑ) ) = qvB · (+ŷ)
+   → 실제 좌표에서 위쪽(+y_real).
+   → SVG에서는 y가 감소하는 방향, 즉 "화면 위쪽"이다.
+
+   원의 중심은 힘의 방향에 있으므로 입자가 원의 아래쪽에서 오른쪽으로
+   갈 때 중심은 위에 있다. 즉 화면에서 보면 6시 → 3시 → 12시 →
+   9시 순서, **반시계 방향**으로 돈다.  (교과서 그림 Ⅰ-17과 일치 ✔)
+
+   SVG 각 φ 로 위치를 P = C + r(cos φ, sin φ) 라 두면
+     φ가 커질수록 화면에서 시계 방향이다.
+   따라서 화면 반시계(= 양전하 + ⊗) 는 φ가 **감소**하는 방향이다.
+     s = sign(q) × (B가 ⊗이면 +1, ⊙이면 −1)
+     φ(t) = φ0 − s·ω·t ,  ω = |q|B/m
+     속도 방향 ∝ ( s·sin φ , −s·cos φ )
+     힘  방향 = 중심 쪽 = 각도 (φ + 180°)
+   SVG 원호(A) 명령의 sweep-flag 는 1이 화면 시계 방향이므로
+   화면 반시계(s=+1)일 때 sweep = 0 이다.
+   ══════════════════════════════════════════════════════════════════ */
+
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>{const v=x.toFixed(d);return v==='-0.0'?'0.0':v;};
+
+/* 물리 상수 */
+const E=1.602e-19, MP=1.673e-27, MEV=1.602e-13;
+
+/* 수평 화살표 (len<0 이면 왼쪽) */
+function arrowH(x,y,len,color,dark,th=13,hl=22,hw=27){
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+/* 임의 각도 화살표 (angleDeg: SVG 기준, 0=오른쪽, 90=아래) */
+function arrowA(x,y,len,angleDeg,color,dark,th=12,hl=20,hw=25){
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+/* 물리 기호 라벨 (흰 테두리로 배경과 분리) */
+function lbl(x,y,main,sub,color,size){
+  const s=size||22;
+  return `<text x="${x}" y="${y}" fill="${color}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+/* 가운데 정렬 기호 라벨 */
+function sym(x,y,main,sub,color,size,anchor){
+  const s=size||21;
+  return `<text x="${x}" y="${y}" fill="${color}" text-anchor="${anchor||'middle'}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.6}" dy="${s*0.25}" font-style="normal">${sub}</tspan>`:''}</text>`;
+}
+/* 한글 라벨 */
+function ko(x,y,t,color,size,anchor,weight){
+  return `<text x="${x}" y="${y}" fill="${color||'#6b6152'}" text-anchor="${anchor||'start'}"
+   font-family="Pretendard,Malgun Gothic,sans-serif" font-size="${size||13}" font-weight="${weight||600}"
+   paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${t}</text>`;
+}
+/* 지수 표기 */
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const supf=n=>String(n).split('').map(c=>SUP[c]||c).join('');
+function sci(x,d){
+  d=(d===undefined)?2:d;
+  if(!isFinite(x)||x===0)return '0';
+  const e=Math.floor(Math.log10(Math.abs(x)));
+  const m=x/Math.pow(10,e);
+  return `${m.toFixed(d)}×10${supf(e)}`;
+}
+/* 인셋 틀 */
+function inset(x,y,w,h,title){
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"
+      fill="#fffdf7" stroke="#e0d6c2" stroke-width="2"/>
+    <rect x="${x+15}" y="${y+15}" width="5" height="15" rx="2.5" fill="#e8562a"/>
+    <text x="${x+27}" y="${y+28}" font-family="Pretendard,Malgun Gothic,sans-serif"
+      font-size="14.5" font-weight="700" fill="#8a5a3a">${title}</text>
+    <line x1="${x+15}" y1="${y+40}" x2="${x+w-15}" y2="${y+40}" stroke="#eadfc9" stroke-width="1.5"/>`;
+}
+/* 균일 자기장 기호 격자 */
+function fieldGrid(x0,y0,x1,y1,step,into,col){
+  let o='';
+  const nx=Math.max(1,Math.floor((x1-x0)/step)), ny=Math.max(1,Math.floor((y1-y0)/step));
+  const ox=x0+((x1-x0)-nx*step)/2+step/2, oy=y0+((y1-y0)-ny*step)/2+step/2;
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){
+    const x=+(ox+i*step).toFixed(1), y=+(oy+j*step).toFixed(1);
+    o+=`<circle cx="${x}" cy="${y}" r="8.5" fill="none" stroke="${col}" stroke-width="1.9"/>`;
+    o+= into
+      ? `<path d="M ${x-5.1} ${y-5.1} L ${x+5.1} ${y+5.1} M ${x+5.1} ${y-5.1} L ${x-5.1} ${y+5.1}"
+           stroke="${col}" stroke-width="1.9" stroke-linecap="round"/>`
+      : `<circle cx="${x}" cy="${y}" r="3.1" fill="${col}"/>`;
+  }
+  return o;
+}
+/* 오른손 (손바닥이 보이는 쪽 = 로런츠 힘의 방향) */
+function handRight(cx,cy,sc,rot){
+  const SK='#f7d6b6', SKD='#e0b593';
+  const fg=(x,top,w)=>`<rect x="${x}" y="${top}" width="${w}" height="${-58-top}" rx="${w/2}"
+      fill="${SK}" stroke="${OUT}" stroke-width="3"/>`;
+  return `<g transform="translate(${cx},${cy}) rotate(${rot}) scale(${sc})">
+    <path d="M 30,-30 L 80,-58" fill="none" stroke="${OUT}" stroke-width="26" stroke-linecap="round"/>
+    <path d="M 30,-30 L 80,-58" fill="none" stroke="${SK}" stroke-width="20" stroke-linecap="round"/>
+    ${fg(-33,-110,14)}${fg(-17.5,-129,15)}${fg(-1.5,-136,15)}${fg(14.5,-126,15)}
+    <rect x="-34" y="-76" width="70" height="84" rx="18" fill="${SK}" stroke="${OUT}" stroke-width="3.2"/>
+    <path d="M -19,-54 Q -7,-32 -15,-8" fill="none" stroke="${SKD}" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M 7,-58 Q 17,-34 9,-10" fill="none" stroke="${SKD}" stroke-width="2.6" stroke-linecap="round"/>
+  </g>`;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   상태
+   ══════════════════════════════════════════════════════════════════ */
+const st={
+  mode:'a', playing:false,
+  /* (가) */
+  sign:1, Bin:1, qn:1, mn:1, v6:1.0, B:0.20,
+  phi:Math.PI/2, trail:0, tA:0, tsA:4e-7,
+  showOrbit:true, showThree:true, showTrail:true,
+  /* (나) */
+  Vkv:20, B2:0.60,
+  k:1, phase:'gap', arcP:0, gapT:0, done2:false,
+  fast:false, showFB:true
+};
+
+/* 화면 배율 */
+const BASE_S=1800, RMAX=200, RMIN=16;      // (가) px/m
+const FA={x:16,y:16,w:636,h:454};
+const TSA=4.0e-7;                          // 화면 1초 = 실제 0.4 μs
+
+/* (나) 기하 */
+const FB={x:16,y:16,w:680,h:454};
+const CX=356, CY=243, G=13, RD=176;
+const RDEEM=0.32, S2=RD/RDEEM, REXT=0.28;  // 통 반지름 32 cm, 인출 반지름 28 cm
+const TSB=3.3e-7, GAPDUR=0.06;
+
+/* ══════════════════════════════════════════════════════════════════
+   (가) 자기장 속 대전 입자의 원운동
+   ══════════════════════════════════════════════════════════════════ */
+function physA(){
+  const q=st.qn*E, m=st.mn*MP, v=st.v6*1e6, B=st.B;
+  return {q:q,m:m,v:v,B:B, r:m*v/(q*B), T:2*Math.PI*m/(q*B), F:q*v*B, w:q*B/m};
+}
+
+/* 한 위치에서의 속도·힘 화살표 */
+function fvAt(cx,cy,rp,phi,s,Lv,Lf,tag){
+  const px=cx+rp*Math.cos(phi), py=cy+rp*Math.sin(phi);
+  const va=Math.atan2(-s*Math.cos(phi), s*Math.sin(phi))*180/Math.PI;
+  const fa=phi*180/Math.PI+180;
+  let o='';
+  o+=arrowA(px,py,Lf,fa,'#2f6fd0','#1c4c96',12,20,25);
+  o+=arrowA(px,py,Lv,va,'#d93a2b','#a52a1e',12,20,25);
+  if(tag){
+    const fr=fa*Math.PI/180, vr=va*Math.PI/180;
+    o+=sym(px+Math.cos(fr)*(Lf+18), py+Math.sin(fr)*(Lf+18)+6,'F','B','#1c4c96',20);
+    o+=sym(px+Math.cos(vr)*(Lv+16), py+Math.sin(vr)*(Lv+16)+6,'v','','#a52a1e',21);
+  }
+  return o;
+}
+/* 전하 알갱이 */
+function charge(x,y,pos,r){
+  r=r||13;
+  const f=pos?'#e0655a':'#5b8fd9', d=pos?'#b8443c':'#3a68a8';
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${OUT}" stroke-width="3"/>
+    <path d="${pos?`M ${x-r*0.5} ${y} L ${x+r*0.5} ${y} M ${x} ${y-r*0.5} L ${x} ${y+r*0.5}`
+                  :`M ${x-r*0.5} ${y} L ${x+r*0.5} ${y}`}"
+      stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${d}" stroke-width="1.2"/>`;
+}
+
+function renderA(){
+  const p=physA();
+  let S=BASE_S, rp=p.r*S;
+  if(rp>RMAX){S=RMAX/p.r; rp=RMAX;}
+  else if(rp<RMIN){S=RMIN/p.r; rp=RMIN;}
+  const cx=FA.x+FA.w/2, cy=FA.y+FA.h/2;
+  const s=st.sign*st.Bin;                 // +1 → 화면에서 반시계
+  const pos=st.sign>0;
+
+  let o='';
+  /* ── 자기장 영역 ── */
+  o+=`<rect x="${FA.x}" y="${FA.y}" width="${FA.w}" height="${FA.h}" rx="10"
+        fill="#f1f8fc" stroke="#a9c9e0" stroke-width="2.5"/>`;
+  o+=fieldGrid(FA.x+6,FA.y+6,FA.x+FA.w-6,FA.y+FA.h-6,56,st.Bin>0,'#9dc0dd');
+
+  /* ── 궤도 안내선 ── */
+  if(st.showOrbit)
+    o+=`<circle cx="${cx}" cy="${cy}" r="${rp.toFixed(1)}" fill="none"
+          stroke="#9aa9b6" stroke-width="2" stroke-dasharray="7 7"/>`;
+
+  /* ── 지나온 궤적 ── */
+  if(st.showTrail && st.trail>0.02){
+    if(st.trail>=Math.PI*2-1e-6){
+      o+=`<circle cx="${cx}" cy="${cy}" r="${rp.toFixed(1)}" fill="none"
+            stroke="#f3a98f" stroke-width="6" stroke-linecap="round"/>`;
+    }else{
+      const p0=Math.PI/2, p1=p0-s*st.trail;
+      const x0=cx+rp*Math.cos(p0), y0=cy+rp*Math.sin(p0);
+      const x1=cx+rp*Math.cos(p1), y1=cy+rp*Math.sin(p1);
+      const la=st.trail>Math.PI?1:0, sw=s>0?0:1;
+      o+=`<path d="M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${rp.toFixed(1)} ${rp.toFixed(1)} 0 ${la} ${sw} ${x1.toFixed(1)} ${y1.toFixed(1)}"
+            fill="none" stroke="#f3a98f" stroke-width="6" stroke-linecap="round"/>`;
+    }
+  }
+
+  /* ── 반지름 표시 ── */
+  const px=cx+rp*Math.cos(st.phi), py=cy+rp*Math.sin(st.phi);
+  o+=`<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}"
+        stroke="#8a7f70" stroke-width="2" stroke-dasharray="6 5"/>`;
+  o+=`<circle cx="${cx}" cy="${cy}" r="4.5" fill="${OUT}"/>`;
+  o+=sym(cx+rp*0.5*Math.cos(st.phi)-14, cy+rp*0.5*Math.sin(st.phi)-8,'r','','#6b6152',20);
+
+  /* ── 그림 Ⅰ-17 처럼 세 위치의 힘·속도 ── */
+  const Lv=26+st.v6*26, Lf=Math.max(24,Math.min(104, 26+p.F/3.204e-14*46));
+  if(st.showThree){
+    [Math.PI/2, Math.PI*7/6, Math.PI*11/6].forEach(ph=>{
+      if(Math.abs(((ph-st.phi)%(2*Math.PI)+2*Math.PI)%(2*Math.PI))<0.25)return;
+      const qx=cx+rp*Math.cos(ph), qy=cy+rp*Math.sin(ph);
+      let g=arrowA(qx,qy,Lf*0.72,ph*180/Math.PI+180,'#8fb6e6','#5c86bd',9,15,19);
+      g+=arrowA(qx,qy,Lv*0.72,Math.atan2(-s*Math.cos(ph),s*Math.sin(ph))*180/Math.PI,'#eaa19a','#c07b74',9,15,19);
+      o+=g+charge(qx,qy,pos,10);
+    });
+  }
+
+  /* ── 현재 입자 ── */
+  o+=fvAt(cx,cy,rp,st.phi,s,Lv,Lf,true);
+  o+=charge(px,py,pos,13);
+
+  /* ── 범례 · 배율 ── */
+  o+=sym(FA.x+22,FA.y+FA.h-22,'B','','#3a68a8',22,'start');
+  o+=ko(FA.x+42,FA.y+FA.h-22, st.Bin>0?'⊗ 화면 안으로 (균일 자기장)':'⊙ 화면 밖으로 (균일 자기장)','#5f7d95',13.5);
+  const cands=[0.005,0.01,0.02,0.05,0.1,0.2,0.5];
+  let bs=cands[0];
+  cands.forEach(c=>{ if(Math.abs(c*S-110)<Math.abs(bs*S-110)) bs=c; });
+  const Lb=bs*S, bx=FA.x+FA.w-24-Lb, by=FA.y+FA.h-26;
+  o+=`<line x1="${bx}" y1="${by}" x2="${bx+Lb}" y2="${by}" stroke="#6b6152" stroke-width="2.5"/>
+      <line x1="${bx}" y1="${by-6}" x2="${bx}" y2="${by+6}" stroke="#6b6152" stroke-width="2.5"/>
+      <line x1="${bx+Lb}" y1="${by-6}" x2="${bx+Lb}" y2="${by+6}" stroke="#6b6152" stroke-width="2.5"/>`;
+  o+=ko(bx+Lb/2, by-11, bs>=0.01?`${(bs*100).toFixed(0)} cm`:`${(bs*1000).toFixed(0)} mm`,'#6b6152',13,'middle');
+
+  /* ── 인셋 1 : 오른손 법칙 ── */
+  const IX=668, IY=16, IW=316, IH=262;
+  o+=inset(IX,IY,IW,IH,'오른손 법칙');
+  o+=handRight(IX+186, IY+178, 0.60, 68);
+  o+=arrowA(IX+96, IY+192, 68, -90, '#2f6fd0','#1c4c96',12,20,25);
+  o+=sym(IX+96, IY+110,'F','B','#1c4c96',21);
+  o+=ko(IX+96, IY+212,'로런츠 힘','#1c4c96',12.5,'middle');
+  o+=arrowA(IX+232, IY+118, 58, -22, '#5b8fd9','#3a68a8',11,18,23);
+  o+=sym(IX+300, IY+82,'B','','#3a68a8',21);
+  o+=ko(IX+300, IY+100,'자기장','#3a68a8',12.5,'middle');
+  o+=arrowA(IX+236, IY+188, 58, 38, '#d93a2b','#a52a1e',11,18,23);
+  o+=sym(IX+300, IY+212,'v','','#a52a1e',21);
+  o+=ko(IX+298, IY+228,'전하의 운동','#a52a1e',12.5,'middle');
+  o+=ko(IX+15, IY+IH-12,'엄지 = 속도, 네 손가락 = 자기장, 손바닥 = 힘','#8a7c68',12);
+  o+=ko(IX+15, IY+IH-30,'음(−)전하이면 힘의 방향이 반대이다.','#c9451f',12);
+
+  /* ── 인셋 2 : 주기는 속력과 무관 ── */
+  const JX=668, JY=290, JW=316, JH=180;
+  o+=inset(JX,JY,JW,JH,'주기는 속력과 무관');
+  const ox=JX+232, oy=JY+108, r1=28, r2=56;
+  o+=`<circle cx="${ox}" cy="${oy}" r="${r2}" fill="none" stroke="#c3d3de" stroke-width="2" stroke-dasharray="6 5"/>
+      <circle cx="${ox}" cy="${oy}" r="${r1}" fill="none" stroke="#c3d3de" stroke-width="2" stroke-dasharray="6 5"/>`;
+  const ph2=st.phi;
+  const ax=ox+r1*Math.cos(ph2), ay=oy+r1*Math.sin(ph2);
+  const bx2=ox+r2*Math.cos(ph2), by2=oy+r2*Math.sin(ph2);
+  o+=`<line x1="${ox}" y1="${oy}" x2="${bx2.toFixed(1)}" y2="${by2.toFixed(1)}"
+        stroke="#d9b9a2" stroke-width="1.8" stroke-dasharray="4 4"/>`;
+  o+=charge(ax,ay,pos,8)+charge(bx2,by2,pos,8);
+  o+=`<circle cx="${ox}" cy="${oy}" r="3.2" fill="${OUT}"/>`;
+  o+=ko(JX+16, JY+62,'같은 입자, 같은 <tspan font-family="Times New Roman,serif" font-style="italic">B</tspan>','#6b6152',12.5);
+  o+=ko(JX+16, JY+84,'속력 2배 → 반지름 2배','#6b6152',12.5);
+  o+=ko(JX+16, JY+106,'두 점은 늘 같은 각도','#6b6152',12.5);
+  o+=ko(JX+16, JY+134,'⇒ 한 바퀴 도는 시간','#c9451f',12.5);
+  o+=ko(JX+16, JY+152,'(주기)이 같다','#c9451f',12.5);
+
+  stage.innerHTML=o;
+
+  /* ── 패널 ── */
+  $('vQ').innerHTML=`${st.qn} e`;
+  $('vM').innerHTML=`${st.mn} m<sub>p</sub>`;
+  $('vV').innerHTML=`${st.v6.toFixed(1)}×10⁶ m/s`;
+  $('vB').textContent=`${st.B.toFixed(2)} T`;
+
+  $('cR').innerHTML=`<div class="eq"><span class="sym">r</span> =
+      <span class="sym">mv</span> / <span class="sym">qB</span> = ${(p.r*100).toFixed(2)} cm</div>
+    <div class="st">= (${sci(p.m,3)} × ${sci(p.v,2)})<br>
+      ÷ (${sci(p.q,3)} × ${p.B.toFixed(2)}) = ${sci(p.r,3)} m</div>`;
+  $('cT').innerHTML=`<div class="eq"><span class="sym">T</span> =
+      2π<span class="sym">m</span> / <span class="sym">qB</span> = ${(p.T*1e6).toFixed(3)} μs</div>
+    <div class="st">= 2π × ${sci(p.m,3)} ÷ (${sci(p.q,3)} × ${p.B.toFixed(2)})<br>
+      진동수 <span class="sym">f</span> = 1/<span class="sym">T</span> = ${(1/p.T/1e6).toFixed(2)} MHz<br>
+      식에 <span class="sym">v</span>가 없다 → <b>주기는 속력과 무관</b></div>`;
+  $('cF').innerHTML=`<div class="eq"><span class="sym">F</span><sub>B</sub> =
+      <span class="sym">qvB</span> = ${sci(p.F,2)} N</div>
+    <div class="st">방향은 <b>항상 원의 중심 쪽</b>(속도와 수직)<br>
+      ⇒ 한 일 = 0, 속력은 ${(p.v/1e6).toFixed(1)}×10⁶ m/s 그대로</div>`;
+
+  const turns=st.tA/p.T;
+  $('liveA').innerHTML=`돈 각도 <b>${(st.trail*180/Math.PI).toFixed(0)}°</b> ·
+     실제 경과 시간 <b>${(st.tA*1e6).toFixed(3)} μs</b>(<b>${turns.toFixed(2)}</b> 바퀴)<br>
+     화면은 실제보다 약 <b>${sci(1/st.tsA,1)}</b>배 느리다`;
+
+  $('caption').innerHTML=`<b>(가)</b> 세기 <span class="fig">B</span>인 균일 자기장 속을
+     속력 <span class="fig">v</span>로 지나는 전하량 <span class="fig">q</span>의 입자는
+     <b>속도에 수직인 로런츠 힘</b> <span class="fig">F</span><sub>B</sub> = <span class="fig">qvB</span>를 받아
+     반지름 <span class="fig">r</span> = <span class="fig">mv</span>/<span class="fig">qB</span> 인 등속 원운동을 한다.
+     힘이 늘 속도와 수직이므로 <b>속력은 변하지 않고 방향만 바뀐다</b>.`;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   (나) 사이클로트론
+   ══════════════════════════════════════════════════════════════════ */
+function physB(){
+  const q=E, m=MP, B=st.B2, V=st.Vkv*1000;
+  const vmax=q*B*REXT/m;
+  const Kmax=0.5*m*vmax*vmax;
+  const N=Math.floor(q*B*B*REXT*REXT/(2*m*V));
+  const T=2*Math.PI*m/(q*B);
+  return {q:q,m:m,B:B,V:V,vmax:vmax,Kmax:Kmax,N:Math.max(1,N),T:T};
+}
+const rPxOf=k=>Math.sqrt(2*MP*k*(st.Vkv*1000)/E)/st.B2*S2;   // k번 가속된 뒤의 반지름(px)
+
+/* 현재 상태까지의 궤적 + 현재 위치 계산 */
+function traceB(){
+  const done=st.phase==='gap'?st.k-1:st.k-1;   // 완결된 원호 수
+  let ey=CY, d=`M ${CX-G} ${CY}`;
+  for(let i=1;i<=done;i++){
+    const xe=(i%2===1)?CX+G:CX-G;
+    d+=` L ${xe.toFixed(1)} ${ey.toFixed(1)}`;
+    const r=rPxOf(i);
+    if(i%2===1){ d+=` A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 0 ${(CX+G).toFixed(1)} ${(ey-2*r).toFixed(1)}`; ey=ey-2*r; }
+    else       { d+=` A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 0 ${(CX-G).toFixed(1)} ${(ey+2*r).toFixed(1)}`; ey=ey+2*r; }
+  }
+  const k=st.k, r=rPxOf(k);
+  let x,y,vang;
+  if(st.phase==='gap'){
+    const xs=(k%2===1)?CX-G:CX+G, xe=(k%2===1)?CX+G:CX-G;
+    const t=Math.min(1,st.gapT/GAPDUR);
+    x=xs+(xe-xs)*t; y=ey;
+    vang=(k%2===1)?0:180;
+    d+=` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+  }else{
+    const p0=(k%2===1)?Math.PI/2:-Math.PI/2;
+    const ccx=(k%2===1)?CX+G:CX-G, ccy=(k%2===1)?ey-r:ey+r;
+    const ph=p0-Math.PI*st.arcP;
+    x=ccx+r*Math.cos(ph); y=ccy+r*Math.sin(ph);
+    vang=Math.atan2(-Math.cos(ph),Math.sin(ph))*180/Math.PI;
+    const ex=(k%2===1)?CX+G:CX-G;
+    d+=` L ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+    if(st.arcP>0.001){
+      const la=st.arcP>0.5?1:0;
+      d+=` A ${r.toFixed(1)} ${r.toFixed(1)} 0 ${la} 0 ${x.toFixed(1)} ${y.toFixed(1)}`;
+    }
+  }
+  return {d:d,x:x,y:y,vang:vang,r:r};
+}
+
+function renderB(){
+  const p=physB(), tr=traceB();
+  const nAcc=(st.phase==='gap')?st.k-1:st.k;          // 지금까지 가속된 횟수
+  const vNow=Math.sqrt(2*nAcc*p.q*p.V/p.m);
+  const Know=nAcc*p.q*p.V;
+  const eDir=(st.k%2===1)?1:-1;                       // 틈의 전기장 방향(+1=오른쪽)
+
+  let o='';
+  o+=`<rect x="${FB.x}" y="${FB.y}" width="${FB.w}" height="${FB.h}" rx="10"
+        fill="#f1f8fc" stroke="#a9c9e0" stroke-width="2.5"/>`;
+  o+=fieldGrid(FB.x+6,FB.y+6,FB.x+FB.w-6,FB.y+FB.h-6,58,true,'#9dc0dd');
+
+  /* ── D자 통 ── */
+  o+=`<path d="M ${CX+G} ${CY-RD} A ${RD} ${RD} 0 0 1 ${CX+G} ${CY+RD} Z"
+        fill="#f7ddc9" stroke="${OUT}" stroke-width="3.2" stroke-linejoin="round"/>`;
+  o+=`<path d="M ${CX-G} ${CY-RD} A ${RD} ${RD} 0 0 0 ${CX-G} ${CY+RD} Z"
+        fill="#f7ddc9" stroke="${OUT}" stroke-width="3.2" stroke-linejoin="round"/>`;
+
+  /* ── 궤적 ── */
+  o+=`<path d="${tr.d}" fill="none" stroke="#e07a52" stroke-width="2.6"
+        stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>`;
+
+  /* ── 틈의 전기장 ── */
+  for(let y=CY-RD+26;y<=CY+RD-26;y+=46){
+    o+= eDir>0 ? arrowH(CX-G+3,y,2*G-6,'#e8562a','#b83c17',8,11,15)
+               : arrowH(CX+G-3,y,-(2*G-6),'#e8562a','#b83c17',8,11,15);
+  }
+  o+=ko(CX, CY-RD-14,'틈의 전기장이 속력을 키운다','#b83c17',12.5,'middle');
+  o+=`<text x="${CX-G-13}" y="${CY-RD+8}" text-anchor="middle" font-size="24" font-weight="700"
+        font-family="Pretendard,Malgun Gothic,sans-serif" fill="${eDir>0?'#c9451f':'#2f6fd0'}"
+        paint-order="stroke" stroke="#fff" stroke-width="4">${eDir>0?'+':'−'}</text>`;
+  o+=`<text x="${CX+G+13}" y="${CY-RD+8}" text-anchor="middle" font-size="24" font-weight="700"
+        font-family="Pretendard,Malgun Gothic,sans-serif" fill="${eDir>0?'#2f6fd0':'#c9451f'}"
+        paint-order="stroke" stroke="#fff" stroke-width="4">${eDir>0?'−':'+'}</text>`;
+
+  /* ── 교류 전원 ── */
+  o+=`<path d="M ${CX-G} ${CY+RD} L ${CX-G} ${CY+68} L ${CX-19} ${CY+68}"
+        fill="none" stroke="#8b8071" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M ${CX+G} ${CY+RD} L ${CX+G} ${CY+68} L ${CX+19} ${CY+68}"
+        fill="none" stroke="#8b8071" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="${CX}" cy="${CY+68}" r="17" fill="#fff" stroke="${OUT}" stroke-width="3"/>
+      <path d="M ${CX-9} ${CY+68} q 4.5,-8 9,0 q 4.5,8 9,0" fill="none" stroke="${OUT}"
+        stroke-width="2.6" stroke-linecap="round"/>`;
+  o+=ko(CX-26, CY+73,'교류 전원','#6b6152',12.5,'end');
+  o+=ko(CX+186, CY+RD-6,'D자 모양의 금속 통','#8a5a3a',13,'middle');
+
+  /* ── 입자 · 자기력 ── */
+  if(st.showFB && nAcc>0 && st.phase==='arc'){
+    o+=arrowA(tr.x,tr.y,40,tr.vang+90,'#2f6fd0','#1c4c96',10,16,21);
+  }
+  if(nAcc>0 || st.phase==='arc')
+    o+=arrowA(tr.x,tr.y,34,tr.vang,'#d93a2b','#a52a1e',10,16,21);
+  o+=charge(tr.x,tr.y,true,10);
+  if(st.done2){
+    o+=ko(CX, CY+RD+34,'인출 반지름 도달 — 빔을 빼낸다','#c9451f',13.5,'middle',700);
+  }
+
+  /* ── 인셋 1 : 교류 전압 ── */
+  const IX=712, IY=16, IW=272, IH=160;
+  o+=inset(IX,IY,IW,IH,'가속 전압의 시간 변화');
+  const gx0=IX+34, gx1=IX+IW-16, hi=IY+72, lo=IY+124, mid=(hi+lo)/2;
+  const per=(gx1-gx0)/4;
+  let wd=`M ${gx0} ${hi}`;
+  for(let i=0;i<4;i++){
+    const a=gx0+i*per, b=a+per/2, c=a+per;
+    wd+=` L ${b} ${hi} L ${b} ${lo} L ${c} ${lo}`+(i<3?` L ${c} ${hi}`:'');
+  }
+  o+=`<line x1="${gx0}" y1="${mid}" x2="${gx1}" y2="${mid}" stroke="#cbbfa6" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  o+=`<path d="${wd}" fill="none" stroke="#2f6fd0" stroke-width="3" stroke-linejoin="round"/>`;
+  o+=sym(IX+22, hi+6,'+V','','#1c4c96',15,'middle');
+  o+=sym(IX+22, lo+6,'−V','','#1c4c96',15,'middle');
+  const cyc=((st.k-1)+(st.phase==='arc'?st.arcP:0))/2;
+  const mx=gx0+((cyc%4)+4)%4*per;
+  o+=`<line x1="${mx.toFixed(1)}" y1="${IY+62}" x2="${mx.toFixed(1)}" y2="${IY+134}"
+        stroke="#e8562a" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="${mx.toFixed(1)}" cy="${eDir>0?hi:lo}" r="5.5" fill="#e8562a" stroke="#b83c17" stroke-width="2"/>`;
+  o+=`<path d="M ${gx0} ${IY+142} L ${gx0+per/2} ${IY+142}" stroke="#8a7c68" stroke-width="1.6"/>
+      <path d="M ${gx0} ${IY+138} L ${gx0} ${IY+146} M ${gx0+per/2} ${IY+138} L ${gx0+per/2} ${IY+146}"
+        stroke="#8a7c68" stroke-width="1.6"/>`;
+  o+=sym(gx0+per/4, IY+158,'T','/2','#6b6152',15);
+  o+=ko(IX+IW-16, IY+152, `반주기마다 부호가 바뀐다`,'#8a7c68',12,'end');
+
+  /* ── 인셋 2 : 가속 진행 ── */
+  const JX=712, JY=188, JW=272, JH=282;
+  o+=inset(JX,JY,JW,JH,'가속 진행');
+  const bx0=JX+16, bw=JW-32;
+  const fv=p.vmax>0?Math.min(1,vNow/p.vmax):0, fk=p.Kmax>0?Math.min(1,Know/p.Kmax):0;
+  o+=ko(bx0, JY+66, `속력 <tspan font-family="Times New Roman,serif" font-style="italic">v</tspan>`,'#5f574a',13);
+  o+=ko(bx0+bw, JY+66, `${sci(vNow,2)} m/s`,'#1c4c96',13,'end',700);
+  o+=`<rect x="${bx0}" y="${JY+74}" width="${bw}" height="18" rx="9" fill="#f1ece0" stroke="#e0d6c2" stroke-width="1.5"/>
+      <rect x="${bx0}" y="${JY+74}" width="${(bw*fv).toFixed(1)}" height="18" rx="9" fill="#7fb3e8"/>`;
+  o+=ko(bx0, JY+124, `운동 에너지 <tspan font-family="Times New Roman,serif" font-style="italic">K</tspan>`,'#5f574a',13);
+  o+=ko(bx0+bw, JY+124, `${(Know/MEV).toFixed(3)} MeV`,'#b83c17',13,'end',700);
+  o+=`<rect x="${bx0}" y="${JY+132}" width="${bw}" height="18" rx="9" fill="#f1ece0" stroke="#e0d6c2" stroke-width="1.5"/>
+      <rect x="${bx0}" y="${JY+132}" width="${(bw*fk).toFixed(1)}" height="18" rx="9" fill="#f0975f"/>`;
+  o+=`<line x1="${bx0}" y1="${JY+168}" x2="${bx0+bw}" y2="${JY+168}" stroke="#eadfc9" stroke-width="1.5"/>`;
+  o+=ko(bx0, JY+192, `가속 횟수`,'#5f574a',13);
+  o+=ko(bx0+bw, JY+192, `${nAcc} / ${p.N} 회`,'#c9451f',13,'end',700);
+  o+=ko(bx0, JY+216, `현재 반지름 <tspan font-family="Times New Roman,serif" font-style="italic">r</tspan>`,'#5f574a',13);
+  o+=ko(bx0+bw, JY+216, `${(tr.r/S2*100).toFixed(1)} cm`,'#1c4c96',13,'end',700);
+  o+=ko(bx0, JY+240, `최종 속력`,'#5f574a',13);
+  o+=ko(bx0+bw, JY+240, `${sci(p.vmax,2)} m/s`,'#1c4c96',13,'end',700);
+  o+=ko(bx0, JY+264, `최종 운동 에너지`,'#5f574a',13);
+  o+=ko(bx0+bw, JY+264, `${(p.Kmax/MEV).toFixed(2)} MeV`,'#b83c17',13,'end',700);
+
+  stage.innerHTML=o;
+
+  /* ── 패널 ── */
+  $('vV2').textContent=`${st.Vkv} kV`;
+  $('vB2').textContent=`${st.B2.toFixed(2)} T`;
+  $('cV2').innerHTML=`<div class="eq"><span class="sym">v</span><sub>max</sub> =
+      <span class="sym">qBR</span> / <span class="sym">m</span> = ${sci(p.vmax,3)} m/s</div>
+    <div class="st">= (${sci(p.q,3)} × ${p.B.toFixed(2)} × 0.28) ÷ ${sci(p.m,3)}<br>
+      빛 속력의 ${(p.vmax/3e8*100).toFixed(1)} % (비상대론적 근사)</div>`;
+  $('cK2').innerHTML=`<div class="eq"><span class="sym">K</span><sub>max</sub> =
+      (<span class="sym">qBR</span>)² / 2<span class="sym">m</span> = ${(p.Kmax/MEV).toFixed(2)} MeV</div>
+    <div class="st">= ${sci(p.Kmax,2)} J<br>
+      가속 전압 <span class="sym">V</span>가 들어 있지 않다 →<br>
+      <b>최종 에너지는 <span class="sym">B</span>와 <span class="sym">R</span>가 결정</b>한다</div>`;
+  $('cN2').innerHTML=`<div class="eq"><span class="sym">N</span> =
+      <span class="sym">K</span><sub>max</sub> / <span class="sym">qV</span> = ${p.N} 회</div>
+    <div class="st">= ${sci(p.Kmax,2)} ÷ (${sci(p.q,3)} × ${p.V.toLocaleString()})<br>
+      한 바퀴에 2회 가속 → 약 ${Math.round(p.N/2)} 바퀴<br>
+      주기 <span class="sym">T</span> = ${(p.T*1e6).toFixed(3)} μs,
+      진동수 ${(1/p.T/1e6).toFixed(2)} MHz</div>`;
+  $('liveB').innerHTML= st.done2
+    ? `<b>인출 완료</b> · 총 <b>${nAcc}</b>회 가속 · 최종 <b>${(Know/MEV).toFixed(2)} MeV</b>`
+    : `가속 <b>${nAcc}</b>회 · 속력 <b>${sci(vNow,2)}</b> m/s ·
+       반지름 <b>${(tr.r/S2*100).toFixed(1)} cm</b>`;
+
+  $('caption').innerHTML=`<b>(나)</b> 반원을 도는 시간
+     <span class="fig">T</span>/2 = π<span class="fig">m</span>/<span class="fig">qB</span> 는
+     <b>속력과 무관하게 일정</b>하다. 그래서 일정한 진동수의 교류 전압을 걸어 두면
+     입자가 틈을 지날 때마다 <b>전기장</b>(주황)이 <span class="fig">qV</span> 만큼 일을 해 주어
+     속력이 커지고, 반지름 <span class="fig">r</span> = <span class="fig">mv</span>/<span class="fig">qB</span>
+     가 커지며 나선을 그린다. <b>자기력</b>(파랑)은 방향만 바꿀 뿐 속력을 키우지 않는다.`;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   애니메이션
+   ══════════════════════════════════════════════════════════════════ */
+function stepA(dt){
+  const p=physA();
+  let tsc=TSA;
+  if(p.w*tsc>13) tsc=13/p.w;
+  st.tsA=tsc;
+  const w=p.w*tsc;                       // 화면 각속도
+  const s=st.sign*st.Bin;
+  st.phi-=s*w*dt;
+  st.trail=Math.min(Math.PI*2, st.trail+w*dt);
+  st.tA+=dt*tsc;
+}
+function stepB(dt){
+  if(st.done2)return;
+  const p=physB();
+  if(st.phase==='gap'){
+    st.gapT+=dt;
+    if(st.gapT>=GAPDUR){
+      st.gapT=0;
+      if(rPxOf(st.k)/S2>REXT+1e-9){ st.done2=true; st.playing=false; $('playB').textContent='▶ 가속 시작'; return; }
+      st.phase='arc'; st.arcP=0;
+    }
+  }else{
+    const w=p.q*p.B/p.m;                 // 실제 각속도
+    st.arcP+=(w*dt*TSB)/Math.PI;
+    if(st.arcP>=1){ st.arcP=1; st.phase='gap'; st.gapT=0; st.k+=1; }
+  }
+}
+let last=0;
+function loop(ts){
+  if(!st.playing){last=0;return;}
+  if(!last)last=ts;
+  let dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){requestAnimationFrame(loop);return;}
+  if(st.mode==='b'&&st.fast)dt*=3;
+  if(st.mode==='a')stepA(dt); else stepB(dt);
+  render();
+  if(st.playing)requestAnimationFrame(loop);
+}
+function stopAll(){
+  st.playing=false; last=0;
+  $('playA').textContent='▶ 돌려 보기';
+  $('playB').textContent='▶ 가속 시작';
+}
+function resetA(){ stopAll(); st.phi=Math.PI/2; st.trail=0; st.tA=0; render(); }
+function resetB(){ stopAll(); st.k=1; st.phase='gap'; st.arcP=0; st.gapT=0; st.done2=false; render(); }
+
+/* 캡처용: 사이클로트론을 k번째 원호까지 진행시킨다 */
+function seedB(k){
+  const p=physB();
+  st.k=Math.max(1,Math.min(p.N,k)); st.phase='arc'; st.arcP=0.55;
+  st.gapT=0; st.done2=false; render();
+}
+
+function render(){
+  if(st.mode==='a'){ $('pa').style.display=''; $('pb').style.display='none'; renderA(); }
+  else             { $('pa').style.display='none'; $('pb').style.display=''; renderB(); }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   이벤트
+   ══════════════════════════════════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); st.mode=t.dataset.mode; stopAll();
+    if(st.mode==='a')resetA(); else resetB();
+  };
+});
+function segSet(){
+  $('gPos').classList.toggle('on',st.sign>0);
+  $('gNeg').classList.toggle('on',st.sign<0);
+  $('gIn').classList.toggle('on',st.Bin>0);
+  $('gOut').classList.toggle('on',st.Bin<0);
+}
+$('gPos').onclick=()=>{st.sign=1;segSet();resetA();};
+$('gNeg').onclick=()=>{st.sign=-1;segSet();resetA();};
+$('gIn').onclick =()=>{st.Bin=1;segSet();resetA();};
+$('gOut').onclick=()=>{st.Bin=-1;segSet();resetA();};
+
+$('sQ').oninput=e=>{st.qn=+e.target.value;resetA();};
+$('sM').oninput=e=>{st.mn=+e.target.value;resetA();};
+$('sV').oninput=e=>{st.v6=+e.target.value;resetA();};
+$('sB').oninput=e=>{st.B=+e.target.value;resetA();};
+$('cOrbit').onchange=e=>{st.showOrbit=e.target.checked;render();};
+$('cThree').onchange=e=>{st.showThree=e.target.checked;render();};
+$('cTrail').onchange=e=>{st.showTrail=e.target.checked;render();};
+
+$('playA').onclick=()=>{
+  if(st.playing){stopAll();render();return;}
+  st.playing=true; $('playA').textContent='⏸ 멈춤'; requestAnimationFrame(loop);
+};
+$('resetA').onclick=resetA;
+
+$('sV2').oninput=e=>{st.Vkv=+e.target.value;resetB();};
+$('sB2').oninput=e=>{st.B2=+e.target.value;resetB();};
+$('cFast').onchange=e=>{st.fast=e.target.checked;};
+$('cFB').onchange=e=>{st.showFB=e.target.checked;render();};
+$('playB').onclick=()=>{
+  if(st.playing){stopAll();render();return;}
+  if(st.done2)resetB();
+  st.playing=true; $('playB').textContent='⏸ 멈춤'; requestAnimationFrame(loop);
+};
+$('resetB').onclick=resetB;
+
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    if(b.dataset.a){
+      const a=b.dataset.a.split(',').map(Number);
+      st.qn=a[0];st.mn=a[1];st.v6=a[2];st.B=a[3];st.sign=a[4];st.Bin=a[5];
+      $('sQ').value=st.qn;$('sM').value=st.mn;$('sV').value=st.v6;$('sB').value=st.B;
+      segSet();
+      st.mode='a';
+      document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.mode==='a'));
+      resetA();
+    }else if(b.dataset.b){
+      const a=b.dataset.b.split(',').map(Number);
+      st.Vkv=a[0];st.B2=a[1];
+      $('sV2').value=st.Vkv;$('sB2').value=st.B2;
+      st.mode='b';
+      document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.mode==='b'));
+      resetB();
+    }
+  };
+});
+
+segSet();
+render();
+</script>
+</body>
+</html>

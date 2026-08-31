@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>렌즈의 수차와 광학 기기</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>렌즈의 수차와 광학 기기</h1>
+    <p>빛이 한 점에 모이지 않는 까닭(수차)을 살펴보고, 망원경과 현미경이 상을 만드는 과정을 광선으로 추적해 보자.
+       <span class="tag">전자기와 양자 62~65쪽</span><span class="tag">얇은 렌즈·근축 근사</span><span class="tag">공기 중(n = 1)</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="a">(가) 수차 — 상이 흐려지는 까닭</button>
+        <button class="tab" data-mode="b">(나) 망원경과 현미경</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2 id="segTitle">무엇을 볼까</h2>
+      <div class="seg" id="segA">
+        <button class="segbtn on" data-s="sph">① 구면 수차 — 입사한 <b>위치</b>에 따라</button>
+        <button class="segbtn" data-s="chr">② 색수차 — 빛의 <b>파장</b>에 따라</button>
+        <button class="segbtn" data-s="fix">③ 수차를 보정한 렌즈</button>
+      </div>
+      <div class="seg" id="segB" style="display:none">
+        <button class="segbtn on" data-s="tel">① 굴절 망원경</button>
+        <button class="segbtn" data-s="mic">② 광학 현미경</button>
+      </div>
+
+      <h2>조작</h2>
+
+      <div id="grpA">
+        <div class="ctl">
+          <div class="top"><span>렌즈 면의 곡률 반지름 <span class="sym">R</span></span>
+            <span class="val" id="vR">125 mm</span></div>
+          <input type="range" id="sR" min="90" max="170" step="5" value="125">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>조리개 반지름 <span class="sym">a</span></span>
+            <span class="val" id="va">45 mm</span></div>
+          <input type="range" id="sa" min="8" max="45" step="1" value="45">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>스크린까지 거리 <span class="sym">d</span></span>
+            <span class="val" id="vd">122 mm</span></div>
+          <input type="range" id="sd" min="45" max="164" step="1" value="122">
+        </div>
+        <div id="grpGlass" style="display:none">
+          <div class="seg" style="margin-bottom:12px">
+            <button class="segbtn on" data-g="crown">크라운 유리 (아베수 64) — 분산 작음</button>
+            <button class="segbtn" data-g="flint">플린트 유리 (아베수 34) — 분산 큼</button>
+          </div>
+        </div>
+        <div id="grpFix" style="display:none">
+          <div class="ctl">
+            <div class="top"><span>겹쳐 쓴 얇은 렌즈 수 <span class="sym">N</span></span>
+              <span class="val" id="vN">3 장</span></div>
+            <input type="range" id="sN" min="1" max="4" step="1" value="3">
+          </div>
+        </div>
+      </div>
+
+      <div id="grpTel" style="display:none">
+        <div class="ctl">
+          <div class="top"><span>대물렌즈 초점 거리 <span class="sym">f</span><sub>대물</sub></span>
+            <span class="val" id="vfo">250 mm</span></div>
+          <input type="range" id="sfo" min="150" max="400" step="10" value="250">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>접안렌즈 초점 거리 <span class="sym">f</span><sub>접안</sub></span>
+            <span class="val" id="vfe">25 mm</span></div>
+          <input type="range" id="sfe" min="15" max="50" step="1" value="25">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>물체를 맨눈으로 본 시각 <span class="sym">θ</span></span>
+            <span class="val" id="vth">2.0°</span></div>
+          <input type="range" id="sth" min="0.6" max="3" step="0.1" value="2">
+        </div>
+      </div>
+
+      <div id="grpMic" style="display:none">
+        <div class="ctl">
+          <div class="top"><span>대물렌즈 초점 거리 <span class="sym">f</span><sub>대물</sub></span>
+            <span class="val" id="vmo">8 mm</span></div>
+          <input type="range" id="smo" min="4" max="16" step="1" value="8">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>접안렌즈 초점 거리 <span class="sym">f</span><sub>접안</sub></span>
+            <span class="val" id="vme">25 mm</span></div>
+          <input type="range" id="sme" min="12" max="40" step="1" value="25">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>경통 길이 <span class="sym">L</span> (두 렌즈 사이)</span>
+            <span class="val" id="vmL">160 mm</span></div>
+          <input type="range" id="smL" min="150" max="200" step="5" value="160">
+        </div>
+      </div>
+
+      <h2>계산</h2>
+      <div class="calc" id="calc"></div>
+
+      <div class="btnrow" id="btnrow">
+        <button class="b pri" id="bBest">스크린 → 가장 또렷한 곳</button>
+      </div>
+      <div class="btnrow" id="btnrow2">
+        <button class="b" id="bRed">→ 빨강 초점</button>
+        <button class="b" id="bVio">→ 보라 초점</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <div id="chkA">
+        <label class="chk"><input type="checkbox" id="cSph"> (색수차) 구면 수차도 함께 적용</label>
+        <label class="chk"><input type="checkbox" id="cAch" checked> (보정) 색지움 렌즈 사용</label>
+        <label class="chk"><input type="checkbox" id="cStrip" checked> 초점 위치 확대 자 보기</label>
+      </div>
+      <div id="chkB" style="display:none">
+        <label class="chk"><input type="checkbox" id="cRay" checked> 광선 추적선 보기</label>
+        <label class="chk"><input type="checkbox" id="cView" checked> 눈에 보이는 모습 보기</label>
+      </div>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets" id="presets">
+        <button class="preset" data-p="a|sph|125|45|122">구면 수차 · <b>조리개 활짝</b> (a = 45 mm)</button>
+        <button class="preset" data-p="a|sph|125|15|122">구면 수차 · <b>조리개 조임</b> (a = 15 mm)</button>
+        <button class="preset" data-p="a|chr|125|40|122|flint">색수차 · <b>플린트 유리</b>(분산 큼)</button>
+        <button class="preset" data-p="a|fix|125|45|122|crown|4">보정 · <b>얇은 렌즈 4장 + 색지움</b></button>
+        <button class="preset" data-p="b|tel|400|20|2.0">망원경 · <b>400 mm / 20 mm</b> = 20배</button>
+        <button class="preset" data-p="b|mic|4|15|185">현미경 · <b>대물 4 mm · 접안 15 mm</b></button>
+      </div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        구면 수차 화면에서 조리개 반지름을 <span class="sym">a</span> = 45 mm 에서 15 mm 로 줄여 보자.
+        초점이 퍼진 구간 <span class="sym">Δf</span> 는 대략 몇 배로 줄어드는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">구면 수차의 세로 퍼짐은 근축 근사에서
+          <span class="sym">Δf</span> ≈ <span class="sym">Ka</span>²/<span class="sym">f</span><sub>0</sub> 로
+          <b>조리개 반지름의 제곱에 비례</b>한다. 45 → 15 mm 는 1/3 이므로
+          <span class="sym">Δf</span> 는 <b>약 1/9</b> 로 줄어든다
+          (시뮬레이션에서 <span class="sym">R</span> = 125 mm 일 때 15.93 mm → 2.00 mm, 약 1/8).
+          가로 퍼짐은 <span class="sym">a</span>³ 에 비례하므로 더 극적이어서,
+          최소 착란원의 지름은 3.117 mm → 0.152 mm 로 <b>약 1/20</b> 이 된다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        색수차 화면에서 유리를 크라운 → 플린트로 바꾸면 빨간빛과 보랏빛의 초점 거리 차이는 어떻게 되는가?
+        또 어느 색이 렌즈에 <b>더 가까운 곳</b>에 모이는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">굴절률은 파장이 짧을수록 크므로(<b>분산</b>) 보랏빛이 가장 많이 굴절되어
+          <b>렌즈에 더 가까운 곳</b>에 모이고, 빨간빛이 가장 멀리 모인다.
+          초점 거리 차이는 대략 <span class="sym">Δf</span>/<span class="sym">f</span> ≈ 1/<span class="sym">V</span>
+          (<span class="sym">V</span> = 아베수)이므로, 크라운(<span class="sym">V</span> ≈ 64)에서 약 3 %,
+          플린트(<span class="sym">V</span> ≈ 34)에서 약 6 % 로 <b>두 배 가까이 커진다</b>.
+          그래서 상의 가장자리에 색 번짐이 더 심하게 나타난다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        <b>렌즈를 아주 정밀하게 갈아 만들면 수차를 완전히 없앨 수 있을까?</b></div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>없앨 수 없다.</b> 구면 수차는 렌즈 «모양» 때문에 생기므로 비구면 렌즈로 깎거나
+          조리개를 좁혀 크게 줄일 수 있다. 그러나 <b>색수차는 매질의 굴절률이 파장에 따라 다르기 때문에</b>
+          생기는 것이어서, 렌즈를 아무리 매끈하게 갈아도 한 장의 유리로는 없어지지 않는다.
+          그래서 굴절률과 분산이 다른 두 유리(크라운 볼록 + 플린트 오목)를 붙인 <b>색지움 렌즈</b>를 쓰거나,
+          아예 굴절을 쓰지 않고 오목 거울로 빛을 모으는 <b>반사 망원경</b>을 쓴다.
+          거울은 반사각이 파장과 무관하므로 원리적으로 색수차가 «전혀» 생기지 않는다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        사진을 찍을 때 조리개를 조이면 사진이 더 또렷해진다. 또 스마트폰 카메라 안에는 얇은 렌즈가
+        여러 장 겹쳐 들어 있다(교과서 그림 Ⅱ-12). 각각 어떤 수차를 줄이는 방법인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">조리개를 조이면 렌즈 <b>가장자리를 지나는 빛을 아예 막아</b> 버리므로
+          구면 수차가 <span class="sym">a</span>² 에 비례해 급격히 줄어든다(대신 들어오는 빛의 양이 줄어 어두워진다).
+          얇은 렌즈를 여러 장 겹치는 것은 한 장이 담당하는 굴절을 <b>나누어</b> 맡기는 것으로,
+          같은 초점 거리를 <span class="sym">N</span> 장이 나누면 구면 수차는 대략
+          <b>1/<span class="sym">N</span>²</b> 로 줄어든다. 여기에 분산이 다른 유리를 섞으면 색수차까지 함께 잡을 수 있다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        망원경 탭에서 <span class="sym">f</span><sub>대물</sub> = 400 mm, <span class="sym">f</span><sub>접안</sub> = 20 mm 로 맞춰 보자.
+        배율은 얼마인가? 그렇다면 배율만 키우려면 접안렌즈를 계속 짧게 하면 될 텐데,
+        실제 천체 망원경은 왜 <b>대물렌즈(또는 오목 거울)를 크게</b> 만들까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">배율은 <span class="sym">M</span> = <span class="sym">f</span><sub>대물</sub>/<span class="sym">f</span><sub>접안</sub>
+          = 400/20 = <b>20배</b>이다. 그러나 배율만 키우면 상이 <b>어두워지고 흐려질</b> 뿐이다.
+          망원경이 모으는 빛의 양은 대물렌즈 넓이, 곧 <b>구경의 제곱</b>에 비례하고,
+          구별해 낼 수 있는 최소 각도(분해능)도 구경이 클수록 작아진다.
+          그래서 «얼마나 크게»보다 «얼마나 많이 모으고 얼마나 잘게 나누어 보느냐»가 중요하며,
+          큰 렌즈는 무겁고 색수차가 심해지므로 대형 망원경은 오목 거울을 쓴다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">렌즈의 수차와 광학 기기 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>{const v=(+x).toFixed(d);return v==='-0.0'?'0.0':v;};
+
+/* 화살표·라벨 헬퍼 (템플릿) */
+function arrowH(x,y,len,color,dark,th=13,hl=22,hw=27){
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function arrowA(x,y,len,angleDeg,color,dark,th=12,hl=20,hw=25){
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function lbl(x,y,main,sub,color,size){
+  const s=size||22;
+  return `<text x="${x}" y="${y}" fill="${color}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+/* 한글 텍스트 */
+function T(x,y,s,o){
+  o=o||{};
+  return `<text x="${x}" y="${y}" font-family="Pretendard, Malgun Gothic, sans-serif"
+    font-size="${o.s||13.5}" fill="${o.c||'#5f574a'}" text-anchor="${o.a||'start'}"
+    font-weight="${o.w||600}" paint-order="stroke" stroke="${o.k||'#fff'}"
+    stroke-width="${o.st===0?0:4}" stroke-linejoin="round">${s}</text>`;
+}
+function ln(x1,y1,x2,y2,c,w,dash,op){
+  return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+    stroke="${c}" stroke-width="${w||2}" ${dash?`stroke-dasharray="${dash}"`:''}
+    stroke-linecap="round" opacity="${op===undefined?1:op}"/>`;
+}
+/* 볼록/오목 렌즈 모양 */
+function lensGlyph(cx,cy,H,w,concave){
+  const d = concave
+    ? `M ${cx-w} ${cy-H} Q ${cx} ${cy} ${cx-w} ${cy+H} L ${cx+w} ${cy+H} Q ${cx} ${cy} ${cx+w} ${cy-H} Z`
+    : `M ${cx} ${cy-H} Q ${cx+w*2} ${cy} ${cx} ${cy+H} Q ${cx-w*2} ${cy} ${cx} ${cy-H} Z`;
+  return `<path d="${d}" fill="#d7e9f6" fill-opacity=".8" stroke="#7fa9c6" stroke-width="2.4"
+    stroke-linejoin="round"/>`;
+}
+/* 눈 */
+function eyeIcon(x,y,flip){
+  return `<g transform="translate(${x},${y}) scale(${flip?-1:1},1)">
+    <path d="M -30,0 Q -6,-26 18,-8 Q 26,-2 26,2 Q 26,8 16,14 Q -8,26 -30,4 Z"
+      fill="#fce6d6" stroke="${OUT}" stroke-width="2.6" stroke-linejoin="round"/>
+    <circle cx="6" cy="0" r="10" fill="#fff" stroke="${OUT}" stroke-width="2"/>
+    <circle cx="6" cy="0" r="5.2" fill="#3a3226"/>
+    <path d="M -30,-2 Q -34,-10 -26,-14" fill="none" stroke="${OUT}" stroke-width="2.4" stroke-linecap="round"/>
+  </g>`;
+}
+/* 물체 아이콘 (나무 / 화살표) — inv=true 면 거꾸로 */
+function objIcon(cx,cy,H,inv,kind){
+  const f=inv?-1:1, h=H/2;
+  let inner;
+  if(kind==='tree'){
+    inner=`<rect x="-2.6" y="${h*0.35}" width="5.2" height="${h*0.65}" fill="#8a6a45" stroke="${OUT}" stroke-width="1.6"/>
+      <path d="M 0,${-h} L ${h*0.62},${h*0.1} L ${h*0.34},${h*0.1} L ${h*0.55},${h*0.45}
+        L ${-h*0.55},${h*0.45} L ${-h*0.34},${h*0.1} L ${-h*0.62},${h*0.1} Z"
+        fill="#5fa860" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  }else{
+    inner=`<line x1="0" y1="${h}" x2="0" y2="${-h*0.35}" stroke="#e8562a" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M 0,${-h} L ${h*0.42},${-h*0.3} L ${-h*0.42},${-h*0.3} Z" fill="#e8562a" stroke="#b83c17" stroke-width="1.6" stroke-linejoin="round"/>`;
+  }
+  return `<g transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(1,${f})">${inner}</g>`;
+}
+
+/* ══════════════════════════════════════════════════
+   광학 상수 — 코시 식  n(λ) = A + B/λ²  (λ: nm)
+   크라운(BK7급):  n_d=1.517, 아베수 V≈64
+   플린트(SF2급):  n_d=1.648, 아베수 V≈34
+   ══════════════════════════════════════════════════ */
+const GLASS={
+  crown:{A:1.5046,B:4200,nm:'크라운 유리'},
+  flint:{A:1.6192,B:10000,nm:'플린트 유리'}
+};
+const LAMS=[{l:400,c:'#8a4bd8',n:'보라'},{l:470,c:'#3676e0',n:'파랑'},
+            {l:550,c:'#33a24d',n:'초록'},{l:589,c:'#dfa41e',n:'노랑'},
+            {l:656,c:'#e0483a',n:'빨강'}];
+const KSA=1.1;                       /* 3차 구면 수차 계수(등볼록·n≈1.52) */
+function hex2rgb(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
+const XF=1/(486*486), XC=1/(656*656), XV=1/(400*400);
+const QV=(XV-XF)*(XV-XC), QM=-Math.pow((XF-XC)/2,2);
+const CACH=(1/2000)/(QV-QM);         /* 색지움 렌즈의 2차 스펙트럼 ≈ f/2000 */
+
+const st={tab:'a', sub:'sph', R:125, a:45, d:122, glass:'crown', N:3,
+          sphOn:false, ach:true, strip:true,
+          fo:250, fe:25, th:2.0,
+          mo:8, me:25, mL:160,
+          ray:true, view:true};
+
+function nOf(lam,g){const G=GLASS[g||st.glass];return G.A+G.B/(lam*lam);}
+function abbe(g){const nd=nOf(589,g),nF=nOf(486,g),nC=nOf(656,g);return (nd-1)/(nF-nC);}
+function fPar(lam){return st.R/(2*(nOf(lam)-1));}                 /* 얇은 등볼록 렌즈 */
+function fAch(lam){const x=1/(lam*lam);return fPar(589)/(1+CACH*(x-XF)*(x-XC));}
+function fBase(lam){
+  if(st.sub==='sph') return fPar(656);
+  if(st.sub==='chr') return fPar(lam);
+  return st.ach? fAch(lam) : fPar(lam);
+}
+function Ksa(){
+  if(st.sub==='sph') return KSA;
+  if(st.sub==='chr') return st.sphOn?KSA:0;
+  return KSA/(st.N*st.N);
+}
+/* 입사 높이 h 인 광선이 축과 만나는 거리 */
+function fOf(h,lam){const f=fBase(lam),K=Ksa();return f/(1+K*h*h/(f*f));}
+/* 렌즈에서 거리 d 인 곳에서의 광선 높이 */
+function yAt(h,d,lam){return h*(1-d/fOf(Math.abs(h),lam));}
+function lamList(){return st.sub==='sph'?[LAMS[4]]:LAMS;}
+function spotR(d,lam){let m=0;for(let i=0;i<=32;i++){m=Math.max(m,Math.abs(yAt(st.a*i/32,d,lam)));}return m;}
+function spotAll(d){let m=0;lamList().forEach(L=>{m=Math.max(m,spotR(d,L.l));});return m;}
+function bestD(){
+  const f0=fBase(589);let bd=f0,bm=1e9;
+  for(let i=0;i<=200;i++){const d=f0*(0.62+0.62*i/200),m=spotAll(d);if(m<bm){bm=m;bd=d;}}
+  return {d:bd,r:bm};
+}
+
+/* ══════════════════════════════════════════════════
+   (가) 수차
+   ══════════════════════════════════════════════════ */
+const S1=3.0, LX=240, AY=238, RL=45;      /* px/mm, 렌즈 x, 광축 y, 렌즈 반지름 mm */
+
+function imgBox(X,Y,W,H){
+  /* 스크린에 맺힌 점광원의 상 + 흰 막대 가장자리의 색 번짐 */
+  const list=lamList().map(L=>({r:spotR(st.d,L.l),c:L.c,n:L.n})).sort((p,q)=>q.r-p.r);
+  const rmax=Math.max(list[0].r,1e-4);
+  const M=Math.min(38/(rmax*S1),900);
+  const multi=lamList().length>1;
+  let o=`<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="11" fill="#fffdf7"
+    stroke="#e0d6c2" stroke-width="1.5"/>`;
+  o+=T(X+W/2,Y+19,'스크린에 맺힌 상',{a:'middle',s:13,c:'#8a7c68'});
+  o+=T(X+W/2,Y+35,`×${M<10?fmt(M,1):Math.round(M)} 확대해서 본 모습`,{a:'middle',s:11.5,c:'#a89b86',w:500});
+  /* 점광원의 상 */
+  const BX1=X+10, BW1=104, BY=Y+42, BH=112;
+  const cx=BX1+BW1/2, cy=BY+BH/2;
+  o+=`<rect x="${BX1}" y="${BY}" width="${BW1}" height="${BH}" rx="6" fill="#1a1712"/>`;
+  list.forEach(p=>{
+    const r=Math.max(1.8,Math.min(46,p.r*S1*M));
+    o+=`<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="${p.c}" opacity="${multi?0.45:0.62}"/>`;
+  });
+  /* 모든 색이 겹치는 안쪽은 흰색으로 보인다 */
+  const rmin=multi?Math.max(2.6,Math.min(44,list[list.length-1].r*S1*M)):2.6;
+  o+=`<circle cx="${cx}" cy="${cy}" r="${rmin.toFixed(1)}" fill="#fff" opacity=".92"/>`;
+  o+=T(cx,Y+170,'점광원의 상',{a:'middle',s:11.5,c:'#8a7c68',w:500});
+  /* 밝은 면의 가장자리 — 색 번짐 */
+  const BX2=X+122, BW2=W-132;
+  o+=`<rect x="${BX2}" y="${BY}" width="${BW2}" height="${BH}" rx="6" fill="#1a1712"/>`;
+  /* 각 파장의 상이 겹쳐 더해진 색을 직접 계산해 세로띠로 그린다(가산 혼합) */
+  const rgb=list.map(p=>hex2rgb(p.c));
+  let sR=0,sG=0,sB=0;
+  rgb.forEach(c=>{sR+=c[0];sG+=c[1];sB+=c[2];});
+  const mx=Math.max(sR,sG,sB,1);
+  const ex=BX2+BW2*0.58, x0=BX2+5, nc=44, cw=(BW2-10)/nc;
+  for(let i=0;i<nc;i++){
+    const xc=x0+(i+0.5)*cw;
+    const u=(xc-ex)/(S1*M);                       /* 스크린 위 실제 거리(mm) */
+    let R=0,G=0,B=0;
+    list.forEach((p,j)=>{
+      const r=Math.max(p.r,1e-6);
+      const I=Math.max(0,Math.min(1,0.5-u/(2*r)));   /* 흐려진 가장자리의 밝기 */
+      R+=I*rgb[j][0]; G+=I*rgb[j][1]; B+=I*rgb[j][2];
+    });
+    o+=`<rect x="${(x0+i*cw).toFixed(1)}" y="${BY+12}" width="${(cw+0.7).toFixed(1)}"
+      height="${BH-24}" fill="rgb(${Math.round(255*R/mx)},${Math.round(255*G/mx)},${Math.round(255*B/mx)})"/>`;
+  }
+  o+=T(BX2+BW2/2,Y+170,'밝은 면 가장자리',{a:'middle',s:11.5,c:'#8a7c68',w:500});
+  return o;
+}
+
+function focusStrip(){
+  if(!st.strip) return '';
+  const X1=272,X2=716,Y=416;
+  let items=[];
+  if(st.sub==='sph'){
+    [[0,'중심'],[0.5,''],[0.75,''],[1,'가장자리']].forEach(p=>{
+      items.push({f:fOf(st.a*p[0],656),c:p[0]===0?'#9a8a6d':'#e0483a',n:p[1]});
+    });
+  }else{
+    lamList().forEach(L=>items.push({f:fOf(st.a,L.l),c:L.c,n:L.n}));
+  }
+  let lo=1e9,hi=-1e9;items.forEach(it=>{lo=Math.min(lo,it.f);hi=Math.max(hi,it.f);});
+  const span0=hi-lo;
+  let pad=Math.max(span0*0.35,0.02);
+  lo-=pad;hi+=pad;const span=hi-lo;
+  const mag=(X2-X1)/(span*S1);
+  const px=f=>X1+(f-lo)/span*(X2-X1);
+  let o=ln(X1,Y,X2,Y,'#b8a98c',2.2);
+  o+=T(X1,Y-24,`초점 위치를 가로로 ×${mag<10?fmt(mag,1):Math.round(mag)} 늘여 본 자`,{s:13,c:'#8a7c68'});
+  o+=T(X2,Y-24,`Δf = ${fmt(span0,2)} mm`,{a:'end',s:14,c:'#b83c17',w:700});
+  items.forEach((it,i)=>{
+    const x=px(it.f);
+    o+=ln(x,Y-12,x,Y+12,it.c,3.4);
+  });
+  const fl=items.reduce((m,p)=>Math.min(m,p.f),1e9), fh=items.reduce((m,p)=>Math.max(m,p.f),-1e9);
+  const x1=px(fl),x2=px(fh);
+  o+=ln(x1,Y+20,x2,Y+20,'#b83c17',2,'4 4');
+  o+=T(x1,Y+40,st.sub==='sph'?'가장자리 광선':'보라',{a:'middle',s:12.5,c:st.sub==='sph'?'#e0483a':LAMS[0].c});
+  o+=T(x2,Y+40,st.sub==='sph'?'중심 광선':'빨강',{a:'middle',s:12.5,c:st.sub==='sph'?'#9a8a6d':LAMS[4].c});
+  return o;
+}
+
+function renderA(){
+  const f0=fBase(589), fA=fOf(st.a,656);
+  const SX=LX+st.d*S1;
+  const HL=RL*S1;
+  let o='';
+  /* 광축 */
+  o+=ln(34,AY,752,AY,'#c9bda6',1.8,'8 6');
+  /* 입사 광선 */
+  const TS = st.sub==='sph' ? [-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1] : [-1,-0.5,0.5,1];
+  const inColor = st.sub==='sph' ? '#e0483a' : '#8b8071';
+  TS.forEach(t=>{
+    const h=st.a*t, y=AY-h*S1;
+    o+=ln(40,y,LX,y,inColor,2.4);
+  });
+  /* 굴절 광선 */
+  lamList().forEach(L=>{
+    TS.forEach(t=>{
+      const h=st.a*t, y0=AY-h*S1;
+      const yS=AY-yAt(h,st.d,L.l)*S1;
+      o+=ln(LX,y0,SX,yS,L.c,2.4);
+      /* 스크린이 없다면 계속 나아갈 경로 */
+      const dEnd=(752-LX)/S1;
+      if(752>SX) o+=ln(SX,yS,752,AY-yAt(h,dEnd,L.l)*S1,L.c,1.6,'5 5',0.28);
+    });
+  });
+  /* 초점이 퍼진 구간 */
+  let lo=1e9,hi=-1e9;
+  lamList().forEach(L=>{[0,0.5,1].forEach(t=>{const f=fOf(st.a*t,L.l);lo=Math.min(lo,f);hi=Math.max(hi,f);});});
+  if(hi-lo>0.02){
+    o+=`<rect x="${LX+lo*S1}" y="${AY-26}" width="${(hi-lo)*S1}" height="52"
+      fill="#e8562a" opacity=".14"/>`;
+    o+=ln(LX+lo*S1,AY-26,LX+lo*S1,AY+26,'#b83c17',1.6,'4 4');
+    o+=ln(LX+hi*S1,AY-26,LX+hi*S1,AY+26,'#b83c17',1.6,'4 4');
+  }
+  /* 렌즈 (보정 모드는 여러 장) */
+  if(st.sub==='fix'){
+    for(let i=0;i<st.N;i++){
+      const cx=LX-(st.N-1)*7+i*14;
+      o+=lensGlyph(cx,AY,HL,4.5,false);
+    }
+    if(st.ach) o+=lensGlyph(LX+(st.N-1)*7+18,AY,HL*0.94,5,true);
+  }else{
+    o+=lensGlyph(LX,AY,HL,11,false);
+  }
+  /* 조리개 */
+  if(st.a<RL-0.5){
+    const t=(RL-st.a)*S1;
+    o+=`<rect x="${LX-30}" y="${AY-HL}" width="11" height="${t}" fill="#6b6152" rx="2"/>`;
+    o+=`<rect x="${LX-30}" y="${AY+HL-t}" width="11" height="${t}" fill="#6b6152" rx="2"/>`;
+    o+=T(LX-24,AY+HL+18,'조리개',{a:'middle',s:13,c:'#6b6152'});
+  }
+  /* 스크린 */
+  o+=`<rect x="${SX}" y="${AY-128}" width="11" height="256" rx="3"
+    fill="#efe7d6" stroke="${OUT}" stroke-width="2.4"/>`;
+  const sr=spotAll(st.d)*S1;
+  o+=`<rect x="${SX+1}" y="${AY-Math.min(sr,120)}" width="9" height="${Math.min(sr,120)*2+2}"
+    fill="#ffd9a0" opacity=".95"/>`;
+  o+=T(SX+16,AY-136,'스크린',{s:13.5,c:'#6b6152'});
+  o+=T(SX+16,AY-119,`렌즈에서 d = ${st.d} mm`,{s:12.5,c:'#8a7c68',w:500});
+  /* 라벨 */
+  o+=T(LX,AY-HL-14, st.sub==='fix'
+      ? `얇은 볼록 렌즈 ${st.N}장${st.ach?' + 색지움 오목 렌즈':''}` : '볼록 렌즈',
+      {a:'middle',s:13.5,c:'#4a7c9b'});
+  o+=T(40,56, st.sub==='sph'?'단색광(빨강 656 nm)이 광축에 나란히 입사한다'
+      :'백색광이 광축에 나란히 입사한다', {s:13.5,c:'#6b6152'});
+  o+=lbl(LX+f0*S1-8,AY+HL*0.42,'F','','#8a7c68',20);
+  /* 최소 착란원 */
+  const bs=bestD();
+  const bxp=LX+bs.d*S1, rside=SX<bxp;
+  o+=ln(bxp,AY-70,bxp,AY+70,'#1d7a50',1.8,'3 5');
+  o+=T(bxp+(rside?9:-9),AY+92,'최소 착란원',{a:rside?'start':'end',s:12.5,c:'#1d7a50'});
+  /* 제목 */
+  const TT={sph:'① 구면 수차 — 가장자리를 지난 빛이 더 앞에 모인다',
+            chr:'② 색수차 — 파장에 따라 초점이 다르다',
+            fix:'③ 보정: 얇은 렌즈를 여러 장 겹치고 색지움 렌즈를 쓴다'}[st.sub];
+  o+=T(20,26,TT,{s:15,c:'#c9451f',w:700});
+  o+=imgBox(752,38,224,180);
+  o+=focusStrip();
+  stage.innerHTML=o;
+
+  /* 계산 */
+  const dfS=fBase(656)-fOf(st.a,656);
+  const fv=fBase(400), fr=fBase(656), dfC=fr-fv;
+  const fno=fBase(589)/(2*st.a);
+  let eq,stx,cls='';
+  if(st.sub==='sph'){
+    eq=`<span class="sym">Δf</span> = ${fmt(fBase(656),1)} − ${fmt(fA,1)} = <b>${fmt(dfS,2)} mm</b>`;
+    stx=`<span class="sym">f</span>(<span class="sym">h</span>) =
+      <span class="sym">f</span><sub>0</sub>/(1 + <span class="sym">K</span>(<span class="sym">h</span>/<span class="sym">f</span><sub>0</sub>)²),
+      <span class="sym">K</span> = ${KSA}<br>
+      중심 광선 ${fmt(fBase(656),1)} mm · 가장자리 광선 ${fmt(fA,1)} mm<br>
+      조리개 값 <b>f/${fmt(fno,1)}</b> · 최소 착란원 지름 <b>${fmt(2*bs.r,3)} mm</b>`;
+  }else if(st.sub==='chr'){
+    eq=`<span class="sym">Δf</span> = ${fmt(fr,1)} − ${fmt(fv,1)} = <b>${fmt(dfC,2)} mm</b>`;
+    stx=`<span class="sym">f</span> = <span class="sym">R</span>/2(<span class="sym">n</span>−1),
+      <span class="sym">n</span>(λ) = ${GLASS[st.glass].A} + ${GLASS[st.glass].B}/λ²<br>
+      보라 <span class="sym">n</span> = ${fmt(nOf(400),4)} → ${fmt(fv,1)} mm ·
+      빨강 <span class="sym">n</span> = ${fmt(nOf(656),4)} → ${fmt(fr,1)} mm<br>
+      ${GLASS[st.glass].nm}, 아베수 <span class="sym">V</span> = <b>${fmt(abbe(),1)}</b> ·
+      <span class="sym">Δf</span>/<span class="sym">f</span> = <b>${fmt(100*dfC/fr,2)} %</b>`;
+  }else{
+    const df1=fBase(656)-fBase(656)/(1+KSA*st.a*st.a/(fBase(656)*fBase(656)));
+    const fvP=fPar(400),frP=fPar(656);
+    eq=`<span class="sym">Δf</span><sub>구면</sub> = <b>${fmt(dfS,2)} mm</b> ·
+        <span class="sym">Δf</span><sub>색</sub> = <b>${fmt(dfC,3)} mm</b>`;
+    stx=`얇은 렌즈 <span class="sym">N</span> = ${st.N} 장 → 구면 수차는 1/<span class="sym">N</span>² 배<br>
+      한 장일 때 ${fmt(df1,2)} mm → ${st.N}장 <b>${fmt(dfS,2)} mm</b><br>
+      색수차: 보정 전 ${fmt(frP-fvP,2)} mm → ${st.ach?`색지움 <b>${fmt(dfC,3)} mm</b>`:'<b>보정 안 함</b>'}`;
+    cls=st.ach?' good':'';
+  }
+  const c=$('calc');c.className='calc'+cls;
+  c.innerHTML=`<div class="eq">${eq}</div><div class="st">${stx}</div>`;
+  $('live').innerHTML=`스크린 위 상의 지름 <b>${fmt(2*spotAll(st.d),3)} mm</b> ·
+    가장 또렷한 곳은 렌즈에서 <b>${fmt(bs.d,1)} mm</b>`;
+  $('caption').innerHTML={
+    sph:`<b>구면 수차</b> — 렌즈 <b>가장자리</b>로 입사한 빛이 중심부로 입사한 빛보다 더 많이 굴절되어
+      <b>렌즈에 더 가까운 곳</b>(<span class="fig">f</span> = ${fmt(fA,1)} mm)에 모인다.
+      한 점에 모이지 않으므로 상이 흐릿하다. 조리개를 좁혀 가장자리를 가리면 퍼짐이 <b>급격히</b> 줄어든다.
+      (스크린 뒤의 옅은 점선은 스크린이 없을 때의 진행 경로)`,
+    chr:`<b>색수차</b> — 굴절률이 파장에 따라 다르므로(<b>분산</b>) 보랏빛은 많이, 빨간빛은 적게 굴절되어
+      초점 위치가 <span class="fig">Δf</span> = ${fmt(dfC,2)} mm 만큼 어긋난다.
+      그래서 상의 가장자리에 <b>색 번짐</b>이 나타난다.`,
+    fix:`<b>보정</b> — 곡률이 작은 얇은 렌즈를 <b>${st.N} 장</b> 겹치면 한 장이 맡는 굴절이 줄어 구면 수차가
+      1/<span class="fig">N</span>²로 작아지고, 분산이 다른 유리를 붙인 <b>색지움 렌즈</b>를 쓰면 색수차도 거의 사라진다.
+      카메라 렌즈 안에 얇은 렌즈가 여러 장 들어 있는 까닭이다.`
+  }[st.sub];
+}
+
+/* ══════════════════════════════════════════════════
+   (나) 망원경·현미경
+   ══════════════════════════════════════════════════ */
+function viewBoxUI(X,Y,W,H,title,hL,hR,kind,note){
+  /* 맨눈 / 기기로 볼 때의 겉보기 크기 비교 */
+  const H2=120;
+  let o=`<rect x="${X}" y="${Y}" width="${W}" height="${H2}" rx="11" fill="#fffdf7"
+    stroke="#e0d6c2" stroke-width="1.5"/>`;
+  o+=T(X+13,Y+19,title,{s:13,c:'#8a7c68'});
+  o+=T(X+13,Y+35,note,{s:11.5,c:'#a89b86',w:500});
+  const r=27, cy=Y+72;
+  [[X+W*0.30,'맨눈',hL,false],[X+W*0.70,'기기로 볼 때',hR,true]].forEach(p=>{
+    o+=`<circle cx="${p[0]}" cy="${cy}" r="${r}" fill="#eef4f8" stroke="#b8c9d4" stroke-width="1.8"/>`;
+    const hh=Math.min(p[2],r*1.8);
+    if(hh<2.4) o+=`<circle cx="${p[0]}" cy="${cy}" r="2" fill="#5fa860"/>`;
+    else o+=objIcon(p[0],cy,hh,p[3],kind);
+    o+=T(p[0],Y+H2-8,p[1],{a:'middle',s:12,c:'#8a7c68',w:500});
+  });
+  return o;
+}
+
+function renderTel(){
+  const fo=st.fo, fe=st.fe, th=st.th*Math.PI/180;
+  const L=fo+fe, XO=330, S=(800-XO)/L, XE=XO+L*S, AYt=236;
+  const ao=Math.min(32,76/S);                 /* 대물렌즈 반지름 mm */
+  const yi=fo*Math.tan(th);                   /* 중간 상 높이 mm (축 아래) */
+  const xI=XO+fo*S, yI=AYt+yi*S;
+  const M=fo/fe, thp=Math.atan(yi/fe);
+  const HO=ao*S;
+  let o='';
+  o+=ln(60,AYt,XE+120,AYt,'#c9bda6',1.8,'8 6');
+  /* 광선 3개 */
+  const hs=[ao,0,-ao];
+  const me=(AYt-yI)/(XE-xI);
+  let yEs=[],maxdev=0;
+  hs.forEach(h=>{
+    const yl=AYt-h*S;
+    const sl=(yI-yl)/(xI-XO);
+    const yE=yI+(XE-xI)*sl;
+    yEs.push(yE); maxdev=Math.max(maxdev,Math.abs(yE-AYt));
+  });
+  const HE=Math.max(30,Math.min(96,maxdev+22));
+  const eyeX=XE+78;
+  const eyeY=Math.max(120,Math.min(340,yEs[1]+(eyeX-XE)*me));
+  if(st.ray) hs.forEach((h,i)=>{
+    const yl=AYt-h*S, yE=yEs[i];
+    o+=ln(58,yl-(XO-58)*Math.tan(th),XO,yl,'#d93a2b',2.3);
+    o+=ln(XO,yl,XE,yE,'#d93a2b',2.3);
+    o+=ln(XE,yE,eyeX,yE+(eyeX-XE)*me,'#d93a2b',2.3);
+  });
+  /* 최종 상 방향(허상) — 되짚어 간 연장선 */
+  let bx=XE-280, by=yEs[1]-(XE-bx)*me;
+  if(by>390){ bx=XE-(390-yEs[1])/(-me); by=390; }
+  o+=ln(XE,yEs[1],bx,by,'#d93a2b',1.8,'6 5',0.6);
+  o+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="3.6" fill="#d93a2b" opacity=".7"/>`;
+  o+=T(976,424,'점선을 되짚어 간 아주 먼 곳에',{a:'end',s:13,c:'#a52a1e'});
+  o+=T(976,442,'최종 상(거꾸로 선 허상)이 보인다',{a:'end',s:13,c:'#a52a1e'});
+  /* 렌즈 */
+  o+=lensGlyph(XO,AYt,HO,10,false);
+  o+=lensGlyph(XE,AYt,HE,7,false);
+  o+=T(XO,AYt-HO-24,'대물렌즈',{a:'middle',s:14,c:'#4a7c9b',w:700});
+  o+=T(XO,AYt-HO-8,`f = ${fo} mm`,{a:'middle',s:12.5,c:'#8a7c68',w:500});
+  o+=T(XE,AYt-HE-24,'접안렌즈',{a:'middle',s:14,c:'#4a7c9b',w:700});
+  o+=T(XE,AYt-HE-8,`f = ${fe} mm`,{a:'middle',s:12.5,c:'#8a7c68',w:500});
+  /* 중간 상 */
+  o+=ln(xI,AYt,xI,yI,'#1d7a50',4.5);
+  o+=`<path d="M ${xI},${yI+7} L ${xI-6},${yI-5} L ${xI+6},${yI-5} Z" fill="#1d7a50"/>`;
+  const yL=Math.max(yI+56,AYt+HE+28);
+  o+=ln(xI,yI+8,xI,yL-16,'#1d7a50',1.3,'3 4',0.8);
+  o+=T(xI,yL,'중간 상(실상·거꾸로)',{a:'middle',s:13,c:'#1d7a50',w:700});
+  o+=T(xI,yL+17,`크기 ${fmt(yi,2)} mm · 대물렌즈의 초점면`,{a:'middle',s:12,c:'#1d7a50',w:500});
+  /* 입사광 · 눈 */
+  o+=T(58,120,'멀리 있는 물체에서 오는 나란한 빛',{s:13.5,c:'#a52a1e'});
+  o+=eyeIcon(eyeX+32,eyeY,false);
+  o+=T(eyeX+32,eyeY+42,'눈',{a:'middle',s:13,c:'#6b6152'});
+  o+=T(20,26,'① 굴절 망원경',{s:15,c:'#c9451f',w:700});
+  if(st.view) o+=viewBoxUI(44,342,318,120,'눈에 보이는 크기 비교',
+      20, Math.min(48,20*M), 'tree',
+      `시각 ${fmt(st.th,1)}° → ${fmt(st.th*M,1)}° · ${fmt(M,1)}배 · 거꾸로`);
+  stage.innerHTML=o;
+
+  $('calc').className='calc';
+  $('calc').innerHTML=`<div class="eq"><span class="sym">M</span> =
+    <span class="sym">f</span><sub>대물</sub>/<span class="sym">f</span><sub>접안</sub>
+    = ${fo} / ${fe} = <b>${fmt(M,1)} 배</b></div>
+    <div class="st">중간 상 높이 <span class="sym">y</span> =
+      <span class="sym">f</span><sub>대물</sub>·tan<span class="sym">θ</span>
+      = ${fo} × tan${fmt(st.th,1)}° = <b>${fmt(yi,2)} mm</b><br>
+      최종 시각 <span class="sym">θ</span>′ = arctan(<span class="sym">y</span>/<span class="sym">f</span><sub>접안</sub>)
+      = <b>${fmt(thp*180/Math.PI,1)}°</b><br>
+      경통 길이 = <span class="sym">f</span><sub>대물</sub> + <span class="sym">f</span><sub>접안</sub>
+      = <b>${fo+fe} mm</b></div>`;
+  $('live').innerHTML=`대물렌즈 반지름 <b>${fmt(ao,0)} mm</b> ·
+    모으는 빛의 양은 구경의 <b>제곱</b>에 비례한다`;
+  $('caption').innerHTML=`<b>굴절 망원경</b> — 멀리 있는 물체에서 온 <b>나란한 빛</b>이 대물렌즈의 초점면에
+    <b>중간 상</b>(실상, 거꾸로)을 만든다. 이 상이 접안렌즈의 초점 바로 안쪽에 놓이면 접안렌즈가 이를 확대하여
+    <b>최종 상</b>(허상, 거꾸로)을 보여 준다. 배율은
+    <span class="fig">M</span> = <span class="fig">f</span><sub>대물</sub>/<span class="fig">f</span><sub>접안</sub>
+    = <b>${fmt(M,1)}배</b>이다.`;
+}
+
+function renderMic(){
+  const fob=st.mo, fe=st.me, L=st.mL, D=250, yo=0.20;
+  const s=D*fe/(D+fe), si=L-s, so=si*fob/(si-fob);
+  const mob=si/so, Me=1+D/fe, M=mob*Me, mel=D/s;
+  const S=3.0, XE=820, XO=XE-L*S, AYm=196;
+  const xo=XO-so*S, xI=XO+si*S;
+  const YO=Math.max(3.5,Math.min(11,88/mob)), YI=YO*mob;
+  const E=YO/(yo*S);
+  let o='';
+  o+=ln(40,AYm,XE+120,AYm,'#c9bda6',1.8,'8 6');
+  /* 대물렌즈에 의한 광선 */
+  const oy=AYm-YO, iy=AYm+YI;
+  const fpx=fob*S;
+  if(st.ray){
+    o+=ln(xo,oy,XO,oy,'#d93a2b',2.3);                      /* 광축에 나란한 광선 */
+    o+=ln(XO,oy,xI,iy,'#d93a2b',2.3);
+    o+=ln(xo,oy,XO,AYm,'#d93a2b',2.3);                     /* 렌즈 중심을 지나는 광선 */
+    o+=ln(XO,AYm,xI,iy,'#d93a2b',2.3);
+    o+=ln(xo,oy,XO,AYm+34,'#d93a2b',2.0);                  /* 아래쪽 가장자리 광선 */
+    o+=ln(XO,AYm+34,xI,iy,'#d93a2b',2.0);
+  }
+  o+=`<circle cx="${XO+fpx}" cy="${AYm}" r="3.4" fill="#8a7c68"/>`;
+  o+=lbl(XO+fpx-4,AYm-9,'F','','#8a7c68',17);
+  /* 접안렌즈 */
+  const yE=[],slopes=[];
+  const pts=[[XO,oy],[XO,AYm],[XO,AYm+34]];
+  pts.forEach(p=>{const sl=(iy-p[1])/(xI-XO); yE.push(iy+(XE-xI)*sl);});
+  const yV=AYm+YI*mel;                                     /* 최종 상(그림 밖) */
+  const xV=XE-D*S;
+  const emS=[];
+  yE.forEach(y=>emS.push((y-yV)/(XE-xV)));
+  const HE=Math.max(60,Math.min(152,Math.max.apply(null,yE.map(y=>Math.abs(y-AYm)))+22));
+  const HO=92;
+  const eyeX=XE+80;
+  if(st.ray) yE.forEach((y,i)=>{
+    o+=ln(xI,iy,XE,y,'#d93a2b',2.2);
+    o+=ln(XE,y,eyeX,y+(eyeX-XE)*emS[i],'#d93a2b',2.2);
+    if(i<2){ /* 최종 상 쪽으로 되짚어 가는 연장선 */
+      let bx=XE-120, by=y-(XE-bx)*emS[i];
+      if(by>450){bx=XE-(450-y)/(-emS[i]);by=450;}
+      o+=ln(XE,y,bx,by,'#d93a2b',1.7,'6 5',0.55);
+    }
+  });
+  o+=lensGlyph(XO,AYm,HO,9,false);
+  o+=lensGlyph(XE,AYm,HE,8,false);
+  o+=T(XO,AYm+HO+24,'대물렌즈',{a:'middle',s:14,c:'#4a7c9b',w:700});
+  o+=T(XO,AYm+HO+41,`f = ${fob} mm`,{a:'middle',s:12.5,c:'#8a7c68',w:500});
+  o+=T(XE,AYm-HE-24,'접안렌즈',{a:'middle',s:14,c:'#4a7c9b',w:700});
+  o+=T(XE,AYm-HE-8,`f = ${fe} mm`,{a:'middle',s:12.5,c:'#8a7c68',w:500});
+  /* 물체 */
+  o+=ln(xo,AYm,xo,oy,'#e8562a',4.5);
+  o+=`<path d="M ${xo},${oy-7} L ${xo-6},${oy+5} L ${xo+6},${oy+5} Z" fill="#e8562a"/>`;
+  o+=ln(xo-8,oy-10,xo-30,oy-30,'#b83c17',1.4);
+  o+=T(xo-34,oy-34,`물체 ${fmt(yo,2)} mm`,{a:'end',s:13,c:'#b83c17',w:700});
+  /* 중간 상 */
+  o+=ln(xI,AYm,xI,iy,'#1d7a50',4.5);
+  o+=`<path d="M ${xI},${iy+7} L ${xI-6},${iy-5} L ${xI+6},${iy-5} Z" fill="#1d7a50"/>`;
+  o+=ln(xI,iy+9,xI,iy+30,'#1d7a50',1.3,'3 4',0.8);
+  o+=T(xI-14,iy+46,'중간 상(실상·거꾸로)',{a:'end',s:13,c:'#1d7a50',w:700});
+  o+=T(xI-14,iy+63,`${fmt(yo*mob,2)} mm · ${fmt(mob,1)}배`,{a:'end',s:12,c:'#1d7a50',w:500});
+  /* 상하좌우 반전 안내 */
+  o+=T(84,252,'대물렌즈에서 상이 한 번 뒤집히므로',{s:13,c:'#6b6152'});
+  o+=T(84,270,'최종 상은 상하좌우가 바뀌어 보인다',{s:13,c:'#6b6152'});
+  /* 최종 상 위치 */
+  o+=ln(xV,AYm-14,xV,404,'#a52a1e',1.6,'3 5',0.7);
+  o+=`<circle cx="${xV}" cy="${AYm}" r="4" fill="#a52a1e"/>`;
+  o+=T(xV+9,420,'최종 상이 보이는 위치',{s:13,c:'#a52a1e',w:700});
+  o+=T(xV+9,438,`접안렌즈에서 ${D} mm (명시 거리)`,{s:12,c:'#a52a1e',w:500});
+  o+=T(330,428,`최종 상 : 거꾸로 선 허상 · 크기 ${fmt(yo*mob*mel,1)} mm (그림 밖)`,
+      {s:13,c:'#a52a1e',w:700});
+  o+=eyeIcon(eyeX+32,Math.max(110,Math.min(360,yE[1]+(eyeX+32-XE)*emS[1])),false);
+  o+=T(20,26,'② 광학 현미경',{s:15,c:'#c9451f',w:700});
+  if(st.view) o+=viewBoxUI(408,30,324,120,'25 cm 앞에 두고 볼 때',
+      1, Math.min(48,yo*M*0.9), 'arrow',
+      `맨눈으로는 거의 보이지 않는다 → ${Math.round(M)}배 · 거꾸로`);
+  stage.innerHTML=o;
+
+  $('calc').className='calc';
+  $('calc').innerHTML=`<div class="eq"><span class="sym">M</span> =
+    <span class="sym">m</span><sub>대물</sub> × <span class="sym">M</span><sub>접안</sub>
+    = ${fmt(mob,1)} × ${fmt(Me,1)} = <b>${Math.round(M)} 배</b></div>
+    <div class="st">
+      물체 거리 <span class="sym">s</span> = <b>${fmt(so,3)} mm</b>
+      (초점 ${fob} mm 바로 <b>바깥</b>)<br>
+      중간 상까지 <span class="sym">s</span>′ = ${fmt(si,1)} mm →
+      <span class="sym">m</span><sub>대물</sub> = <span class="sym">s</span>′/<span class="sym">s</span>
+      = <b>${fmt(mob,1)}</b><br>
+      <span class="sym">M</span><sub>접안</sub> = 1 + 250/<span class="sym">f</span><sub>접안</sub>
+      = 1 + 250/${fe} = <b>${fmt(Me,1)}</b></div>`;
+  $('live').innerHTML=`중간 상은 접안렌즈 앞 <b>${fmt(s,1)} mm</b> —
+    초점 거리 ${fe} mm 보다 <b>안쪽</b>이라 허상이 생긴다 ·
+    세로 방향 <b>×${Math.round(E)}</b> 과장해 그림`;
+  $('caption').innerHTML=`<b>광학 현미경</b> — 대물렌즈는 초점 바로 바깥(<span class="fig">s</span> =
+    ${fmt(so,3)} mm)에 있는 물체의 <b>확대된 실상(중간 상)</b>을 만든다. 이 상이 접안렌즈의 초점 바로 안쪽에
+    놓이므로 접안렌즈가 다시 확대해 <b>최종 상</b>(허상)을 보여 준다. 대물렌즈에서 상이 한 번 뒤집히므로
+    최종적으로 <b>상하좌우가 바뀐 상</b>이 보인다. 총 배율은 <b>${Math.round(M)}배</b>이다.`;
+}
+
+/* ══════════════════════════════════════════════════
+   패널 동기화 · 이벤트
+   ══════════════════════════════════════════════════ */
+function show(id,on){$(id).style.display=on?'':'none';}
+function syncPanel(){
+  const A=st.tab==='a';
+  show('segA',A);show('segB',!A);
+  show('grpA',A);show('grpTel',!A&&st.sub==='tel');show('grpMic',!A&&st.sub==='mic');
+  show('grpGlass',A&&st.sub!=='sph');
+  show('grpFix',A&&st.sub==='fix');
+  show('chkA',A);show('chkB',!A);
+  show('btnrow',A);show('btnrow2',A&&st.sub!=='sph');
+  $('vR').textContent=st.R+' mm';$('va').textContent=st.a+' mm';
+  $('vd').textContent=st.d+' mm';$('vN').textContent=st.N+' 장';
+  $('vfo').textContent=st.fo+' mm';$('vfe').textContent=st.fe+' mm';
+  $('vth').textContent=fmt(st.th,1)+'°';
+  $('vmo').textContent=st.mo+' mm';$('vme').textContent=st.me+' mm';
+  $('vmL').textContent=st.mL+' mm';
+  document.querySelectorAll('#segA .segbtn').forEach(b=>b.classList.toggle('on',b.dataset.s===st.sub));
+  document.querySelectorAll('#segB .segbtn').forEach(b=>b.classList.toggle('on',b.dataset.s===st.sub));
+  document.querySelectorAll('#grpGlass .segbtn').forEach(b=>b.classList.toggle('on',b.dataset.g===st.glass));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.mode===st.tab));
+}
+function render(){
+  syncPanel();
+  if(st.tab==='a') renderA();
+  else if(st.sub==='tel') renderTel();
+  else renderMic();
+}
+
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{st.tab=t.dataset.mode;st.sub=(st.tab==='a')?'sph':'tel';render();};
+});
+document.querySelectorAll('#segA .segbtn').forEach(b=>{b.onclick=()=>{st.sub=b.dataset.s;render();};});
+document.querySelectorAll('#segB .segbtn').forEach(b=>{b.onclick=()=>{st.sub=b.dataset.s;render();};});
+document.querySelectorAll('#grpGlass .segbtn').forEach(b=>{b.onclick=()=>{st.glass=b.dataset.g;render();};});
+$('sR').oninput=e=>{st.R=+e.target.value;render();};
+$('sa').oninput=e=>{st.a=+e.target.value;render();};
+$('sd').oninput=e=>{st.d=+e.target.value;render();};
+$('sN').oninput=e=>{st.N=+e.target.value;render();};
+$('sfo').oninput=e=>{st.fo=+e.target.value;render();};
+$('sfe').oninput=e=>{st.fe=+e.target.value;render();};
+$('sth').oninput=e=>{st.th=+e.target.value;render();};
+$('smo').oninput=e=>{st.mo=+e.target.value;render();};
+$('sme').oninput=e=>{st.me=+e.target.value;render();};
+$('smL').oninput=e=>{st.mL=+e.target.value;render();};
+$('cSph').onchange=e=>{st.sphOn=e.target.checked;render();};
+$('cAch').onchange=e=>{st.ach=e.target.checked;render();};
+$('cStrip').onchange=e=>{st.strip=e.target.checked;render();};
+$('cRay').onchange=e=>{st.ray=e.target.checked;render();};
+$('cView').onchange=e=>{st.view=e.target.checked;render();};
+function setD(v){st.d=Math.round(Math.max(45,Math.min(164,v)));$('sd').value=st.d;render();}
+$('bBest').onclick=()=>setD(bestD().d);
+$('bRed').onclick=()=>setD(fBase(656));
+$('bVio').onclick=()=>setD(fBase(400));
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const p=b.dataset.p.split('|');
+    st.tab=p[0];st.sub=p[1];
+    if(p[0]==='a'){
+      st.R=+p[2];st.a=+p[3];st.d=+p[4];
+      if(p[5])st.glass=p[5]; if(p[6])st.N=+p[6];
+      st.ach=true;
+      $('sR').value=st.R;$('sa').value=st.a;$('sd').value=st.d;$('sN').value=st.N;
+      $('cAch').checked=true;
+    }else if(p[1]==='tel'){
+      st.fo=+p[2];st.fe=+p[3];st.th=+p[4];
+      $('sfo').value=st.fo;$('sfe').value=st.fe;$('sth').value=st.th;
+    }else{
+      st.mo=+p[2];st.me=+p[3];st.mL=+p[4];
+      $('smo').value=st.mo;$('sme').value=st.me;$('smL').value=st.mL;
+    }
+    render();
+  };
+});
+render();
+</script>
+</body>
+</html>

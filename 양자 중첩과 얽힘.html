@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>양자 중첩과 얽힘</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>양자 중첩과 얽힘</h1>
+    <p>측정하기 전까지 여러 상태를 동시에 갖는 중첩, 그리고 멀리 떨어져도 함께 정해지는 얽힘을 관찰해 보자.
+       <span class="tag">교과서 98~101쪽 · 그림 Ⅲ-5 ~ Ⅲ-9</span><span class="tag">스핀 위(↑)를 1, 아래(↓)를 0으로 읽는다</span><span class="tag">난수로 실제 확률 실험</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="a">(가) 양자 중첩과 측정</button>
+        <button class="tab" data-mode="b">(나) 양자 얽힘과 암호</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 800" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+
+      <!-- ══════ (가) 패널 ══════ -->
+      <div id="panA">
+        <h2>중첩 비율 조절</h2>
+        <div class="ctl">
+          <div class="top"><span>위 상태의 확률 <span class="sym">P</span>(↑)</span>
+            <span class="val" id="vP">50 %</span></div>
+          <input type="range" id="sP" min="0" max="100" step="1" value="50">
+        </div>
+
+        <h2>측정 전의 상태</h2>
+        <div class="calc" id="calcA1"></div>
+
+        <div class="btnrow">
+          <button class="b pri" id="mea1">🔬 측정 1회</button>
+          <button class="b" id="mea100">≫ 100회 측정</button>
+        </div>
+        <div class="btnrow">
+          <button class="b" id="autoA">▶ 자동 측정</button>
+          <button class="b" id="resA">↺ 초기화</button>
+        </div>
+        <div class="live" id="liveA"></div>
+
+        <h2>측정 결과 통계</h2>
+        <div class="calc" id="calcA2"></div>
+
+        <label class="chk"><input type="checkbox" id="cTh" checked> 이론 확률 보조선 보기</label>
+        <label class="chk"><input type="checkbox" id="cAmp" checked> 확률 진폭 √<span class="sym">P</span> 함께 보기</label>
+
+        <h2>상황 불러오기</h2>
+        <div class="presets" id="presetsA">
+          <button class="preset" data-p="50">완전한 중첩 <b>50 % : 50 %</b></button>
+          <button class="preset" data-p="70">한쪽으로 치우친 중첩 <b>70 % : 30 %</b></button>
+          <button class="preset" data-p="90">크게 치우친 중첩 <b>90 % : 10 %</b></button>
+          <button class="preset" data-p="25">반대로 치우침 <b>25 % : 75 %</b></button>
+          <button class="preset" data-p="100">중첩이 아닌 상태 <b>100 % : 0 %</b></button>
+        </div>
+      </div>
+
+      <!-- ══════ (나) 패널 ══════ -->
+      <div id="panB" style="display:none">
+        <h2>두 입자 사이의 거리</h2>
+        <div class="ctl">
+          <div class="top"><span>거리 <span class="sym">d</span></span>
+            <span class="val" id="vD">3.84×10⁸ m</span></div>
+          <input type="range" id="sD" min="0" max="6" step="1" value="4">
+        </div>
+
+        <h2>빛이 가는 데 걸리는 시간</h2>
+        <div class="calc" id="calcB1"></div>
+
+        <div class="ctl m">
+          <div class="top"><span>반복 횟수 <span class="sym">n</span></span>
+            <span class="val" id="vN">10 회</span></div>
+          <input type="range" id="sN" min="1" max="50" step="1" value="10">
+        </div>
+
+        <div class="btnrow">
+          <button class="b pri" id="meaB1">🔬 A를 측정</button>
+          <button class="b" id="meaBN">≫ n회 반복</button>
+        </div>
+        <div class="btnrow">
+          <button class="b" id="newPair">↺ 새 쌍 만들기</button>
+          <button class="b" id="clearB">🗑 기록 지우기</button>
+        </div>
+        <div class="live" id="liveB"></div>
+
+        <h2>같은 결과가 나올 확률</h2>
+        <div class="calc" id="calcB2"></div>
+
+        <label class="chk"><input type="checkbox" id="cEve"> 도청자(이브)가 중간에서 측정</label>
+        <label class="chk"><input type="checkbox" id="cRot"> B의 측정 축을 90° 돌리기</label>
+
+        <h2>상황 불러오기</h2>
+        <div class="presets" id="presetsB">
+          <button class="preset" data-p="4,0,0,20">지구–달만큼 떨어뜨리고 <b>20회</b></button>
+          <button class="preset" data-p="5,0,0,20">지구–태양만큼 떨어뜨리고 <b>20회</b></button>
+          <button class="preset" data-p="6,0,0,20">가장 가까운 별까지 <b>20회</b></button>
+          <button class="preset" data-p="4,1,0,40">도청자가 끼어든 채 <b>40회</b></button>
+          <button class="preset" data-p="4,0,1,40">B의 축을 90° 돌려 <b>40회</b></button>
+        </div>
+      </div>
+
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        (가)에서 <span class="sym">P</span>(↑) = 70 % 로 맞추고 «100회 측정»을 두 번 눌러 200회를 측정해 보자.
+        위(↑)는 몇 번쯤 나오는가? 그리고 <b>다음 한 번</b>의 결과는 미리 알 수 있는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">기대값은 <span class="sym">N</span>×<span class="sym">P</span>(↑) = 200 × 0.700 = <b>140회</b>,
+          표준편차는 √(<span class="sym">NP</span>(1−<span class="sym">P</span>)) = √(200×0.7×0.3) = <b>6.5회</b> 이므로
+          대개 <b>127~153회</b> 사이가 나온다. 그러나 <b>다음 한 번의 결과는 결코 미리 알 수 없다.</b>
+          양자 역학이 알려 주는 것은 «각 결과가 나올 확률»뿐이고, 개별 결과는 근본적으로 무작위이다.
+          측정 횟수를 늘릴수록 상대도수 그래프가 70 % 선에 가까워지는 것을 확인해 보자.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        (나)에서 거리를 «지구–달»에서 «가장 가까운 별»까지 바꾸어 가며 각각 20회씩 측정해 보자.
+        A와 B의 결과 관계와, 빛이 가는 데 걸리는 시간은 각각 어떻게 달라지는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">A와 B의 관계는 <b>전혀 달라지지 않는다.</b> 거리가 얼마이든 A가 위(↑)면 B는 반드시 아래(↓)로,
+          «같은 결과» 비율은 계속 0 %이다. 반면 빛이 가는 시간
+          <span class="sym">t</span> = <span class="sym">d</span>/<span class="sym">c</span> 는
+          지구–달 3.84×10⁸ m 에서 <b>1.28 s</b>, 가장 가까운 별 4.01×10¹⁶ m 에서 <b>약 4.24년</b>으로
+          엄청나게 길어진다. 즉 <b>상태의 결정은 거리와 무관</b>하지만, <b>정보를 주고받는 데는 거리만큼 시간이 든다</b>.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        «A를 측정하는 순간 B가 즉시 정해지니, 얽힘을 쓰면 빛보다 빠르게 정보를 보낼 수 있다.»
+        — 이 말은 옳은가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>옳지 않다. 얽힘으로는 빛보다 빠르게 정보를 보낼 수 없다.</b>
+          첫째, A를 측정하는 사람은 <b>어떤 결과가 나올지 고를 수 없다</b>. 위·아래가 각각 50 %로 무작위로 나올 뿐이어서
+          «보내고 싶은 내용»을 실을 방법이 없다.
+          둘째, B쪽 사람이 보는 것은 <b>자기 결과 하나뿐</b>이며, 그것만으로는 A가 측정을 했는지조차 알 수 없다.
+          B의 결과도 위·아래가 50 %씩 무작위로 나오기 때문이다.
+          «항상 반대»라는 사실은 <b>두 결과를 나란히 놓고 비교할 때</b> 비로소 드러나는데, 그 비교에는
+          전화·전파 같은 <b>빛보다 느린 보통의 통신</b>이 반드시 필요하다.
+          따라서 얽힘은 <b>상대성 이론과 모순되지 않는다</b>.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        «도청자가 중간에서 측정»을 켜고 40회를 반복해 보자. 왜 «같은 결과»가 25 % 가까이 나타나며,
+        이것이 어떻게 양자 암호 통신의 도청 탐지에 쓰이는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">도청자는 어느 축으로 측정해야 할지 모르므로 <b>축을 무작위로</b> 고른다.
+          축이 맞은 절반은 원래의 «반대» 관계가 유지되지만, 축이 어긋난 나머지 절반에서는 상관관계가 깨져
+          그중 다시 절반이 «같은 결과»가 된다. 그래서
+          <span class="sym">P</span>(같음) = ½ × ½ = <b>25 %</b> 이다.
+          양자 상태는 <b>측정하는 순간 변해 버리고 되돌릴 수 없으므로</b>, 도청자는 흔적을 지울 수 없다.
+          송신자와 수신자가 만든 암호키의 일부를 공개로 비교했을 때 오류율이 0 에 가까우면 안전하고,
+          25 %에 가까우면 <b>도청이 있었음을 바로 알아채고</b> 그 암호키를 버린다(교과서 101쪽 그림 Ⅲ-9).</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        «사실은 측정 전에 이미 위·아래가 정해져 있었고 우리가 몰랐을 뿐»이라는 <b>숨은 변수</b> 설명으로도
+        «항상 반대»를 설명할 수 있지 않을까? «B의 측정 축을 90° 돌리기»를 켜고 결과를 살펴보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">같은 축으로만 측정하면 숨은 변수 설명으로도 «항상 반대»를 흉내 낼 수 있다.
+          그러나 축을 돌리면 이야기가 달라진다. 축을 90° 돌리면 같은 결과가 나올 확률은
+          sin²(90°/2) = <b>50 %</b>가 되고, 여러 각도에서 잰 상관관계를 모으면
+          숨은 변수로 만들 수 있는 한계인 <b>벨 부등식</b>을 <b>넘어서는</b> 값이 나온다.
+          아스페 등이 실제 실험으로 이를 확인하였고(2022년 노벨 물리학상), 그래서
+          «미리 정해져 있었다»는 설명은 <b>실험으로 배제되었다</b>.
+          양자 얽힘은 우리가 몰라서가 아니라, <b>정말로 측정 전에는 정해져 있지 않은</b> 것이다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">양자 중첩과 얽힘 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   공통
+   ══════════════════════════════════════════════════════ */
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const UPC='#e8562a', UPD='#b83c17';      /* 위 스핀 = 주황 */
+const DNC='#2f6fd0', DND='#1c4c96';      /* 아래 스핀 = 파랑 */
+const LINK='#8a5fb8', LINKD='#6a3f96';   /* 얽힘 = 보라 */
+const C_LIGHT=2.998e8;                   /* m/s */
+const YEAR=3.156e7;                      /* s */
+
+const SUPMAP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup=n=>String(n).split('').map(c=>SUPMAP[c]||c).join('');
+function sci(x,d){
+  if(x===0) return '0';
+  const e=Math.floor(Math.log10(Math.abs(x)));
+  return (x/Math.pow(10,e)).toFixed(d)+'×10'+sup(e);
+}
+function fmtD(d){
+  if(d<1000) return d+' m';
+  if(d<1e7)  return (d/1000)+' km';
+  return sci(d,2)+' m';
+}
+function fmtT(t){
+  if(t<1e-6)  return (t*1e9).toFixed(2)+' ns';
+  if(t<1e-3)  return (t*1e6).toFixed(2)+' μs';
+  if(t<1)     return (t*1e3).toFixed(2)+' ms';
+  if(t<120)   return t.toFixed(2)+' s';
+  if(t<7200)  return (t/60).toFixed(1)+' 분';
+  if(t<YEAR)  return (t/86400).toFixed(1)+' 일';
+  return (t/YEAR).toFixed(2)+' 년';
+}
+
+/* ── 화살표·라벨 헬퍼 (템플릿) ───────────────────────── */
+function arrowH(x,y,len,color,dark,th=13,hl=22,hw=27){
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+/* angleDeg: SVG 기준 0=오른쪽, 90=아래.  SVG는 y축이 아래로 증가하므로
+   «위»를 향하는 화살표는 각도가 음수(sin<0)여야 한다. */
+function arrowA(x,y,len,angleDeg,color,dark,th=12,hl=20,hw=25){
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function lbl(x,y,main,sub,color,size){
+  const s=size||22;
+  return `<text x="${x}" y="${y}" fill="${color}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+function txt(x,y,s,o){
+  o=o||{};
+  return `<text x="${x}" y="${y}" font-size="${o.fs||13}" fill="${o.c||'#5f574a'}"
+    ${o.a?`text-anchor="${o.a}"`:''} font-weight="${o.w||400}"
+    ${o.halo?`paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"`:''}>${s}</text>`;
+}
+function box(x,y,w,h,title){
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"
+    fill="#fffdf7" stroke="#e6dcc8" stroke-width="1.5"/>`+
+    (title?txt(x+16,y+26,title,{fs:14,w:800,c:'#8a7c68'}):'');
+}
+
+const DEFS=`<defs>
+  <radialGradient id="gQ" cx="35%" cy="30%" r="78%">
+    <stop offset="0" stop-color="#d6ebfd"/><stop offset="0.55" stop-color="#7fb3e8"/>
+    <stop offset="1" stop-color="#3a76bd"/></radialGradient>
+  <radialGradient id="gR" cx="35%" cy="30%" r="78%">
+    <stop offset="0" stop-color="#fcdcd7"/><stop offset="0.55" stop-color="#ef8a80"/>
+    <stop offset="1" stop-color="#c4453a"/></radialGradient>
+  <radialGradient id="gK" cx="34%" cy="28%" r="80%">
+    <stop offset="0" stop-color="#7a7a7a"/><stop offset="0.6" stop-color="#2b2b2b"/>
+    <stop offset="1" stop-color="#050505"/></radialGradient>
+  <radialGradient id="gW" cx="34%" cy="28%" r="80%">
+    <stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#e6e1d6"/>
+    <stop offset="1" stop-color="#b3aa99"/></radialGradient>
+  <filter id="fbig" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="3.4"/></filter>
+  <filter id="fsm" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="1.3"/></filter>
+</defs>`;
+
+/* 스핀 화살표 — 구의 중심을 관통한다.
+   off 를 주면 화살표 축과 «수직»으로 옮겨 그린다(중첩일 때 두 화살표를 갈라 보이게 함). */
+function spin(cx,cy,r,dir,op,blur,off){
+  const ang = (dir==='up') ? -70 : 110;          /* 위: sin(-70°)<0 → 화면 위쪽 ✔ */
+  const L=r*2.85;
+  const rad=ang*Math.PI/180;
+  const px=-Math.sin(rad), py=Math.cos(rad);     /* 축에 수직인 단위 벡터 */
+  const d=off||0;
+  const tx=cx-Math.cos(rad)*L/2+px*d, ty=cy-Math.sin(rad)*L/2+py*d;
+  const a=arrowA(tx,ty,L,ang, dir==='up'?UPC:DNC, dir==='up'?UPD:DND, 12,26,30);
+  return `<g opacity="${op.toFixed(2)}"${blur?' filter="url(#fsm)"':''}>${a}</g>`;
+}
+/* 측정 장치 (flip=true 이면 왼쪽을 향한다) */
+function detector(x,y,flip){
+  const s=flip?-1:1;
+  return `<g transform="translate(${x},${y}) scale(${s},1)">
+    <rect x="-30" y="-23" width="46" height="46" rx="8" fill="#d7dde5" stroke="${OUT}" stroke-width="3"/>
+    <rect x="-22" y="-14" width="14" height="9" rx="2" fill="#8fb8d8" stroke="${OUT}" stroke-width="2"/>
+    <path d="M 16,-15 L 34,-9 L 34,9 L 16,15 Z" fill="#aab4c0" stroke="${OUT}"
+      stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="30" cy="0" r="6" fill="#5f574a"/>
+  </g>`+txt(x,y+40,'측정기',{fs:11,a:'middle',c:'#8a7c68'});
+}
+/* 0 / 1 공 (교과서 그림 Ⅲ-7) */
+function ball(cx,cy,r,v,op,blur){
+  const g=(v==='1')?'gW':'gK', tc=(v==='1')?'#242424':'#ffffff';
+  return `<g opacity="${op}"${blur?' filter="url(#fsm)"':''}>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${g})" stroke="${OUT}" stroke-width="3"/>
+    <text x="${cx}" y="${cy+r*0.42}" text-anchor="middle" font-family="Times New Roman,serif"
+      font-size="${r*1.35}" font-weight="700" fill="${tc}">${v}</text></g>`;
+}
+/* 도청자 */
+function eveIcon(x,y){
+  return `<g transform="translate(${x},${y})">
+    <path d="M -32,46 L -27,6 Q -22,-16 0,-16 Q 22,-16 27,6 L 32,46 Z"
+      fill="#4a4a55" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="0" cy="-18" r="21" fill="#3a3a45" stroke="${OUT}" stroke-width="3"/>
+    <path d="M -22,-20 Q -20,-46 0,-46 Q 20,-46 22,-20 Q 15,-31 0,-31 Q -15,-31 -22,-20 Z"
+      fill="#2b2b34" stroke="${OUT}" stroke-width="2.5" stroke-linejoin="round"/>
+    <ellipse cx="-7.5" cy="-16" rx="3.2" ry="4.4" fill="#ffd66b"/>
+    <ellipse cx="7.5" cy="-16" rx="3.2" ry="4.4" fill="#ffd66b"/>
+    <rect x="-16" y="14" width="32" height="22" rx="3" fill="#6f7a86" stroke="${OUT}" stroke-width="2.5"/>
+    <rect x="-11" y="19" width="22" height="12" rx="1.5" fill="#9fd8f0"/>
+  </g>`;
+}
+
+/* ══════════════════════════════════════════════════════
+   상태
+   ══════════════════════════════════════════════════════ */
+const DIST=[
+  {d:1,       n:'실험실 책상 위'},
+  {d:1e3,     n:'같은 도시 안'},
+  {d:1e5,     n:'서울–부산 정도'},
+  {d:3.6e7,   n:'정지 궤도 위성'},
+  {d:3.84e8,  n:'지구 – 달'},
+  {d:1.50e11, n:'지구 – 태양'},
+  {d:4.01e16, n:'가장 가까운 별 (프록시마)'}
+];
+
+const st={
+  mode:'a',
+  /* (가) */
+  p:50, res:null, up:0, dn:0, frac:[], recent:[],
+  showTh:true, showAmp:true,
+  playing:false, acc:0,
+  /* (나) */
+  di:4, n:10, eve:false, rot:false, tr:[], measured:false
+};
+
+/* 별 배경 (한 번만 만들어 둔다 — 매 프레임 흔들리지 않도록) */
+const STARS=(function(){
+  const a=[];
+  for(let i=0;i<70;i++)
+    a.push({x:318+Math.random()*364, y:80+Math.random()*238,
+            r:(0.7+Math.random()*1.5).toFixed(2), o:(0.35+Math.random()*0.6).toFixed(2)});
+  return a;
+})();
+
+/* ══════════════════════════════════════════════════════
+   (가) 중첩과 측정
+   ══════════════════════════════════════════════════════ */
+function pUp(){ return st.p/100; }
+
+function measureOnce(){
+  const up = Math.random() < pUp();
+  st.res = up?'up':'down';
+  if(up) st.up++; else st.dn++;
+  const N=st.up+st.dn;
+  st.frac.push(st.up/N);
+  st.recent.push(st.res);
+  if(st.recent.length>24) st.recent.shift();
+}
+function measureMany(k){ for(let i=0;i<k;i++) measureOnce(); }
+function resetA(){ st.res=null; st.up=0; st.dn=0; st.frac=[]; st.recent=[]; }
+
+function renderA(){
+  stage.setAttribute('viewBox','0 0 1000 800');
+  const p=pUp(), q=1-p, N=st.up+st.dn;
+  let o=DEFS;
+
+  /* ── A1 큐비트 ───────────────────────────── */
+  o+=box(30,26,400,296,'큐비트 하나의 상태 (전자의 스핀)');
+  const cx=150, cy=178, r=54;
+  o+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#gQ)" stroke="${OUT}" stroke-width="3"/>`;
+  if(st.res){
+    o+=spin(cx,cy,r,st.res,1,false,0);
+  }else{
+    /* 두 상태를 «겹쳐» 보이게: 서로 반대쪽으로 12 px 씩 벌려 흐릿하게 그린다 */
+    o+=spin(cx,cy,r,'up',0.32+0.60*p,true,14);
+    o+=spin(cx,cy,r,'down',0.32+0.60*q,true,14);
+    o+=txt(74,116,'?',{fs:32,w:800,c:'#b8a98f',a:'middle'});
+  }
+  /* 오른쪽 설명 */
+  const badge = st.res
+    ? ['측정 후 — 하나로 결정','#dff3e6','#a8d9bd','#1d7a50']
+    : ['측정 전 — 중첩 상태','#fdf0d8','#e8cf9c','#9d6a12'];
+  o+=`<rect x="238" y="70" width="176" height="32" rx="16" fill="${badge[1]}"
+        stroke="${badge[2]}" stroke-width="2"/>`;
+  o+=txt(326,92,badge[0],{fs:14,w:800,a:'middle',c:badge[3]});
+  const L1 = st.res
+    ? ['측정을 하는 순간',
+       (st.res==='up'?'위(↑)':'아래(↓)')+' 한 가지로',
+       '상태가 정해졌다.',
+       '되돌릴 수 없다.']
+    : ['어느 쪽인지 아직',
+       '정해져 있지 않다.',
+       '두 상태가 확률을 가지고',
+       '겹쳐(중첩되어) 있다.'];
+  L1.forEach((s,i)=>{ o+=txt(246,140+i*24,s,{fs:13.5,c:'#6b6152'}); });
+
+  /* 상태식 */
+  o+=`<text x="230" y="296" text-anchor="middle" font-family="Times New Roman,serif"
+        font-size="21" font-weight="700" fill="#1c4c96">|ψ⟩ = √${p.toFixed(3)} |↑⟩ + √${q.toFixed(3)} |↓⟩</text>`;
+
+  /* ── A2 확률 막대 ─────────────────────────── */
+  o+=box(450,26,280,296,'상태를 찾을 확률 = (확률 진폭)²');
+  const bBase=266, bTop=88, bH=bBase-bTop;
+  o+=`<line x1="520" y1="${bTop-6}" x2="520" y2="${bBase}" stroke="#c9bda6" stroke-width="2"/>
+      <line x1="520" y1="${bBase}" x2="716" y2="${bBase}" stroke="#c9bda6" stroke-width="2"/>`;
+  [0,50,100].forEach(v=>{
+    const y=bBase-bH*v/100;
+    o+=`<line x1="520" y1="${y}" x2="716" y2="${y}" stroke="#f0e9da" stroke-width="1"/>`;
+    o+=txt(514,y+4,v+' %',{fs:11,a:'end',c:'#8a7c68'});
+  });
+  const bars=[{x:552,v:p,c:UPC,d:UPD,s:'↑',t:'위'},{x:642,v:q,c:DNC,d:DND,s:'↓',t:'아래'}];
+  bars.forEach(b=>{
+    const h=bH*b.v, y=bBase-h;
+    if(h>0.5)
+      o+=`<rect x="${b.x}" y="${y.toFixed(1)}" width="60" height="${h.toFixed(1)}" rx="4"
+            fill="${b.c}" stroke="${b.d}" stroke-width="2.5"/>`;
+    o+=txt(b.x+30,y-9,(b.v*100).toFixed(1)+' %',{fs:15,w:800,a:'middle',c:b.d,halo:1});
+    o+=txt(b.x+30,bBase+22,b.s+' '+b.t,{fs:14,w:700,a:'middle',c:b.d});
+    if(st.showAmp)
+      o+=txt(b.x+30,bBase+44,'진폭 '+Math.sqrt(b.v).toFixed(3),{fs:11.5,a:'middle',c:'#8a7c68'});
+  });
+
+  /* ── A3 최근 측정 결과 ────────────────────── */
+  o+=box(750,26,220,296,'최근 측정 결과');
+  if(st.recent.length===0){
+    o+=txt(860,180,'아직 측정하지 않았다',{fs:13,a:'middle',c:'#a89b86'});
+  }else{
+    st.recent.forEach((v,i)=>{
+      const col=i%4, row=(i/4)|0;
+      const x=790+col*48, y=84+row*38;
+      const c=(v==='up')?UPC:DNC, d=(v==='up')?UPD:DND;
+      o+=`<circle cx="${x}" cy="${y}" r="14" fill="${c}" stroke="${d}" stroke-width="2"/>`;
+      o+=txt(x,y+6,(v==='up')?'↑':'↓',{fs:16,w:800,a:'middle',c:'#fff'});
+    });
+  }
+  o+=txt(860,310,'왼쪽 위가 먼저, 오른쪽 아래가 최근',{fs:10.5,a:'middle',c:'#a89b86'});
+
+  /* ── A4 비트와 큐비트 (그림 Ⅲ-7) ──────────── */
+  o+=box(30,338,940,162,'고전 비트와 큐비트의 차이 — 교과서 99쪽 그림 Ⅲ-7');
+  o+=ball(126,424,36,'0',1,false)+ball(212,424,36,'1',1,false);
+  o+=txt(169,486,'(가) 비트 — 0 «또는» 1',{fs:13,a:'middle',c:'#5f574a',w:700});
+  o+=`<line x1="282" y1="378" x2="282" y2="482" stroke="#e6dcc8" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+  o+=ball(368,424,36,'0',0.62,true)+ball(368,424,36,'1',0.62,true);
+  o+=txt(368,486,'(나) 큐비트 — 0과 1을 «동시에»',{fs:13,a:'middle',c:'#5f574a',w:700});
+  o+=arrowH(438,424,66,UPC,UPD,10,20,24);
+  o+=txt(471,406,'측정',{fs:13,a:'middle',w:800,c:UPD});
+  if(st.res){
+    o+=ball(576,424,36,(st.res==='up')?'1':'0',1,false);
+    o+=txt(576,486,'측정 후 — '+((st.res==='up')?'1':'0')+' 로 결정',{fs:13,a:'middle',c:'#5f574a',w:700});
+  }else{
+    o+=`<circle cx="576" cy="424" r="36" fill="#f4efe4" stroke="#c9bda6"
+          stroke-width="3" stroke-dasharray="7 5"/>`;
+    o+=txt(576,438,'?',{fs:42,a:'middle',w:800,c:'#b8a98f'});
+    o+=txt(576,486,'측정 후 — 하나로 결정',{fs:13,a:'middle',c:'#a89b86',w:700});
+  }
+  o+=`<line x1="664" y1="378" x2="664" y2="482" stroke="#e6dcc8" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+  ['이 시뮬레이션에서는',
+   '위 스핀(↑)을 1,  아래 스핀(↓)을 0 으로 읽는다.',
+   '비트는 0과 1 중 하나만 가질 수 있지만,',
+   '큐비트는 측정 전까지 두 상태를 동시에 가진다.',
+   '측정하면 큐비트도 0 또는 1 하나로 정해진다.'
+  ].forEach((s,i)=>{ o+=txt(686,392+i*24,s,{fs:12.5,c:'#6b6152'}); });
+
+  /* ── A5 히스토그램 ───────────────────────── */
+  o+=box(30,516,440,274,'측정 결과 히스토그램');
+  const hb=716, ht=572, hh=hb-ht;
+  const mx=Math.max(1,st.up,st.dn,p*N,q*N)*1.15;
+  o+=`<line x1="110" y1="${ht-6}" x2="110" y2="${hb}" stroke="#c9bda6" stroke-width="2"/>
+      <line x1="110" y1="${hb}" x2="446" y2="${hb}" stroke="#c9bda6" stroke-width="2"/>`;
+  o+=txt(104,hb+4,'0',{fs:11,a:'end',c:'#8a7c68'});
+  o+=txt(104,ht+4,Math.round(mx)+'',{fs:11,a:'end',c:'#8a7c68'});
+  o+=txt(110,556,'횟수',{fs:11.5,c:'#8a7c68'});
+  const hbars=[{x:150,n:st.up,e:p*N,c:UPC,d:UPD,s:'↑ 위'},
+               {x:300,n:st.dn,e:q*N,c:DNC,d:DND,s:'↓ 아래'}];
+  hbars.forEach(b=>{
+    const h=hh*b.n/mx, y=hb-h;
+    if(h>0.5)
+      o+=`<rect x="${b.x}" y="${y.toFixed(1)}" width="80" height="${h.toFixed(1)}" rx="4"
+            fill="${b.c}" stroke="${b.d}" stroke-width="2.5"/>`;
+    /* 이론값 보조선을 «먼저» 그려 두어야 위의 횟수 글자가 가려지지 않는다 */
+    if(st.showTh && N>0){
+      const ye=hb-hh*b.e/mx;
+      o+=`<line x1="${b.x-8}" y1="${ye.toFixed(1)}" x2="${b.x+88}" y2="${ye.toFixed(1)}"
+            stroke="#c9451f" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+      o+=txt(b.x+94,ye+4,'이론 '+b.e.toFixed(1),{fs:10.5,c:'#c9451f',halo:1});
+    }
+    o+=txt(b.x+40,y-9,b.n+' 회',{fs:14,w:800,a:'middle',c:b.d,halo:1});
+    o+=txt(b.x+40,hb+24,b.s,{fs:14,w:700,a:'middle',c:b.d});
+    o+=txt(b.x+40,hb+46,N?((b.n/N*100).toFixed(1)+' %'):'– %',{fs:12.5,a:'middle',c:'#8a7c68'});
+  });
+  o+=txt(250,782,N?('총 '+N+'회 측정'):'«측정 1회» 또는 «100회 측정»을 눌러 보자',
+        {fs:12,a:'middle',c:'#8a7c68'});
+
+  /* ── A6 상대도수 수렴 ────────────────────── */
+  o+=box(490,516,480,274,'위(↑)의 상대도수 변화');
+  const gl=548, gr=950, gb=740, gt=572, gw=gr-gl, gh=gb-gt;
+  o+=`<rect x="${gl}" y="${gt}" width="${gw}" height="${gh}" fill="#fffdf7"
+        stroke="#e6dcc8" stroke-width="1.5"/>`;
+  [0,0.5,1].forEach(v=>{
+    const y=gb-gh*v;
+    o+=`<line x1="${gl}" y1="${y}" x2="${gr}" y2="${y}" stroke="#f0e9da" stroke-width="1"/>`;
+    o+=txt(gl-7,y+4,(v*100).toFixed(0)+' %',{fs:11,a:'end',c:'#8a7c68'});
+  });
+  if(st.showTh){
+    const yt=gb-gh*p;
+    o+=`<line x1="${gl}" y1="${yt.toFixed(1)}" x2="${gr}" y2="${yt.toFixed(1)}"
+          stroke="#c9451f" stroke-width="2" stroke-dasharray="6 5"/>`;
+    o+=txt(gr-8,yt-8,'이론 확률 '+(p*100).toFixed(1)+' %',
+          {fs:12,a:'end',w:700,c:'#c9451f',halo:1});
+  }
+  if(N>0){
+    const step=Math.max(1,Math.ceil(N/400));
+    let d='';
+    for(let i=0;i<N;i+=step){
+      const x=gl+gw*(i+1)/N, y=gb-gh*st.frac[i];
+      d+=(d?' L ':'M ')+x.toFixed(1)+' '+y.toFixed(1);
+    }
+    d+=' L '+gr.toFixed(1)+' '+(gb-gh*st.frac[N-1]).toFixed(1);
+    o+=`<path d="${d}" fill="none" stroke="${UPC}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    o+=`<circle cx="${gr}" cy="${(gb-gh*st.frac[N-1]).toFixed(1)}" r="5.5"
+          fill="${UPC}" stroke="#fff" stroke-width="2"/>`;
+  }else{
+    o+=txt(749,704,'측정을 시작하면 그래프가 그려진다',{fs:13,a:'middle',c:'#a89b86'});
+  }
+  o+=`<line x1="${gl}" y1="${gt}" x2="${gl}" y2="${gb}" stroke="#c9bda6" stroke-width="2"/>
+      <line x1="${gl}" y1="${gb}" x2="${gr}" y2="${gb}" stroke="#c9bda6" stroke-width="2"/>`;
+  o+=txt(749,764,'측정 횟수 (총 '+N+'회) →',{fs:12,a:'middle',c:'#8a7c68'});
+  o+=txt(749,784,'횟수가 많아질수록 이론 확률 선에 가까워진다',{fs:11.5,a:'middle',c:'#a89b86'});
+
+  stage.innerHTML=o;
+}
+
+/* ══════════════════════════════════════════════════════
+   (나) 얽힘
+   ══════════════════════════════════════════════════════ */
+const theta=()=> st.rot ? Math.PI/2 : 0;          /* B의 측정 축 각도 */
+function pSame(){
+  /* 홑겹(singlet) 상태: 두 결과가 «같을» 확률 = sin²(θ/2) */
+  let ps=Math.pow(Math.sin(theta()/2),2);
+  /* 도청자가 축을 무작위로 골라 가로채면, 절반은 축이 어긋나 완전 무작위가 된다 */
+  if(st.eve) ps = 0.5*ps + 0.5*0.5;
+  return ps;
+}
+function trialOnce(){
+  const a = (Math.random()<0.5)?'up':'down';
+  const same = Math.random() < pSame();
+  const b = same ? a : (a==='up'?'down':'up');
+  st.tr.push({a:a,b:b});
+  if(st.tr.length>4000) st.tr.shift();
+  st.measured=true;
+}
+function trialMany(k){ for(let i=0;i<k;i++) trialOnce(); }
+const sameCnt=()=>st.tr.reduce((s,t)=>s+(t.a===t.b?1:0),0);
+
+function renderB(){
+  stage.setAttribute('viewBox','0 0 1000 800');
+  const D=DIST[st.di], tl=D.d/C_LIGHT;
+  const last=st.tr.length?st.tr[st.tr.length-1]:null;
+  const space = D.d>=3.6e7;
+  let o=DEFS;
+
+  o+=txt(500,44,'얽힌 전자–양전자 쌍을 만들어 서로 '+D.n+'만큼 떼어 놓았다',
+        {fs:15,a:'middle',w:800,c:'#5f574a'});
+
+  /* ── 가운데 공간 ─────────────────────────── */
+  o+=`<rect x="315" y="76" width="370" height="246" rx="14"
+        fill="${space?'#1e2a4a':'#f2f6fb'}" stroke="${space?'#101830':'#dfe6ef'}" stroke-width="2"/>`;
+  if(space)
+    STARS.forEach(s=>{ o+=`<circle cx="${s.x}" cy="${s.y}" r="${s.r}" fill="#fff" opacity="${s.o}"/>`; });
+  const tc = space?'#e7edf7':'#5f574a', tc2 = space?'#b9c6dc':'#8a7c68';
+
+  /* 얽힘 연결선 */
+  const linkY=175, ax=204, bx=796;
+  if(st.measured){
+    o+=`<line x1="${ax}" y1="${linkY}" x2="${bx}" y2="${linkY}"
+          stroke="#a9a094" stroke-width="3" stroke-dasharray="9 7" opacity=".75"/>`;
+    o+=txt(500,110,'측정으로 상태가 정해졌다 — 얽힘이 풀렸다',
+          {fs:13.5,a:'middle',w:700,c:tc2});
+  }else{
+    let d='M '+ax+' '+linkY;
+    for(let x=ax+8;x<=bx;x+=8)
+      d+=' L '+x+' '+(linkY+13*Math.sin((x-ax)/23)).toFixed(1);
+    o+=`<path d="${d}" fill="none" stroke="${space?'#c99bf0':LINK}" stroke-width="3.4"
+          stroke-linecap="round" opacity=".95"/>`;
+    o+=txt(500,110,'얽힌 상태 — 두 스핀의 합은 항상 0',
+          {fs:13.5,a:'middle',w:700,c:space?'#d9b6f7':LINKD});
+  }
+  /* 거리가 멀수록 «중간 생략» 표시를 늘린다 */
+  const nBreak = st.di<=1?0 : st.di<=3?1:2;
+  for(let k=0;k<nBreak;k++){
+    const bxx = (nBreak===1)?500:(430+k*140);
+    o+=`<g stroke="${space?'#1e2a4a':'#f2f6fb'}" stroke-width="13">
+          <line x1="${bxx}" y1="${linkY-26}" x2="${bxx}" y2="${linkY+26}"/></g>
+        <g stroke="${tc2}" stroke-width="2.5" stroke-linecap="round">
+          <line x1="${bxx-9}" y1="${linkY+16}" x2="${bxx+1}" y2="${linkY-18}"/>
+          <line x1="${bxx+1}" y1="${linkY+16}" x2="${bxx+11}" y2="${linkY-18}"/></g>`;
+  }
+  /* 도청자 */
+  if(st.eve){
+    o+=eveIcon(500,175);
+    o+=txt(500,246,'도청자 — 중간에서 몰래 측정한다',{fs:13,a:'middle',w:700,c:space?'#ffc7a8':'#b0271d'});
+  }
+  /* 거리 표시 */
+  o+=txt(500,278,'거리 '+fmtD(D.d),{fs:16,a:'middle',w:800,c:tc});
+  o+=arrowH(500,296,-172,tc2,tc2,5,15,17);
+  o+=arrowH(500,296, 172,tc2,tc2,5,15,17);
+  o+=txt(500,316,'빛이 지나가는 데 '+fmtT(tl),{fs:12.5,a:'middle',c:tc2});
+
+  /* ── 연구실 A / B ────────────────────────── */
+  function lab(x0,title,cxx,gid,dirState,flipDet,note){
+    let s=box(x0,56,270,280,'');
+    s+=txt(x0+16,82,title,{fs:14,w:800,c:'#8a7c68'});
+    s+=detector(flipDet?x0+225:x0+45,175,flipDet);
+    s+=`<circle cx="${cxx}" cy="175" r="52" fill="url(#${gid})" stroke="${OUT}" stroke-width="3"/>`;
+    if(dirState){
+      s+=spin(cxx,175,52,dirState,1,false,0);
+    }else{
+      s+=spin(cxx,175,52,'up',0.6,true,12);
+      s+=spin(cxx,175,52,'down',0.6,true,12);
+    }
+    if(dirState){
+      const c=(dirState==='up')?UPD:DND;
+      s+=txt(x0+135,272,(dirState==='up'?'위(↑)':'아래(↓)')+'로 결정',
+            {fs:18,a:'middle',w:800,c:c});
+    }else{
+      s+=txt(x0+135,272,'중첩 상태',{fs:18,a:'middle',w:800,c:'#9d6a12'});
+    }
+    s+=txt(x0+135,298,note,{fs:12,a:'middle',c:'#8a7c68'});
+    return s;
+  }
+  const nT=st.tr.length;
+  o+=lab(30,'왼쪽 연구실 A — 전자 (e⁻)',165,'gQ', last?last.a:null,false,
+         last?(nT+'번째 측정 결과'):'아직 측정하지 않았다');
+  o+=lab(700,'오른쪽 연구실 B — 양전자 (e⁺)',835,'gR', last?last.b:null,true,
+         last?'A와 동시에 결정되었다':'아직 측정하지 않았다');
+
+  /* ── 기록 표 ─────────────────────────────── */
+  o+=box(30,356,510,434,'측정 기록 — 최근 10회');
+  const colX=[85,205,325,455];
+  ['회','A (전자)','B (양전자)','판정'].forEach((h,i)=>{
+    o+=txt(colX[i],406,h,{fs:13,a:'middle',w:800,c:'#8a7c68'});
+  });
+  o+=`<line x1="50" y1="418" x2="520" y2="418" stroke="#c9bda6" stroke-width="2"/>`;
+  const showN=Math.min(10,nT);
+  if(nT===0){
+    o+=txt(285,520,'«A를 측정» 또는 «n회 반복»을 눌러 보자',{fs:13.5,a:'middle',c:'#a89b86'});
+  }
+  for(let k=0;k<showN;k++){
+    const idx=nT-showN+k, t=st.tr[idx], y=444+k*32;
+    if(k%2===0)
+      o+=`<rect x="50" y="${y-21}" width="470" height="29" rx="6" fill="#f8f4ea"/>`;
+    o+=txt(colX[0],y,(idx+1)+'',{fs:13,a:'middle',c:'#8a7c68'});
+    [[1,t.a],[2,t.b]].forEach(pr=>{
+      const c=(pr[1]==='up')?UPD:DND;
+      o+=txt(colX[pr[0]],y,(pr[1]==='up'?'↑ 위':'↓ 아래'),{fs:15,a:'middle',w:800,c:c});
+    });
+    const ok=(t.a!==t.b);
+    o+=txt(colX[3],y,ok?'반대 ✔':'같음 ✘',{fs:14,a:'middle',w:800,c:ok?'#1d7a50':'#b0271d'});
+  }
+  o+=txt(285,782, st.rot
+      ? 'B의 축을 돌렸으므로 «반대»가 항상 나오지는 않는다'
+      : (st.eve ? '도청자 때문에 «같음»이 섞여 나온다'
+                : '거리가 아무리 멀어도 항상 «반대»가 나온다'),
+      {fs:12,a:'middle',c:'#8a7c68'});
+
+  /* ── 통계 ────────────────────────────────── */
+  const same=sameCnt(), opp=nT-same;
+  const rate=nT?same/nT:0, ps=pSame();
+  o+=box(560,356,410,434,'통계와 도청 판정');
+  const rows=[
+    ['총 시행 횟수', nT+' 회', '#5f574a'],
+    ['반대 결과 (↑↓ 또는 ↓↑)', opp+' 회', '#1d7a50'],
+    ['같은 결과 (↑↑ 또는 ↓↓)', same+' 회', '#b0271d'],
+    ['측정한 «같음» 비율', nT?(rate*100).toFixed(1)+' %':'– %', '#c9451f'],
+    ['이론값 (계산)', (ps*100).toFixed(1)+' %', '#1c4c96']
+  ];
+  rows.forEach((r,i)=>{
+    const y=412+i*28;
+    o+=txt(578,y,r[0],{fs:13,c:'#6b6152'});
+    o+=txt(952,y,r[1],{fs:14,a:'end',w:800,c:r[2]});
+  });
+  /* 오류율 막대 (0~50 % 눈금) */
+  const bw=374, bx0=578, by0=566;
+  o+=`<rect x="${bx0}" y="${by0}" width="${bw}" height="24" rx="12" fill="#f1ece0" stroke="#e0d6c2"/>`;
+  o+=`<rect x="${bx0}" y="${by0}" width="${(bw*Math.min(1,rate/0.5)).toFixed(1)}" height="24" rx="12"
+        fill="${rate>0.12?'#e8562a':'#57bdb5'}"/>`;
+  const mkx=bx0+bw*0.5;
+  o+=`<line x1="${mkx}" y1="${by0-8}" x2="${mkx}" y2="${by0+30}" stroke="#b0271d" stroke-width="2" stroke-dasharray="4 3"/>`;
+  o+=txt(mkx,by0-14,'도청 기준 '+(0.25*100).toFixed(0)+' %',{fs:11.5,a:'middle',w:700,c:'#b0271d'});
+  o+=txt(bx0,by0+44,'«같음» 비율 (눈금 0 ~ '+(0.5*100).toFixed(0)+' %)',{fs:11.5,c:'#8a7c68'});
+  o+=txt(952,by0+44, nT===0?'측정 전':(st.rot?'축이 달라 비교 불가':(rate>0.12?'도청 의심!':'안전')),
+        {fs:12.5,a:'end',w:800,c: nT===0?'#a89b86':(st.rot?'#8a7c68':(rate>0.12?'#b0271d':'#1d7a50'))});
+  o+=`<line x1="578" y1="632" x2="952" y2="632" stroke="#efe8d9" stroke-width="2"/>`;
+  o+=txt(578,658,'양자 암호 통신 (교과서 101쪽 그림 Ⅲ-9)',{fs:13.5,w:800,c:'#8a7c68'});
+  ['① 얽힌 입자로 두 사람만의 암호키를 만든다.',
+   '② 도청자가 가로채 측정하면 양자 상태가 변한다.',
+   '③ 변한 상태는 다시 되돌릴 수 없다.',
+   '④ 두 사람이 결과 일부를 공개 비교한다.',
+   '⑤ «같음»이 '+(0.25*100).toFixed(0)+' % 가까이 나오면 도청을 알아챈다.'
+  ].forEach((s,i)=>{ o+=txt(578,684+i*23,s,{fs:12.5,c:'#6b6152'}); });
+
+  stage.innerHTML=o;
+}
+
+/* ══════════════════════════════════════════════════════
+   패널
+   ══════════════════════════════════════════════════════ */
+function updatePanel(){
+  $('panA').style.display = (st.mode==='a')?'':'none';
+  $('panB').style.display = (st.mode==='b')?'':'none';
+
+  /* ── (가) ── */
+  const p=pUp(), q=1-p, N=st.up+st.dn;
+  $('vP').textContent=st.p+' %';
+  $('calcA1').innerHTML=
+    `<div class="eq">|ψ⟩ = ${Math.sqrt(p).toFixed(3)}|↑⟩ + ${Math.sqrt(q).toFixed(3)}|↓⟩</div>
+     <div class="st">확률 진폭 <span class="sym">a</span> = √${p.toFixed(3)} = <b>${Math.sqrt(p).toFixed(3)}</b><br>
+       확률 진폭 <span class="sym">b</span> = √${q.toFixed(3)} = <b>${Math.sqrt(q).toFixed(3)}</b><br>
+       <span class="sym">P</span>(↑) = <span class="sym">a</span>² = ${Math.sqrt(p).toFixed(3)}²
+       = <b>${(p*100).toFixed(1)} %</b><br>
+       <span class="sym">P</span>(↓) = <span class="sym">b</span>² = ${Math.sqrt(q).toFixed(3)}²
+       = <b>${(q*100).toFixed(1)} %</b><br>
+       <span class="sym">a</span>² + <span class="sym">b</span>² = ${(p+q).toFixed(3)}
+       (확률의 합은 1)</div>`;
+
+  const c2=$('calcA2');
+  if(N===0){
+    c2.className='calc';
+    c2.innerHTML=`<div class="eq">아직 측정 전</div>
+      <div class="st">«측정 1회»를 누르면 확률에 따라 위·아래 중 하나로 결정된다.<br>
+        여러 번 반복해 전체 비율이 확률과 맞는지 확인해 보자.</div>`;
+  }else{
+    const f=st.up/N, exp=N*p, sd=Math.sqrt(N*p*q);
+    c2.className='calc'+((N>=30 && Math.abs(f-p)<=2*sd/N)?' good':'');
+    c2.innerHTML=
+      `<div class="eq"><span class="sym">N</span><sub>↑</sub> / <span class="sym">N</span>
+         = ${st.up} / ${N} = ${f.toFixed(3)}</div>
+       <div class="st">위 <b>${st.up}회</b>, 아래 <b>${st.dn}회</b><br>
+         상대도수 <b>${(f*100).toFixed(1)} %</b> ↔ 이론 확률 ${(p*100).toFixed(1)} %
+         (차이 ${(Math.abs(f-p)*100).toFixed(1)} %p)<br>
+         기대값 <span class="sym">NP</span> = ${N} × ${p.toFixed(3)} = <b>${exp.toFixed(1)}회</b><br>
+         표준편차 √(<span class="sym">NP</span>(1−<span class="sym">P</span>)) = <b>${sd.toFixed(2)}회</b></div>`;
+  }
+  $('liveA').innerHTML = st.res
+    ? `이번 측정 결과 <b>${st.res==='up'?'위(↑) → 1':'아래(↓) → 0'}</b> ·
+       누적 <b>${N}</b>회`
+    : '아직 측정하지 않았다. 큐비트는 <b>중첩</b> 상태이다.';
+  $('autoA').textContent = st.playing ? '⏸ 멈춤' : '▶ 자동 측정';
+
+  /* ── (나) ── */
+  const D=DIST[st.di], tl=D.d/C_LIGHT;
+  $('vD').textContent=fmtD(D.d);
+  $('vN').textContent=st.n+' 회';
+  $('calcB1').innerHTML=
+    `<div class="eq"><span class="sym">t</span> = <span class="sym">d</span>/<span class="sym">c</span>
+       = ${fmtT(tl)}</div>
+     <div class="st">${D.n} · <span class="sym">d</span> = ${fmtD(D.d)}<br>
+       ${sci(D.d,2)} ÷ ${sci(C_LIGHT,3)} m/s = <b>${fmtT(tl)}</b><br>
+       빛이 A에서 B까지 가는 데 걸리는 <b>가장 짧은 시간</b>이다.<br>
+       두 결과를 «비교»하려면 적어도 이만큼 기다려야 한다.</div>`;
+
+  const nT=st.tr.length, same=sameCnt(), rate=nT?same/nT:0, ps=pSame();
+  const cB=$('calcB2');
+  const thDeg = st.rot?90:0;
+  let eq, sub;
+  if(st.eve){
+    eq=`P(같음) = ½·sin²(${thDeg}°/2) + ½·½ = ${(ps*100).toFixed(1)} %`;
+    sub=`도청자가 축을 무작위로 고르므로 절반은 축이 어긋난다.<br>
+      어긋난 절반에서는 결과가 완전히 무작위(½)가 된다.<br>
+      = ½×${Math.pow(Math.sin(thDeg*Math.PI/360),2).toFixed(3)} + ½×0.500
+      = <b>${ps.toFixed(3)}</b>`;
+  }else{
+    eq=`P(같음) = sin²(${thDeg}°/2) = ${(ps*100).toFixed(1)} %`;
+    sub=`얽힌 쌍에서 두 결과가 «같을» 확률은 두 측정 축이 이루는<br>
+      각 <span class="sym">θ</span> 에 대해 sin²(<span class="sym">θ</span>/2) 이다.<br>
+      <span class="sym">θ</span> = ${thDeg}° → sin²(${thDeg/2}°) = <b>${ps.toFixed(3)}</b>`;
+  }
+  sub+=`<br>실제 측정: ${same} / ${nT||0} = <b>${nT?(rate*100).toFixed(1):'–'} %</b>`;
+  cB.className='calc'+(nT===0?'':(st.rot?'':(rate>0.12?' bad':' good')));
+  cB.innerHTML=`<div class="eq">${eq}</div><div class="st">${sub}</div>`;
+
+  const lastT=nT?st.tr[nT-1]:null;
+  $('liveB').innerHTML = lastT
+    ? `A = <b>${lastT.a==='up'?'위(↑)':'아래(↓)'}</b> →
+       B는 그 즉시 <b>${lastT.b==='up'?'위(↑)':'아래(↓)'}</b> ·
+       누적 <b>${nT}</b>회`
+    : '두 입자는 아직 <b>얽힌 중첩</b> 상태이다.';
+
+  /* ── 캡션 ── */
+  $('caption').innerHTML = (st.mode==='a')
+    ? `<b>(가) 중첩과 측정</b> — 측정하기 전 전자의 스핀은 위·아래 두 상태를 <b>동시에</b> 가진다(흐릿한 두 화살표).
+       측정하는 순간 <span class="fig">P</span>(↑) = ${(p*100).toFixed(1)} %,
+       <span class="fig">P</span>(↓) = ${(q*100).toFixed(1)} % 의 확률로 <b>하나의 상태로 정해진다</b>.
+       개별 결과는 무작위이지만, 여러 번 반복하면 전체 비율은 확률에 가까워진다.
+       (교과서 98~99쪽 그림 Ⅲ-5 · Ⅲ-7)`
+    : `<b>(나) 얽힘</b> — 파이온이 붕괴해 생긴 전자와 양전자는 <b>스핀의 합이 0</b> 인 얽힌 상태이다.
+       ${fmtD(D.d)} 만큼 떨어져 있어도 ${ lastT
+         ? `A가 ${lastT.a==='up'?'위(↑)':'아래(↓)'}로 정해지는 순간 B는 <b>즉시</b>
+            ${lastT.b==='up'?'위(↑)':'아래(↓)'}로 결정되었다.`
+         : `A를 측정해 한쪽으로 정해지는 순간 B도 <b>즉시</b> 결정된다.` }
+       그러나 A쪽 사람은 결과를 <b>고를 수 없고</b>, 두 결과를 비교하려면
+       빛의 속력으로도 <span class="fig">t</span> = ${fmtT(tl)} 가 걸리므로
+       <b>정보를 빛보다 빨리 보낼 수는 없다</b>. (교과서 99·101쪽 그림 Ⅲ-6 · Ⅲ-9)`;
+}
+
+function render(){
+  if(st.mode==='a') renderA(); else renderB();
+  updatePanel();
+}
+
+/* ══════════════════════════════════════════════════════
+   애니메이션 (자동 측정)
+   ══════════════════════════════════════════════════════ */
+let last=0;
+function loop(ts){
+  if(!st.playing){ last=0; return; }
+  if(!last) last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){ requestAnimationFrame(loop); return; }   /* 0으로 나누기 방지 */
+  st.acc+=dt;
+  const period=0.10;
+  let guard=0;
+  while(st.acc>=period && guard<20){
+    st.acc-=period; guard++;
+    if(st.mode==='a') measureOnce(); else trialOnce();
+  }
+  render();
+  if(st.playing) requestAnimationFrame(loop);
+}
+function startAuto(){ if(!st.playing){ st.playing=true; st.acc=0; last=0; requestAnimationFrame(loop); } }
+function stopAuto(){ st.playing=false; last=0; }
+
+/* ══════════════════════════════════════════════════════
+   이벤트
+   ══════════════════════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); st.mode=t.dataset.mode; stopAuto(); render();
+  };
+});
+
+$('sP').oninput=e=>{ st.p=+e.target.value; st.res=null; render(); };
+$('mea1').onclick=()=>{ stopAuto(); measureOnce(); render(); };
+$('mea100').onclick=()=>{ stopAuto(); measureMany(100); render(); };
+$('autoA').onclick=()=>{ if(st.playing) stopAuto(); else startAuto(); render(); };
+$('resA').onclick=()=>{ stopAuto(); resetA(); render(); };
+$('cTh').onchange=e=>{ st.showTh=e.target.checked; render(); };
+$('cAmp').onchange=e=>{ st.showAmp=e.target.checked; render(); };
+document.querySelectorAll('#presetsA .preset').forEach(b=>{
+  b.onclick=()=>{
+    stopAuto(); st.p=+b.dataset.p; $('sP').value=st.p;
+    resetA(); measureMany(100); render();
+  };
+});
+
+$('sD').oninput=e=>{ st.di=+e.target.value; render(); };
+$('sN').oninput=e=>{ st.n=+e.target.value; render(); };
+$('meaB1').onclick=()=>{ trialOnce(); render(); };
+$('meaBN').onclick=()=>{ trialMany(st.n); render(); };
+$('newPair').onclick=()=>{ st.measured=false; st.tr=[]; render(); };
+$('clearB').onclick=()=>{ st.tr=[]; st.measured=false; render(); };
+$('cEve').onchange=e=>{ st.eve=e.target.checked; st.tr=[]; st.measured=false; render(); };
+$('cRot').onchange=e=>{ st.rot=e.target.checked; st.tr=[]; st.measured=false; render(); };
+document.querySelectorAll('#presetsB .preset').forEach(b=>{
+  b.onclick=()=>{
+    const p=b.dataset.p.split(',');
+    st.di=+p[0]; st.eve=(p[1]==='1'); st.rot=(p[2]==='1'); st.n=+p[3];
+    $('sD').value=st.di; $('sN').value=st.n;
+    $('cEve').checked=st.eve; $('cRot').checked=st.rot;
+    st.tr=[]; st.measured=false; trialMany(st.n); render();
+  };
+});
+
+render();
+</script>
+</body>
+</html>

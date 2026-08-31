@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도플러 효과</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>도플러 효과</h1>
+    <p>음원이나 관찰자가 움직이면 듣는 소리의 높낮이가 달라진다. 파면을 직접 그려 그 까닭을 확인해 보자.
+       <span class="tag">역학과 에너지 98~103쪽</span><span class="tag">음속 <span class="sym">v</span> = 340 m/s</span><span class="tag">바람 없음</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="src">(가) 음원이 움직일 때</button>
+        <button class="tab" data-mode="obs">(나) 관찰자가 움직일 때</button>
+      </div>
+
+      <svg id="stage" viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="cAmb"><path d="M -136,-34 L -136,-124 Q -136,-136 -124,-136 L 44,-136 L 44,-102 L 108,-102 Q 128,-99 131,-80 L 136,-48 Q 137,-34 124,-34 Z"/></clipPath>
+          <radialGradient id="haze">
+            <stop offset="0"    stop-color="#b6d6f2" stop-opacity=".30"/>
+            <stop offset="0.62" stop-color="#cfe4f5" stop-opacity=".13"/>
+            <stop offset="1"    stop-color="#ffffff" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="gGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e2d0b0"/><stop offset="1" stop-color="#c9b28c"/>
+          </linearGradient>
+        </defs>
+        <g id="scene"></g>
+      </svg>
+
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>조작</h2>
+
+      <div class="ctl" id="ctlVs">
+        <div class="top"><span>음원의 속력 <span class="sym">v</span><sub>S</sub></span>
+          <span class="val" id="vVs">120 m/s</span></div>
+        <input type="range" id="sVs" min="0" max="476" step="4" value="120">
+      </div>
+
+      <div class="ctl" id="ctlVo">
+        <div class="top"><span>관찰자의 속력 <span class="sym">v</span><sub>O</sub></span>
+          <span class="val" id="vVo">60 m/s</span></div>
+        <input type="range" id="sVo" min="0" max="336" step="4" value="60">
+      </div>
+
+      <div class="ctl m">
+        <div class="top"><span>음원의 진동수 <span class="sym">f</span></span>
+          <span class="val" id="vF">400 Hz</span></div>
+        <input type="range" id="sF" min="200" max="1000" step="10" value="400">
+      </div>
+
+      <div id="segWrap">
+        <h2>관찰자의 운동</h2>
+        <div class="seg" id="seg">
+          <button class="segbtn on" data-o="0">두 관찰자가 정지해 있다</button>
+          <button class="segbtn" data-o="1">두 관찰자가 음원 쪽으로 다가간다</button>
+          <button class="segbtn" data-o="-1">두 관찰자가 음원에서 멀어진다</button>
+        </div>
+      </div>
+
+      <h2>듣는 진동수</h2>
+      <div class="calc" id="calcA"></div>
+      <div class="calc" id="calcB"></div>
+
+      <div class="btnrow">
+        <button class="b pri" id="play">▶ 재생</button>
+        <button class="b" id="reset">↺ 처음으로</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="cLam" checked> 파장 눈금 <span class="sym">λ</span> 보기</label>
+      <label class="chk"><input type="checkbox" id="cCol" checked> 높낮이를 색으로 구분(앞=파랑, 뒤=빨강)</label>
+      <label class="chk"><input type="checkbox" id="cBub" checked> 관찰자 말풍선 보기</label>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets" id="presets">
+        <button class="preset" data-p="src,0,0,400,0">(가) <b>정지한 음원</b> · 파면이 고르다</button>
+        <button class="preset" data-p="src,25,0,800,0">(가) <b>실제 구급차</b> 90 km/h · 800 Hz</button>
+        <button class="preset" data-p="src,170,0,400,0">(가) <b>마하 0.5</b> · 앞뒤 차이가 뚜렷</button>
+        <button class="preset" data-p="src,320,0,400,0">(가) <b>음속에 가까울 때</b> (0.94배)</button>
+        <button class="preset" data-p="src,476,0,400,0">(가) <b>초음속 · 충격파</b> (마하 1.4)</button>
+        <button class="preset" data-p="src,120,80,400,1">(가) <b>음원·관찰자 모두</b> 움직일 때</button>
+        <button class="preset" data-p="obs,0,80,400,0">(나) <b>관찰자가 달릴 때</b> 80 m/s</button>
+      </div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        <span class="sym">v</span><sub>S</sub> = 120 m/s, <span class="sym">f</span> = 400 Hz 로 맞추어 보자.
+        다가오는 쪽(B)과 멀어지는 쪽(A)이 듣는 진동수는 각각 얼마인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">다가올 때 <span class="sym">f</span>′ = <span class="sym">v</span>/(<span class="sym">v</span>−<span class="sym">v</span><sub>S</sub>)·<span class="sym">f</span>
+          = 340/(340−120)×400 = <b>618.2 Hz</b>,
+          멀어질 때 <span class="sym">f</span>″ = 340/(340+120)×400 = <b>295.7 Hz</b>이다.
+          같은 사이렌인데도 두 사람이 듣는 진동수는 약 2.1배나 차이가 난다.
+          파장으로 보면 앞쪽 <span class="sym">λ</span>′ = 220/400 = 0.55 m, 뒤쪽 <span class="sym">λ</span>″ = 460/400 = 1.15 m 이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        <span class="sym">v</span><sub>S</sub>를 그대로 두고 <span class="sym">f</span>만 400 Hz → 800 Hz 로 두 배 키우면
+        화면의 파면과 <span class="sym">f</span>′, <span class="sym">f</span>″ 는 어떻게 되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">파면 사이 간격(파장)이 <b>모두 절반</b>이 되어 원이 두 배로 촘촘해진다.
+          <span class="sym">f</span>′ = 618.2 → <b>1236.4 Hz</b>, <span class="sym">f</span>″ = 295.7 → <b>591.3 Hz</b> 로 둘 다 정확히 두 배가 된다.
+          <span class="sym">f</span>′/<span class="sym">f</span> = <span class="sym">v</span>/(<span class="sym">v</span>−<span class="sym">v</span><sub>S</sub>) 는
+          <span class="sym">f</span>와 무관한 값이므로 <b>진동수의 «비»는 그대로</b>이고 크기만 함께 커진다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        <b>흔한 오해</b> — 구급차가 다가오면 소리가 «더 빨리» 날아와서 높게 들리는 것일까?
+        즉 다가오는 쪽에서 소리의 속력이 340 m/s보다 커질까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>아니다.</b> 소리의 속력은 <b>매질(공기)이 정하는 값</b>이라 음원이 어떻게 움직이든 340 m/s로 일정하다.
+          화면의 파면을 보면 모든 원이 <b>같은 속력으로</b> 커지고 있고, 다만 <b>원의 중심이 서로 어긋나 있을 뿐</b>이다.
+          그래서 앞쪽은 파면 간격, 곧 <b>파장이 짧아지고</b> <span class="sym">f</span>′ = <span class="sym">v</span>/<span class="sym">λ</span>′ 에 따라 진동수가 커진다.
+          «빨라진 것»이 아니라 «파장이 짧아진 것»이다. (나) 탭처럼 관찰자가 움직이는 경우에는 반대로
+          파장 <span class="sym">λ</span>는 그대로이고 관찰자가 느끼는 <b>상대 속력</b> <span class="sym">v</span>±<span class="sym">v</span><sub>O</sub>가 달라진다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        야구 중계의 스피드 건은 공의 속력을 어떻게 알아낼까? (교과서 그림 Ⅲ-13)</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">스피드 건이 쏜 전파가 <b>다가오는 공</b>에 부딪혀 되돌아올 때 도플러 효과로 <b>진동수가 커진다</b>.
+          공이 «움직이는 관찰자»이자 «움직이는 음원»의 역할을 두 번 하므로 진동수 변화가 두 배로 나타나고,
+          이 변화량을 재면 공의 속력을 계산할 수 있다. 같은 원리를 과속 단속 카메라, 기상 레이더,
+          혈류 속도를 재는 초음파 도플러 진단기, 별빛의 적색 편이 관측에 쓴다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        <span class="sym">v</span><sub>S</sub>를 340 m/s 까지, 다시 476 m/s(마하 1.4)까지 올려 보자.
+        파면의 모양과 <span class="sym">f</span>′ 은 어떻게 되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">v</span><sub>S</sub> = <span class="sym">v</span> 이면 <span class="sym">v</span>−<span class="sym">v</span><sub>S</sub> = 0 이라
+          <span class="sym">f</span>′ 이 <b>무한대</b>가 되고, 앞쪽 파면이 모두 음원 자리에 겹쳐 <b>하나의 벽</b>을 이룬다.
+          <span class="sym">v</span><sub>S</sub> &gt; <span class="sym">v</span> 이면 음원이 자기 소리를 앞질러 파면들의 공통 접선인
+          <b>충격파(마하 원뿔)</b>가 생기고, 앞쪽 관찰자에게는 <b>아직 소리가 도달하지 않는다</b>.
+          원뿔의 반각은 sin <span class="sym">θ</span> = <span class="sym">v</span>/<span class="sym">v</span><sub>S</sub> = 1/마하수 이므로
+          마하 1.4에서는 <span class="sym">θ</span> ≈ 45.6° 이다. 충격파가 지나가는 순간 «쾅» 하는 소닉 붐을 듣는다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">도플러 효과 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>{const v=x.toFixed(d);return v==='-0.0'?'0.0':v;};
+
+/* ── 물리 상수와 화면 축척 ── */
+const V=340;          /* 음속 (m/s) */
+const SCALE=58;       /* 1 m = 58 px */
+const RMAX=300;       /* 그리는 파면의 최대 반지름 (px) */
+const NMAX=28;        /* 한 번에 그리는 파면 개수의 상한 */
+const TAUMAX=RMAX/(V*SCALE);   /* 그리는 파면의 최대 나이 (s) ≈ 0.0152 */
+const GY=420;         /* 지면 높이 */
+const YS=320;         /* 음원(파면 중심)의 높이 */
+const TSCALE=1/45;    /* 애니메이션: 실제 1초 = 시뮬레이션 1/45초 */
+
+const st={mode:'src', vs:120, vo:60, f:400, obsMove:0,
+          xs:480, xA:110, xB:880, el:0.06, playing:false,
+          showLam:true, colorPitch:true, showBub:true};
+
+/* 수평 화살표 (len<0 이면 왼쪽) */
+function arrowH(x,y,len,color,dark,th=13,hl=22,hw=27){
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+/* 임의 각도 화살표 (angleDeg: SVG 기준, 0=오른쪽, 90=아래) */
+function arrowA(x,y,len,angleDeg,color,dark,th=12,hl=20,hw=25){
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+/* 물리 기호 라벨 (흰 테두리로 배경과 분리) */
+function lbl(x,y,main,sub,color,size,anchor){
+  const s=size||22;
+  return `<text x="${x}" y="${y}" fill="${color}" text-anchor="${anchor||'start'}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+/* 한글 라벨 */
+function ko(x,y,txt,color,size,anchor,weight){
+  return `<text x="${x}" y="${y}" fill="${color||'#5f574a'}" text-anchor="${anchor||'start'}"
+    font-family="Pretendard, Malgun Gothic, sans-serif" font-size="${size||16}" font-weight="${weight||700}"
+    paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round">${txt}</text>`;
+}
+</script>
+<script>
+/* ══════════════════════════════════════════
+   그림 조각들
+   ══════════════════════════════════════════ */
+
+/* 지면 (얼룩은 고정된 값으로 미리 만들어 둔다) */
+const GROUND=(function(){
+  let s=`<rect x="0" y="${GY}" width="1000" height="${540-GY}" fill="url(#gGround)"/>
+         <line x1="0" y1="${GY}" x2="1000" y2="${GY}" stroke="#b09madd" stroke-width="0"/>
+         <line x1="0" y1="${GY}" x2="1000" y2="${GY}" stroke="#a8926e" stroke-width="3"/>`;
+  let seed=7;
+  const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+  for(let i=0;i<70;i++){
+    const x=rnd()*1000, y=GY+8+rnd()*(540-GY-14), w=6+rnd()*16;
+    s+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+w).toFixed(1)}" y2="${y.toFixed(1)}"
+         stroke="#b79f79" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>`;
+  }
+  return s;
+})();
+
+/* 구급차 — 오른쪽을 향한다. 원점은 앞바퀴가 닿는 지면. 길이 272 px ≈ 4.7 m */
+const AMB=`
+  <g>
+    <ellipse cx="0" cy="4" rx="150" ry="9" fill="#9c8564" opacity=".28"/>
+    <rect x="-44" y="-150" width="54" height="16" rx="6" fill="#e0554a" stroke="${OUT}" stroke-width="3"/>
+    <rect x="-36" y="-146" width="14" height="8" rx="3" fill="#f6b8ae"/>
+    <path d="M -136,-34 L -136,-124 Q -136,-136 -124,-136 L 44,-136 L 44,-102 L 108,-102 Q 128,-99 131,-80 L 136,-48 Q 137,-34 124,-34 Z"
+          fill="#fbfaf4" stroke="${OUT}" stroke-width="3.5" stroke-linejoin="round"/>
+    <g clip-path="url(#cAmb)">
+      <rect x="-150" y="-74" width="300" height="9"  fill="#e0554a"/>
+      <rect x="-150" y="-65" width="300" height="31" fill="#cddb4e"/>
+      <rect x="-122" y="-128" width="64" height="40" rx="5" fill="#cfe6f2" stroke="${OUT}" stroke-width="2.5"/>
+      <rect x="-48"  y="-128" width="56" height="40" rx="5" fill="#cfe6f2" stroke="${OUT}" stroke-width="2.5"/>
+      <path d="M 52,-98 L 96,-96 L 96,-66 L 52,-66 Z" fill="#cfe6f2" stroke="${OUT}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M 100,-96 L 122,-92 L 126,-66 L 100,-66 Z" fill="#cfe6f2" stroke="${OUT}" stroke-width="2.5" stroke-linejoin="round"/>
+      <ellipse cx="129" cy="-58" rx="9" ry="7" fill="#f5d76e" stroke="${OUT}" stroke-width="2"/>
+      <path d="M 44,-100 L 44,-34" stroke="#cdc5b4" stroke-width="2.5"/>
+      <path d="M -14,-124 L -14,-88" stroke="#cdc5b4" stroke-width="2.5"/>
+      <path d="M -104,-88 h 34 M -87,-105 v 34" stroke="#e0554a" stroke-width="9" stroke-linecap="butt"/>
+    </g>
+    <circle cx="-80" cy="-26" r="26" fill="#4a443c" stroke="${OUT}" stroke-width="3"/>
+    <circle cx="-80" cy="-26" r="10" fill="#d3ccbd" stroke="${OUT}" stroke-width="2.5"/>
+    <circle cx="76"  cy="-26" r="26" fill="#4a443c" stroke="${OUT}" stroke-width="3"/>
+    <circle cx="76"  cy="-26" r="10" fill="#d3ccbd" stroke="${OUT}" stroke-width="2.5"/>
+  </g>`;
+
+/* 관찰자 — 파란 픽토그램. 원점은 발이 닿는 지면. 키 93 px ≈ 1.6 m */
+function person(walk){
+  const c='#2f6fd0';
+  const legs = walk
+    ? `<path d="M 0,-38 L -13,-18 L -17,0"/><path d="M 0,-38 L 13,-18 L 18,0"/>`
+    : `<path d="M 0,-38 L -7,-18 L -9,0"/><path d="M 0,-38 L 7,-18 L 9,0"/>`;
+  const arms = walk
+    ? `<path d="M 0,-64 L -14,-44"/><path d="M 0,-64 L 15,-50"/>`
+    : `<path d="M 0,-64 L -10,-42"/><path d="M 0,-64 L 10,-42"/>`;
+  return `<g fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 0,-70 L 0,-38"/>${legs}${arms}
+    </g><circle cx="0" cy="-82" r="11.5" fill="${c}"/>`;
+}
+
+/* 스피커(버저) — 원점은 지면. 콘의 중심이 y=-100 */
+const SPEAKER=`
+  <g>
+    <ellipse cx="0" cy="2" rx="46" ry="10" fill="#9c8564" opacity=".3"/>
+    <path d="M -40,0 L -6,-56 L 6,-56 L 40,0 Z" fill="#8b8071" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="-30" y="-152" width="60" height="98" rx="9" fill="#3f3a33" stroke="${OUT}" stroke-width="3.5"/>
+    <circle cx="0" cy="-100" r="21" fill="#6d6459" stroke="${OUT}" stroke-width="3"/>
+    <circle cx="0" cy="-100" r="9"  fill="#2b2721"/>
+    <circle cx="0" cy="-136" r="8"  fill="#6d6459" stroke="${OUT}" stroke-width="2.5"/>
+  </g>`;
+
+/* 사인 곡선 — lamPx 가 너무 짧으면 촘촘한 띠로 대신 그린다 */
+function sineWave(x1,x2,y,lamPx,color,amp){
+  const span=x2-x1;
+  if(span<50) return '';
+  const A=amp||14;
+  if(lamPx<9 || span/lamPx>28){
+    return `<rect x="${x1.toFixed(1)}" y="${(y-A).toFixed(1)}" width="${span.toFixed(1)}" height="${2*A}"
+             fill="${color}" opacity=".30"/>
+            <line x1="${x1.toFixed(1)}" y1="${y}" x2="${x2.toFixed(1)}" y2="${y}" stroke="${color}" stroke-width="2"/>`;
+  }
+  const N=Math.max(24,Math.ceil(span/2.5));
+  let d=`M ${x1.toFixed(1)} ${y}`;
+  for(let i=1;i<=N;i++){
+    const x=x1+span*i/N;
+    d+=` L ${x.toFixed(1)} ${(y-A*Math.sin(2*Math.PI*(x-x1)/lamPx)).toFixed(1)}`;
+  }
+  return `<path d="${d}" fill="none" stroke="${color}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+}
+
+/* 파장 눈금 (양쪽 화살표 + 라벨) */
+function lamMark(x1,x2,y,main,sub,color){
+  const L=x2-x1;
+  if(L<3) return '';
+  let s=`<line x1="${x1.toFixed(1)}" y1="${y-12}" x2="${x1.toFixed(1)}" y2="${y+12}" stroke="${color}" stroke-width="2"/>
+         <line x1="${x2.toFixed(1)}" y1="${y-12}" x2="${x2.toFixed(1)}" y2="${y+12}" stroke="${color}" stroke-width="2"/>`;
+  if(L>18){
+    s+=`<line x1="${(x1+1).toFixed(1)}" y1="${y}" x2="${(x2-1).toFixed(1)}" y2="${y}" stroke="${color}" stroke-width="2"/>
+        <path d="M ${x1.toFixed(1)} ${y} l 8 -4.5 l 0 9 z" fill="${color}"/>
+        <path d="M ${x2.toFixed(1)} ${y} l -8 -4.5 l 0 9 z" fill="${color}"/>`;
+  }
+  s+=lbl((x1+x2)/2, y-15, main, sub, color, 22, 'middle');
+  return s;
+}
+
+/* 말풍선 */
+function bubble(cx,top,w,h,lines,tipX,tipY,color){
+  const x=cx-w/2, y=top;
+  const bx=Math.max(x+22,Math.min(x+w-22,(cx*0.4+tipX*0.6)));
+  let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#ffffff" stroke="${color}" stroke-width="2.6"/>`;
+  s+=`<path d="M ${(bx-19).toFixed(1)},${y+h-2} L ${(bx+19).toFixed(1)},${y+h-2} L ${tipX.toFixed(1)},${tipY} Z"
+        fill="#ffffff" stroke="${color}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  s+=`<rect x="${(bx-17).toFixed(1)}" y="${y+h-5}" width="34" height="6" fill="#ffffff"/>`;
+  lines.forEach((t,i)=>{
+    s+=`<text x="${cx}" y="${y+30+i*23}" text-anchor="middle" fill="#4a4237"
+         font-family="Pretendard, Malgun Gothic, sans-serif" font-size="16.5" font-weight="700">${t}</text>`;
+  });
+  return s;
+}
+
+/* 관찰자 아래 정보 상자 */
+function infoBox(cx,name,side,txt,color,bad){
+  const w=190,h=54;
+  const x=Math.max(6,Math.min(1000-w-6,cx-w/2));
+  let s=`<rect x="${x}" y="436" width="${w}" height="${h}" rx="11"
+          fill="#fffdf7" stroke="${bad?'#c9998f':'#cfc0a3'}" stroke-width="2.4"/>`;
+  s+=`<text x="${x+w/2}" y="456" text-anchor="middle" fill="#7d7263"
+       font-family="Pretendard, Malgun Gothic, sans-serif" font-size="14.5" font-weight="700">${name} · ${side}</text>`;
+  s+=`<text x="${x+w/2}" y="479" text-anchor="middle" fill="${color}"
+       font-family="Times New Roman, serif" font-size="${bad?17:21}" font-weight="700">${txt}</text>`;
+  return s;
+}
+</script>
+<script>
+/* ══════════════════════════════════════════
+   파면 — 반지름 r = v(t − t_발생), 중심은 발생 시각의 음원 위치
+   ══════════════════════════════════════════ */
+function waves(xs,ys,vs,f,hist){
+  const T=1/f;
+  const phase=((st.el%T)+T)%T;
+  let out='',outer=null,n=0;
+  const colR=(st.colorPitch&&vs>0)?'#2f6fd0':'#5f9bd6';
+  const colL=(st.colorPitch&&vs>0)?'#d9603a':'#5f9bd6';
+  for(let k=0;k<NMAX;k++){
+    const tau=phase+k*T;
+    if(tau>hist+1e-9) break;
+    const r=V*tau*SCALE;
+    if(r>RMAX) break;
+    if(r<5) continue;
+    const cx=xs-vs*tau*SCALE;
+    const op=(0.92-0.5*(r/RMAX)).toFixed(2);
+    const R=r.toFixed(1), X=cx.toFixed(1), T1=(ys-r).toFixed(1), T2=(ys+r).toFixed(1);
+    out+=`<path d="M ${X} ${T1} A ${R} ${R} 0 0 1 ${X} ${T2}" fill="none" stroke="${colR}" stroke-width="2.7" opacity="${op}"/>`;
+    out+=`<path d="M ${X} ${T1} A ${R} ${R} 0 0 0 ${X} ${T2}" fill="none" stroke="${colL}" stroke-width="2.7" opacity="${op}"/>`;
+    outer={cx:cx,r:r}; n++;
+  }
+  return {svg:out,outer:outer,n:n};
+}
+
+/* 관찰자가 듣는 진동수
+   sSrc = +1 : 음원이 그 관찰자 쪽으로 다가온다
+   sObs = +1 : 관찰자가 음원 쪽으로 다가간다              */
+function heard(f,vs,vo,sSrc,sObs){
+  const den=V-sSrc*vs, num=V+sObs*vo;
+  if(num<=0) return {ok:false,why:'outrun',num:num,den:den};
+  if(den<=1e-9) return {ok:false,why:(den<0?'shock':'mach1'),num:num,den:den};
+  return {ok:true,f:f*num/den,num:num,den:den};
+}
+</script>
+<script>
+/* ══════════════════════════════════════════
+   (가) 음원이 움직일 때
+   ══════════════════════════════════════════ */
+function renderSrc(){
+  const vs=st.vs, f=st.f, vo=(st.obsMove!==0)?st.vo:0;
+  const xs=st.xs, hist=Math.min(TAUMAX,st.el);
+  const M=vs/V;
+  const lamF=(V-vs)/f, lamB=(V+vs)/f;      /* 앞쪽·뒤쪽 파장 (m) */
+  let out='';
+
+  /* 배경 안개 */
+  const hx=xs-vs*hist*SCALE*0.5;
+  out+=`<ellipse cx="${hx.toFixed(1)}" cy="${YS}" rx="${(RMAX*1.05+vs*hist*SCALE*0.5).toFixed(1)}" ry="${RMAX*1.02}" fill="url(#haze)"/>`;
+
+  /* 파면 */
+  const W=waves(xs,YS,vs,f,hist);
+  out+=W.svg;
+
+  /* 충격파(마하 원뿔) */
+  if(vs>V+1e-6){
+    const mu=Math.asin(V/vs);
+    const dx=-Math.cos(mu), dy=Math.sin(mu), Lc=760;
+    out+=`<line x1="${xs}" y1="${YS}" x2="${(xs+dx*Lc).toFixed(1)}" y2="${(YS+dy*Lc).toFixed(1)}"
+            stroke="#e8562a" stroke-width="4.5" stroke-linecap="round" opacity=".95"/>`;
+    out+=`<line x1="${xs}" y1="${YS}" x2="${(xs+dx*Lc).toFixed(1)}" y2="${(YS-dy*Lc).toFixed(1)}"
+            stroke="#e8562a" stroke-width="4.5" stroke-linecap="round" opacity=".95"/>`;
+    const mx=Math.max(320,Math.min(720,xs-72)), my=104;
+    out+=ko(mx,my,'충격파 (마하 원뿔)','#b83c17',17,'end');
+    out+=`<text x="${mx.toFixed(1)}" y="${(my+26).toFixed(1)}" text-anchor="end" fill="#b83c17"
+            font-family="Times New Roman, serif" font-size="19" font-weight="700"
+            paint-order="stroke" stroke="#fff" stroke-width="4.5">sin <tspan font-style="italic">θ</tspan> = 1/${fmt(M,2)} → <tspan font-style="italic">θ</tspan> = ${fmt(mu*180/Math.PI,1)}°</text>`;
+  }else if(Math.abs(vs-V)<1e-6){
+    out+=`<line x1="${xs}" y1="${YS-RMAX}" x2="${xs}" y2="${GY}" stroke="#e8562a" stroke-width="5" stroke-linecap="round"/>`;
+    out+=ko(xs-14,YS-RMAX+18,'파면이 모두 겹친다','#b83c17',17,'end');
+  }
+
+  /* '파면' 라벨 */
+  if(W.outer){
+    const px=W.outer.cx+W.outer.r*Math.cos(-1.25), py=YS+W.outer.r*Math.sin(-1.25);
+    if(py>18 && px>60 && px<940){
+      out+=`<line x1="${(px+9).toFixed(1)}" y1="${(py-8).toFixed(1)}" x2="${(px+38).toFixed(1)}" y2="${(py-26).toFixed(1)}"
+              stroke="#8b8071" stroke-width="2"/>`;
+      out+=ko(px+43,py-24,'파면','#6b6152',17,'start');
+    }
+  }
+
+  /* 지면 */
+  out+=GROUND;
+
+  /* ── 관찰자 두 명 ── */
+  const obs=[
+    {x:st.xA,name:'A',key:'A'},
+    {x:st.xB,name:'B',key:'B'}
+  ];
+  const res={};
+  obs.forEach(o=>{
+    const d=o.x-xs;                       /* +면 음원의 앞쪽(음원이 다가온다) */
+    const sSrc=Math.abs(d)<8?0:(d>0?1:-1);
+    const sObs=st.obsMove;
+    const h=heard(f,vs,vo,sSrc,sObs);
+    res[o.key]={side:sSrc,h:h,x:o.x,d:d};
+    out+=`<g transform="translate(${o.x},${GY})">${person(st.obsMove!==0)}</g>`;
+    out+=ko(o.x,GY-112,o.name,'#1c4c96',20,'middle');
+    if(st.obsMove!==0){
+      const dir = (sObs>0) ? (d>0?-1:1) : (d>0?1:-1);
+      out+=arrowH(o.x+dir*16, GY-14, dir*46, '#d93a2b','#a52a1e',10,17,21);
+      out+=lbl(o.x+dir*40, GY-28, 'v','O','#a52a1e',19,'middle');
+    }
+  });
+
+  /* ── 사인 곡선 + 파장 눈금 ── */
+  const half=140;
+  [['A',st.xA],['B',st.xB]].forEach(pair=>{
+    const key=pair[0], ox=pair[1], r=res[key];
+    const ahead=r.side>0;                       /* 음원 앞쪽인가 */
+    if(r.side===0) return;
+    const lam=(ahead?lamF:lamB);
+    if(lam<=0) return;                          /* 초음속 앞쪽 → 소리 없음 */
+    const lamPx=lam*SCALE;
+    const col=ahead?'#2f6fd0':'#d93a2b';
+    let x1,x2;
+    if(ox<xs){ x1=ox+46; x2=xs-half-10; } else { x1=xs+half+10; x2=ox-46; }
+    if(x2-x1<55) return;
+    x1=Math.max(x1,8); x2=Math.min(x2,992);
+    out+=sineWave(x1,x2,368,lamPx,col,14);
+    if(st.showLam && lamPx>4){
+      const a=x1+lamPx*0.25;
+      if(a+lamPx<=x2+2) out+=lamMark(a,a+lamPx,336,'λ',ahead?'′':'″',col);
+    }
+  });
+
+  /* ── 말풍선 ── */
+  if(st.showBub){
+    [['A',st.xA],['B',st.xB]].forEach(pair=>{
+      const key=pair[0], ox=pair[1], r=res[key];
+      let L;
+      if(!r.h.ok && r.h.why!=='outrun') L=['음원이 소리보다 빠르다.','아직 아무 소리도 안 들려!'];
+      else if(r.side>0) L=['파장이 짧아져서','높은 소리로 들려.'];
+      else if(r.side<0) L=['파장이 길어져서','낮은 소리로 들려.'];
+      else L=['음원과 나란한 순간에는','원래 높이로 들려.'];
+      const cx=Math.max(122,Math.min(878,ox));
+      out+=bubble(cx,148,232,80,L,ox,292,r.side>0?'#7ea9dd':'#dda595');
+    });
+  }
+
+  /* ── 구급차 ── */
+  out+=`<g transform="translate(${xs},${GY})">${AMB}</g>`;
+  out+=ko(Math.max(120,Math.min(880,xs)),GY-166,'음원','#5f574a',17,'middle');
+  if(vs>0){
+    out+=arrowH(xs+58,GY-196,86,'#d93a2b','#a52a1e',12,20,25);
+    out+=lbl(xs+92,GY-206,'v','S','#a52a1e',21);
+    out+=ko(xs+52,GY-206,'운동 방향','#a52a1e',15,'end');
+  }
+
+  /* ── 관찰자 정보 상자 ── */
+  [['A',st.xA],['B',st.xB]].forEach(pair=>{
+    const key=pair[0], ox=pair[1], r=res[key];
+    const side=r.side>0?'다가오는 쪽':(r.side<0?'멀어지는 쪽':'바로 옆');
+    if(r.h.ok){
+      const hi=r.h.f>f+0.05, lo=r.h.f<f-0.05;
+      out+=infoBox(ox,key,side,
+        `f${hi?'′':(lo?'″':'')} = ${fmt(r.h.f,1)} Hz`,
+        hi?'#1c4c96':(lo?'#a52a1e':'#5f574a'),false);
+    }else{
+      out+=infoBox(ox,key,side,
+        r.h.why==='outrun'?'소리를 따라잡지 못함':(r.h.why==='mach1'?'f ′ → ∞':'아직 도달하지 않음'),
+        '#b0271d',true);
+    }
+  });
+
+  return {svg:out,res:res,lamF:lamF,lamB:lamB,M:M,vo:vo};
+}
+</script>
+<script>
+/* ══════════════════════════════════════════
+   (나) 관찰자가 움직일 때
+   ══════════════════════════════════════════ */
+function renderObs(){
+  const f=st.f, vo=st.vo, xs=500, hist=Math.min(TAUMAX,st.el);
+  const lam=V/f, lamPx=lam*SCALE;
+  let out='';
+
+  out+=`<ellipse cx="${xs}" cy="${YS}" rx="${RMAX*1.05}" ry="${RMAX*1.02}" fill="url(#haze)"/>`;
+  const W=waves(xs,YS,0,f,hist);
+  out+=W.svg;
+
+  if(W.outer){
+    const px=W.outer.cx+W.outer.r*Math.cos(-1.25), py=YS+W.outer.r*Math.sin(-1.25);
+    if(py>18){
+      out+=`<line x1="${(px+9).toFixed(1)}" y1="${(py-8).toFixed(1)}" x2="${(px+38).toFixed(1)}" y2="${(py-26).toFixed(1)}"
+              stroke="#8b8071" stroke-width="2"/>`;
+      out+=ko(px+43,py-24,'파면','#6b6152',17,'start');
+    }
+  }
+
+  out+=GROUND;
+
+  /* 소리의 진행 속력 v — 양쪽 모두 340 m/s */
+  out+=arrowH(xs-118,YS-6,-54,'#2f6fd0','#1c4c96',11,18,23);
+  out+=lbl(xs-166,YS-16,'v','','#1c4c96',21);
+  out+=arrowH(xs+118,YS-6, 54,'#2f6fd0','#1c4c96',11,18,23);
+  out+=lbl(xs+150,YS-16,'v','','#1c4c96',21);
+
+  const res={};
+  [['A',st.xA],['B',st.xB]].forEach(pair=>{
+    const key=pair[0], ox=pair[1];
+    /* 두 관찰자 모두 오른쪽(+x)으로 걷는다 → 음원이 오른쪽에 있으면 다가가는 것 */
+    const d=xs-ox;
+    const sObs=Math.abs(d)<8?0:(d>0?1:-1);
+    const h=heard(f,0,vo,0,sObs);
+    res[key]={h:h,sObs:sObs,x:ox};
+    out+=`<g transform="translate(${ox},${GY})">${person(vo>0)}</g>`;
+    out+=ko(ox,GY-112,key,'#1c4c96',20,'middle');
+    if(vo>0){
+      out+=arrowH(ox+16,GY-14,46,'#d93a2b','#a52a1e',10,17,21);
+      out+=lbl(ox+40,GY-28,'v','O','#a52a1e',19,'middle');
+    }
+  });
+
+  /* 스피커 */
+  out+=`<g transform="translate(${xs},${GY})">${SPEAKER}</g>`;
+  out+=ko(xs,GY+(540-GY)/2-14,'음원 (정지)','#5f574a',17,'middle');
+
+  /* 파장 눈금 — 양쪽이 «같다» */
+  if(st.showLam && lamPx>4){
+    const yb=YS-6;
+    let aL=xs-58-lamPx; if(aL>60) out+=lamMark(aL,aL+lamPx,yb+52,'λ','','#3f7fc4');
+    let aR=xs+58;       if(aR+lamPx<940) out+=lamMark(aR,aR+lamPx,yb+52,'λ','','#3f7fc4');
+  }
+
+  if(st.showBub){
+    [['A',st.xA],['B',st.xB]].forEach(pair=>{
+      const key=pair[0], ox=pair[1], r=res[key];
+      let L;
+      if(!r.h.ok) L=['내가 소리보다 빨라서','소리를 듣지 못해.'];
+      else if(r.sObs>0) L=['파면을 더 자주 만나서','진동수가 커져.'];
+      else if(r.sObs<0) L=['파면을 덜 자주 만나서','진동수가 작아져.'];
+      else L=['음원과 나란해서','원래 높이로 들려.'];
+      const cx=Math.max(122,Math.min(878,ox));
+      out+=bubble(cx,148,232,80,L,ox,292,r.sObs>0?'#7ea9dd':'#dda595');
+    });
+  }
+
+  [['A',st.xA],['B',st.xB]].forEach(pair=>{
+    const key=pair[0], ox=pair[1], r=res[key];
+    const side=vo===0?'정지':(r.sObs>0?'음원 쪽으로':(r.sObs<0?'음원에서 멀어짐':'나란함'));
+    if(r.h.ok){
+      const hi=r.h.f>f+0.05, lo=r.h.f<f-0.05;
+      out+=infoBox(ox,key,side,`f${hi?'′':(lo?'″':'')} = ${fmt(r.h.f,1)} Hz`,
+        hi?'#1c4c96':(lo?'#a52a1e':'#5f574a'),false);
+    }else{
+      out+=infoBox(ox,key,side,'소리를 따라잡지 못함','#b0271d',true);
+    }
+  });
+
+  return {svg:out,res:res,lam:lam};
+}
+</script>
+<script>
+/* ══════════════════════════════════════════
+   패널 · 전체 그리기
+   ══════════════════════════════════════════ */
+function eqBox(el,eq,stTxt,cls){
+  el.className='calc'+(cls?' '+cls:'');
+  el.innerHTML=`<div class="eq">${eq}</div><div class="st">${stTxt}</div>`;
+}
+const S=t=>`<span class="sym">${t}</span>`;
+
+function render(){
+  let r;
+  if(st.mode==='src') r=renderSrc(); else r=renderObs();
+  $('scene').innerHTML=r.svg;
+
+  $('vVs').textContent=st.vs+' m/s';
+  $('vVo').textContent=st.vo+' m/s';
+  $('vF').textContent=st.f+' Hz';
+  $('ctlVs').style.display = st.mode==='src' ? '' : 'none';
+  $('ctlVo').style.display = (st.mode==='obs'||st.obsMove!==0) ? '' : 'none';
+  $('segWrap').style.display = st.mode==='src' ? '' : 'none';
+
+  const f=st.f;
+  if(st.mode==='src'){
+    const vo=r.vo, M=r.M;
+    [['A',$('calcA')],['B',$('calcB')]].forEach(p=>{
+      const key=p[0], el=p[1], o=r.res[key], h=o.h;
+      const ahead=o.side>0;
+      const nm = st.obsMove===0 ? `${S('v')}` : `(${S('v')} ${st.obsMove>0?'+':'−'} ${S('v')}<sub>O</sub>)`;
+      const dn = o.side===0 ? `${S('v')}` : `(${S('v')} ${ahead?'−':'+'} ${S('v')}<sub>S</sub>)`;
+      const eq=`${S('f')}${ahead?'′':(o.side<0?'″':'')} = ${nm} / ${dn} × ${S('f')}`;
+      const numTxt = st.obsMove===0 ? '340' : `(340 ${st.obsMove>0?'+':'−'} ${vo})`;
+      const denTxt = o.side===0 ? '340' : `(340 ${ahead?'−':'+'} ${st.vs})`;
+      if(h.ok){
+        const hi=h.f>f+0.05, lo=h.f<f-0.05;
+        eqBox(el,eq,
+          `${key} (${ahead?'다가오는 쪽':(o.side<0?'멀어지는 쪽':'바로 옆')})<br>
+           = ${numTxt}/${denTxt} × ${f} Hz<br>
+           = <b style="color:${hi?'#1c4c96':(lo?'#a52a1e':'#5f574a')};font-size:15px">${fmt(h.f,1)} Hz</b>
+           <span style="color:#8a7c68">(원래의 ${fmt(h.f/f,2)}배)</span><br>
+           파장 ${S('λ')} = ${fmt((ahead?r.lamF:r.lamB),3)} m`,
+          hi?'good':(lo?'':''));
+      }else if(h.why==='outrun'){
+        eqBox(el,eq,`${key}가 소리보다 빠르게 멀어진다(${vo} m/s &gt; 340 m/s).<br>소리가 <b>따라오지 못해 들리지 않는다</b>.`,'bad');
+      }else if(h.why==='mach1'){
+        eqBox(el,`${S('f')}′ = ${S('v')} / (${S('v')} − ${S('v')}<sub>S</sub>) × ${S('f')} → ∞`,
+          `${key} 앞쪽: 340 − 340 = 0 이므로 분모가 0이다.<br>파면이 모두 음원 자리에 <b>겹쳐 벽을 이룬다</b>.`,'bad');
+      }else{
+        eqBox(el,`${S('v')} &lt; ${S('v')}<sub>S</sub> — 식을 쓸 수 없다`,
+          `${key} 앞쪽: 음원이 소리를 앞질러 간다(마하 ${fmt(M,2)}).<br>
+           소리가 <b>아직 도달하지 않았고</b>, 나중에 <b>충격파</b>가 «쾅» 하고 지나간다.`,'bad');
+      }
+    });
+    const lamNow=r.lamF>0?fmt(r.lamF,3)+' m':'—';
+    $('live').innerHTML=`앞쪽 ${S('λ')}′ = <b>${lamNow}</b> · 뒤쪽 ${S('λ')}″ = <b>${fmt(r.lamB,3)} m</b>
+      · 마하수 <b>${fmt(r.M,2)}</b><br><span style="color:#8a7c68">구급차와 관찰자 A·B를 좌우로 끌어 옮길 수 있다.</span>`;
+    $('caption').innerHTML=`<b>(가)</b> 파면의 중심은 <b>소리를 낸 순간의 음원 위치</b>에 그대로 남고,
+      반지름은 <span class="fig">r</span> = <span class="fig">v</span>(<span class="fig">t</span> − <span class="fig">t</span><sub>발생</sub>) 으로 똑같이 커진다.
+      그래서 음원이 나아가는 <b>앞쪽</b>은 파면이 촘촘해져 파장이 짧아지고(높은 소리),
+      <b>뒤쪽</b>은 성겨져 파장이 길어진다(낮은 소리). 소리의 <b>속력은 어느 쪽이나 340 m/s로 같다</b>.`;
+  }else{
+    [['A',$('calcA')],['B',$('calcB')]].forEach(p=>{
+      const key=p[0], el=p[1], o=r.res[key], h=o.h;
+      const toward=o.sObs>0;
+      const nm=`(${S('v')} ${toward?'+':'−'} ${S('v')}<sub>O</sub>)`;
+      const eq=`${S('f')}${toward?'′':'″'} = ${nm} / ${S('v')} × ${S('f')}`;
+      if(h.ok){
+        const hi=h.f>f+0.05, lo=h.f<f-0.05;
+        eqBox(el,eq,
+          `${key} (${toward?'음원 쪽으로':'음원에서 멀어짐'})<br>
+           = (340 ${toward?'+':'−'} ${st.vo})/340 × ${f} Hz<br>
+           = <b style="color:${hi?'#1c4c96':(lo?'#a52a1e':'#5f574a')};font-size:15px">${fmt(h.f,1)} Hz</b>
+           <span style="color:#8a7c68">(원래의 ${fmt(h.f/f,2)}배)</span><br>
+           파장 ${S('λ')} = ${fmt(r.lam,3)} m <b>(변하지 않는다)</b>`,
+          hi?'good':'');
+      }else{
+        eqBox(el,eq,`${key}가 소리보다 빠르다(${st.vo} m/s &gt; 340 m/s).<br>소리가 <b>따라오지 못해 들리지 않는다</b>.`,'bad');
+      }
+    });
+    $('live').innerHTML=`파장 ${S('λ')} = ${S('v')}/${S('f')} = 340/${st.f} = <b>${fmt(r.lam,3)} m</b> — 양쪽이 <b>같다</b>
+      <br><span style="color:#8a7c68">관찰자 A·B를 좌우로 끌어 옮길 수 있다.</span>`;
+    $('caption').innerHTML=`<b>(나)</b> 음원이 정지해 있으므로 파면은 <b>고르게</b> 퍼지고 <b>파장 <span class="fig">λ</span>는 어디서나 같다</b>.
+      다만 관찰자가 음원 쪽으로 달려가면 파면을 만나는 상대 속력이
+      <span class="fig">v</span> + <span class="fig">v</span><sub>O</sub> 가 되어 <b>더 자주</b> 만나므로 진동수가 커지고,
+      멀어지면 <span class="fig">v</span> − <span class="fig">v</span><sub>O</sub> 가 되어 진동수가 작아진다.`;
+  }
+}
+</script>
+<script>
+/* ══════════════════════════════════════════
+   애니메이션 · 이벤트
+   ══════════════════════════════════════════ */
+let last=0;
+function loop(ts){
+  if(!st.playing){last=0;return;}
+  if(!last)last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){requestAnimationFrame(loop);return;}
+  const dts=dt*TSCALE;
+  st.el+=dts;
+  if(st.mode==='src'){
+    st.xs+=st.vs*SCALE*dts;
+    if(st.xs>1160){ st.xs=-460; st.el=0; }
+  }
+  if(st.el>1e6) st.el=0.06;
+  render();
+  if(st.playing)requestAnimationFrame(loop);
+}
+function stop(){ st.playing=false; last=0; $('play').textContent='▶ 재생'; }
+function resetAll(){
+  stop(); st.xs=480; st.el=0.06;
+  st.xA=st.mode==='src'?110:200; st.xB=st.mode==='src'?880:800;
+  render();
+}
+
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); st.mode=t.dataset.mode; resetAll();
+  };
+});
+$('sVs').oninput=e=>{st.vs=+e.target.value; stop(); st.xs=480; st.el=0.06; render();};
+$('sVo').oninput=e=>{st.vo=+e.target.value; render();};
+$('sF').oninput =e=>{st.f =+e.target.value; render();};
+$('cLam').onchange=e=>{st.showLam=e.target.checked; render();};
+$('cCol').onchange=e=>{st.colorPitch=e.target.checked; render();};
+$('cBub').onchange=e=>{st.showBub=e.target.checked; render();};
+
+document.querySelectorAll('#seg .segbtn').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#seg .segbtn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); st.obsMove=+b.dataset.o; render();
+  };
+});
+
+$('play').onclick=()=>{
+  if(st.playing){stop(); render(); return;}
+  st.playing=true; $('play').textContent='⏸ 멈춤'; requestAnimationFrame(loop);
+};
+$('reset').onclick=resetAll;
+
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const p=b.dataset.p.split(',');
+    st.mode=p[0]; st.vs=+p[1]; st.vo=+p[2]; st.f=+p[3]; st.obsMove=+p[4];
+    $('sVs').value=st.vs; $('sVo').value=st.vo; $('sF').value=st.f;
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.mode===st.mode));
+    document.querySelectorAll('#seg .segbtn').forEach(x=>x.classList.toggle('on',+x.dataset.o===st.obsMove));
+    resetAll();
+  };
+});
+
+/* ── 드래그: 구급차 / 관찰자 A·B ── */
+let drag=null;
+function toX(ev){
+  const r=stage.getBoundingClientRect();
+  return (ev.clientX-r.left)*(1000/r.width);
+}
+stage.addEventListener('pointerdown',ev=>{
+  const x=toX(ev);
+  const cand=[{k:'A',x:st.xA},{k:'B',x:st.xB}];
+  if(st.mode==='src') cand.push({k:'S',x:st.xs});
+  let best=null;
+  cand.forEach(c=>{const d=Math.abs(x-c.x); if(!best||d<best.d) best={k:c.k,d:d};});
+  if(best && best.d<170){ drag=best.k; stage.setPointerCapture(ev.pointerId); ev.preventDefault(); }
+});
+stage.addEventListener('pointermove',ev=>{
+  if(!drag)return;
+  const x=Math.max(50,Math.min(950,toX(ev)));
+  if(drag==='A') st.xA=x; else if(drag==='B') st.xB=x;
+  else { st.xs=Math.max(150,Math.min(850,x)); }
+  render();
+});
+stage.addEventListener('pointerup',()=>{drag=null;});
+stage.addEventListener('pointercancel',()=>{drag=null;});
+
+render();
+</script>
+</body>
+</html>

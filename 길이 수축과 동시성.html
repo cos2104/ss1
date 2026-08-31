@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>길이 수축과 동시성</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>길이 수축과 동시성</h1>
+    <p>빠르게 달리는 기차의 길이는 누가 재느냐에 따라 달라진다. «동시»라는 말조차 관찰자마다 다르다.
+       <span class="tag">물리학 Ⅲ-2 · 163~165쪽 연계</span><span class="tag">그림 Ⅲ-42</span><span class="tag">세로 방향은 과장해 그림</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="a">(가) 길이 수축</button>
+        <button class="tab" data-mode="b">(나) 동시성의 상대성</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 582" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>조작</h2>
+      <div class="ctl">
+        <div class="top"><span>기차의 속력 <span class="sym">v</span></span>
+          <span class="val" id="vV">0.60 c</span></div>
+        <input type="range" id="sV" min="0" max="0.95" step="0.05" value="0.6">
+      </div>
+      <div class="ctl m">
+        <div class="top"><span>고유 길이 <span class="sym">L</span><sub>0</sub></span>
+          <span class="val" id="vL">160 m</span></div>
+        <input type="range" id="sL" min="80" max="220" step="10" value="160">
+      </div>
+
+      <h2>로런츠 인자</h2>
+      <div class="calc" id="calc"></div>
+
+      <h2 id="h2b">길이 수축</h2>
+      <div class="calc" id="calc2"></div>
+
+      <div class="btnrow">
+        <button class="b pri" id="play">▶ 달려 보기</button>
+        <button class="b" id="reset">↺ 처음으로</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <div id="chkA">
+        <label class="chk"><input type="checkbox" id="cGhost" checked> 수축 전 길이(<span class="sym">L</span><sub>0</sub>) 겹쳐 보기</label>
+      </div>
+      <div id="chkB" style="display:none">
+        <label class="chk"><input type="checkbox" id="cTrail" checked> 빛이 지나온 자취 보기</label>
+      </div>
+      <label class="chk"><input type="checkbox" id="cDim" checked> 치수선·수치 보기</label>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets" id="presets"></div>
+
+      <h2>핵심 정리</h2>
+      <div class="calc">
+        <div class="st" style="text-align:left">
+        ① <b>고유 길이</b> <span class="sym">L</span><sub>0</sub> — 물체와 <b>함께 움직이며</b> 잰 길이<br>
+        ② 다른 관찰자는 <span class="sym">L</span> = <span class="sym">L</span><sub>0</sub>/γ 로 <b>짧게</b> 잰다<br>
+        ③ 수축은 <b>운동 방향으로만</b> 일어난다<br>
+        ④ 길이를 잰다 = 양 끝을 <b>동시에</b> 재는 것<br>
+        → 동시가 상대적이므로 길이도 상대적이다</div>
+      </div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        고유 길이 <span class="sym">L</span><sub>0</sub> = 200 m 인 기차가 <span class="sym">v</span> = 0.8<span class="sym">c</span> 로 달릴 때,
+        지면에 정지한 <b>S</b>가 재는 기차의 길이는 얼마인가? (슬라이더를 그 값으로 맞춰 확인해 보자.)</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">γ = 1/√(1−0.8²) = 1/0.6 ≈ <b>1.667</b> 이므로
+          <span class="sym">L</span> = <span class="sym">L</span><sub>0</sub>/γ = 200 m ÷ 1.667 = <b>120 m</b> 이다.
+          고유 길이의 √(1−0.8²) = <b>0.600배</b>, 즉 80 m 만큼 짧게 측정된다.
+          기차 안의 <b>S′</b>는 여전히 200 m 로 잰다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        같은 조건(<span class="sym">L</span><sub>0</sub> = 200 m, <span class="sym">v</span> = 0.8<span class="sym">c</span>)에서
+        기차 한가운데의 빛이 앞뒤 벽에 닿는 시각을 <b>S</b>가 재면 두 시각의 차이는 얼마인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">S가 재는 기차 길이는 120 m 이므로 반길이는 60 m 이다.
+          뒤쪽 벽은 빛을 향해 다가오므로 60 m ÷ (<span class="sym">c</span>+<span class="sym">v</span>) = 60 ÷ (5.4×10⁸) = <b>0.111 μs</b>,
+          앞쪽 벽은 멀어지므로 60 ÷ (0.6×10⁸) = <b>1.000 μs</b> 에 도달한다.
+          차이는 <b>0.889 μs</b> 이고, 이는 Δ<span class="sym">t</span> = γ<span class="sym">vL</span><sub>0</sub>/<span class="sym">c</span>²
+          = 1.667 × 2.4×10⁸ × 200 ÷ 9×10¹⁶ 과 같다. 기차 안의 S′에게는 두 사건이 <b>동시</b>였다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        기차가 빠르게 달리면 <b>실제로 기차가 앞뒤로 찌그러지는</b> 것일까?
+        기차 안에 탄 사람은 몸이 눌리는 느낌을 받을까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>아니다.</b> 기차 안(S′)에서는 아무 변화도 일어나지 않는다. 자로 재도 늘 <span class="sym">L</span><sub>0</sub> 이고,
+          기차가 눌리거나 부서지지 않는다. 길이 수축은 물체가 «찌그러지는 현상»이 아니라,
+          <b>길이가 관찰자에 따라 달라지는 상대적인 양</b>이라는 뜻이다.
+          두 관찰자의 측정은 <b>모두 옳다</b>. 시간 팽창과 마찬가지로 <b>서로에게 대칭적</b>이어서,
+          기차 안의 S′가 보면 이번에는 지면 위 물체(S의 자, 승강장)가 γ배 짧아진다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        수명이 2.2 μs 뿐인 <b>뮤온</b>이 대기권 상층(약 10 km)에서 생겨 지표면까지 도달한다.
+        «지상의 관찰자»와 «뮤온 자신»은 이 사실을 각각 어떻게 설명할까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>지상에서 보면</b> 뮤온의 시간이 느리게 흘러 수명이 γ배로 길어진다.
+          <span class="sym">v</span> = 0.998<span class="sym">c</span> 이면 γ ≈ 15.8 이므로 수명이 약 35 μs 가 되어
+          0.998<span class="sym">c</span> × 35 μs ≈ <b>10.4 km</b> 를 날아온다(시간 팽창).<br>
+          <b>뮤온 입장에서는</b> 수명은 그대로 2.2 μs 이지만, 지구 대기가 <span class="sym">v</span> 로 달려오므로
+          10 km ÷ 15.8 ≈ <b>0.63 km</b> 로 <b>얇아진다</b>(길이 수축). 뮤온은 자기 수명 동안 0.66 km 를 갈 수 있으므로 도달한다.
+          두 설명은 <b>같은 현상을 다른 관찰자의 말로 표현</b>한 것이며 결론(뮤온이 도달한다)은 하나다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        (나) 탭을 이용해 생각해 보자. «막대의 길이를 잰다»는 것은 결국 무엇을 하는 일인가?
+        동시성의 상대성과 길이 수축은 어떻게 연결되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">움직이는 물체의 길이를 재려면 <b>양 끝의 위치를 «동시에» 표시</b>해야 한다.
+          앞 끝과 뒤 끝을 다른 시각에 표시하면 그 사이 물체가 이동해 버려 엉뚱한 값이 나오기 때문이다.
+          그런데 (나)에서 보듯 <b>«동시»는 관찰자마다 다르다</b>. S가 «동시에» 표시한 두 사건은
+          S′에게는 동시가 아니다. 그래서 <b>두 관찰자가 서로 다른 길이를 얻는 것이 당연</b>하며,
+          그 차이가 정확히 <span class="sym">L</span> = <span class="sym">L</span><sub>0</sub>/γ 이다.
+          길이 수축과 동시성의 상대성은 같은 뿌리에서 나온 하나의 결과이다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">길이 수축과 동시성 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>{const v=x.toFixed(d);return v==='-0.0'?'0.0':v;};
+
+/* ── 화살표·라벨 헬퍼 (템플릿 그대로) ───────────────── */
+function arrowH(x,y,len,color,dark,th=13,hl=22,hw=27){
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function arrowA(x,y,len,angleDeg,color,dark,th=12,hl=20,hw=25){
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function lbl(x,y,main,sub,color,size){
+  const s=size||22;
+  return `<text x="${x}" y="${y}" fill="${color}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+
+/* ══════════════════════════════════════════════════════
+   물리 상수와 상태
+   ══════════════════════════════════════════════════════ */
+const C=3e8;                 /* 빛의 속력 (m/s) */
+const SA=2.6;                /* (가) 탭 배율: 1 m = 2.6 px */
+const H_CAR=90;              /* 기차 높이(px) — 속력과 무관하게 늘 같다 */
+
+const st={mode:'a', v:0.6, L0:160, playing:false, off:0, t:0, done:false,
+          ghost:true, dim:true, trail:true};
+
+const gam =()=>1/Math.sqrt(1-st.v*st.v);
+const Lc  =()=>st.L0/gam();                     /* 수축된 길이 L = L0/γ */
+const us  =t=>(t*1e6).toFixed(3);               /* 초 → μs 문자열 */
+function times(){
+  const L=Lc();
+  return {L:L,
+    tp:(st.L0/2)/C,                 /* S′: 양쪽 벽 동시 도달 시각 */
+    tb:(L/2)/(C*(1+st.v)),          /* S : 뒤쪽 벽 (빛을 향해 다가온다) */
+    tf:(L/2)/(C*(1-st.v))};         /* S : 앞쪽 벽 (빛에서 멀어진다) */
+}
+
+/* ══════════════════════════════════════════════════════
+   그리기 부품
+   ══════════════════════════════════════════════════════ */
+function panelBox(x,y,w,h,title,sub){
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#fdfbf5" stroke="#e0d6c2" stroke-width="1.6"/>
+   <text x="${x+20}" y="${y+30}" font-size="16.5" font-weight="800" fill="#5f574a">${title}</text>
+   <text x="${x+20}" y="${y+52}" font-size="12.5" fill="#8a7c68">${sub}</text>`;
+}
+function infoBox(x,y,w,h,lines){
+  let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#fffdf7" stroke="${OUT}" stroke-width="2.4"/>`;
+  let yy=y+22;
+  lines.forEach(l=>{
+    s+=`<text x="${x+w/2}" y="${yy}" text-anchor="middle" font-size="${l.s||12}"
+      font-weight="${l.b?800:600}" fill="${l.c||'#7d7263'}">${l.t}</text>`;
+    yy+=l.dy||18;
+  });
+  return s;
+}
+function track(x1,x2,y,off){
+  let s=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#8b8071" stroke-width="4.5" stroke-linecap="round"/>`;
+  const o=((off%34)+34)%34;
+  for(let x=x1+6+o;x<x2-2;x+=34)
+    s+=`<line x1="${x.toFixed(1)}" y1="${y+3}" x2="${x.toFixed(1)}" y2="${y+12}" stroke="#c9bda6" stroke-width="4.5" stroke-linecap="round"/>`;
+  s+=`<line x1="${x1}" y1="${y+16}" x2="${x2}" y2="${y+16}" stroke="#e6dcc8" stroke-width="2.5" stroke-linecap="round"/>`;
+  return s;
+}
+const TRI=(x,y,d,c)=>`<path d="M ${x} ${y} L ${x+d*12} ${y-5.5} L ${x+d*12} ${y+5.5} Z" fill="${c}"/>`;
+function dimH(x1,x2,y,label,color,dashed,extY){
+  if(x2-x1<3)return '';
+  const d=dashed?' stroke-dasharray="8 5"':'';
+  let s='';
+  if(extY!==undefined){
+    s+=`<line x1="${x1}" y1="${y}" x2="${x1}" y2="${extY}" stroke="${color}" stroke-width="1.4" stroke-dasharray="3 4" opacity=".55"/>
+        <line x1="${x2}" y1="${y}" x2="${x2}" y2="${extY}" stroke="${color}" stroke-width="1.4" stroke-dasharray="3 4" opacity=".55"/>`;
+  }
+  s+=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${color}" stroke-width="2.2"${d}/>
+   <line x1="${x1}" y1="${y-10}" x2="${x1}" y2="${y+10}" stroke="${color}" stroke-width="2.6"/>
+   <line x1="${x2}" y1="${y-10}" x2="${x2}" y2="${y+10}" stroke="${color}" stroke-width="2.6"/>
+   ${TRI(x1,y,1,color)}${TRI(x2,y,-1,color)}
+   <text x="${(x1+x2)/2}" y="${y-11}" text-anchor="middle" font-size="15" font-weight="800" fill="${color}"
+     paint-order="stroke" stroke="#fff" stroke-width="4.5">${label}</text>`;
+  return s;
+}
+function dimV(x,y1,y2,label,color){
+  return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${color}" stroke-width="2.2"/>
+   <line x1="${x-9}" y1="${y1}" x2="${x+9}" y2="${y1}" stroke="${color}" stroke-width="2.6"/>
+   <line x1="${x-9}" y1="${y2}" x2="${x+9}" y2="${y2}" stroke="${color}" stroke-width="2.6"/>
+   <path d="M ${x} ${y1} L ${x-5} ${y1+12} L ${x+5} ${y1+12} Z" fill="${color}"/>
+   <path d="M ${x} ${y2} L ${x-5} ${y2-12} L ${x+5} ${y2-12} Z" fill="${color}"/>
+   <text x="${x+11}" y="${(y1+y2)/2+5}" font-size="15" font-weight="800" fill="${color}"
+     font-family="Times New Roman, serif" font-style="italic"
+     paint-order="stroke" stroke="#fff" stroke-width="4.5">${label}</text>`;
+}
+
+/* 기차 한 량 — 뒤(왼쪽)·앞(오른쪽) 벽이 뚜렷한 상자형 */
+function car(x,y,w,h,o){
+  o=o||{};
+  const r=Math.min(15,w*0.13,h*0.22);
+  let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#bcd9ec" stroke="${OUT}" stroke-width="3.2"/>
+   <rect x="${x+3}" y="${y+3}" width="${Math.max(0,w-6)}" height="${h*0.19}" rx="${r*0.6}" fill="#9dc2da"/>`;
+  /* 창문 */
+  const pad=Math.min(18,w*0.12), iw=w-2*pad, WW=44;
+  const n=Math.min(8,Math.floor((iw-10)/(WW+11)));
+  if(n>=1){
+    const gapv=(iw-n*WW)/(n+1);
+    for(let i=0;i<n;i++){
+      const wx=x+pad+gapv*(i+1)+WW*i;
+      s+=`<rect x="${wx.toFixed(1)}" y="${y+h*0.30}" width="${WW}" height="${h*0.34}" rx="6"
+        fill="#eef7fc" stroke="${OUT}" stroke-width="2.4"/>`;
+    }
+  }
+  /* 바퀴 */
+  const wr=Math.max(6,Math.min(11,w*0.07)), wy=y+h+wr-1;
+  const px=(w>100)?[x+Math.max(24,w*0.18), x+w-Math.max(24,w*0.18)]:[x+w/2];
+  px.forEach(cx=>{ s+=`<circle cx="${cx.toFixed(1)}" cy="${wy}" r="${wr}" fill="#463a2b"/>
+    <circle cx="${cx.toFixed(1)}" cy="${wy}" r="${wr*0.42}" fill="#cfc4ae"/>`; });
+  /* 앞·뒤 벽 강조 */
+  if(o.walls){
+    const bw=Math.min(9,Math.max(5,w*0.05));
+    s+=`<rect x="${x+2.5}" y="${y+3}" width="${bw}" height="${h-6}" rx="3"
+      fill="${o.hitB?'#ffd94a':'#2f6fd0'}" stroke="${o.hitB?'#d93a2b':'#1c4c96'}" stroke-width="2.4"/>
+     <rect x="${x+w-bw-2.5}" y="${y+3}" width="${bw}" height="${h-6}" rx="3"
+      fill="${o.hitF?'#ffd94a':'#e8562a'}" stroke="${o.hitF?'#d93a2b':'#b83c17'}" stroke-width="2.4"/>`;
+    if(o.hitB) s+=`<circle cx="${x+2.5+bw/2}" cy="${y+h/2}" r="${h*0.32}" fill="#ffd94a" opacity=".3"/>`;
+    if(o.hitF) s+=`<circle cx="${x+w-2.5-bw/2}" cy="${y+h/2}" r="${h*0.32}" fill="#ffd94a" opacity=".3"/>`;
+  }
+  return s;
+}
+/* 앉아 있는 관찰자 S′ (기차 안) — 발밑 y가 기준, 오른쪽을 본다 */
+function sit(x,by,s){
+  return `<g transform="translate(${x.toFixed(1)},${by}) scale(${s})">
+   <path d="M -20 -40 L -20 -4 L 14 -4" stroke="${OUT}" stroke-width="7" fill="none"
+     stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M 2 -16 L 22 -16 L 24 -4" stroke="${OUT}" stroke-width="14" fill="none"
+     stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M 2 -16 L 22 -16 L 24 -4" stroke="#3d4a5c" stroke-width="9" fill="none"
+     stroke-linecap="round" stroke-linejoin="round"/>
+   <rect x="-14" y="-48" width="26" height="34" rx="10" fill="#e8563f" stroke="${OUT}" stroke-width="2.8"/>
+   <path d="M 8 -42 L 20 -30" stroke="${OUT}" stroke-width="11" stroke-linecap="round"/>
+   <path d="M 8 -42 L 20 -30" stroke="#e8563f" stroke-width="7" stroke-linecap="round"/>
+   <circle cx="0" cy="-59" r="12" fill="#f8d5b6" stroke="${OUT}" stroke-width="2.8"/>
+   <path d="M -12 -63 q 2,-13 12,-13 q 11,0 12,12 q -5,-6 -12,-6 q -9,0 -12,7 Z"
+     fill="#3b2b23" stroke="${OUT}" stroke-width="2.2" stroke-linejoin="round"/>
+   <circle cx="6" cy="-59" r="2.2" fill="${OUT}"/>
+  </g>`;
+}
+/* 서 있는 관찰자 S (지면) */
+function stand(x,fy,s){
+  return `<g transform="translate(${x.toFixed(1)},${fy}) scale(${s})">
+   <path d="M -8 -24 L -10 -4" stroke="${OUT}" stroke-width="14" stroke-linecap="round"/>
+   <path d="M 8 -24 L 10 -4" stroke="${OUT}" stroke-width="14" stroke-linecap="round"/>
+   <path d="M -8 -24 L -10 -4" stroke="#3d4a5c" stroke-width="9" stroke-linecap="round"/>
+   <path d="M 8 -24 L 10 -4" stroke="#3d4a5c" stroke-width="9" stroke-linecap="round"/>
+   <ellipse cx="-13" cy="-2" rx="12" ry="5.5" fill="#2b2b33" stroke="${OUT}" stroke-width="2.6"/>
+   <ellipse cx="13" cy="-2" rx="12" ry="5.5" fill="#2b2b33" stroke="${OUT}" stroke-width="2.6"/>
+   <path d="M -15 -50 L -24 -28" stroke="${OUT}" stroke-width="12" stroke-linecap="round"/>
+   <path d="M 15 -50 L 24 -28" stroke="${OUT}" stroke-width="12" stroke-linecap="round"/>
+   <path d="M -15 -50 L -24 -28" stroke="#2f6fd0" stroke-width="7.5" stroke-linecap="round"/>
+   <path d="M 15 -50 L 24 -28" stroke="#2f6fd0" stroke-width="7.5" stroke-linecap="round"/>
+   <rect x="-16" y="-58" width="32" height="36" rx="11" fill="#2f6fd0" stroke="${OUT}" stroke-width="2.8"/>
+   <circle cx="0" cy="-72" r="13" fill="#f8d5b6" stroke="${OUT}" stroke-width="2.8"/>
+   <path d="M -13 -77 q 2,-14 13,-14 q 12,0 13,13 q -6,-7 -13,-7 q -10,0 -13,8 Z"
+     fill="#3b2b23" stroke="${OUT}" stroke-width="2.2" stroke-linejoin="round"/>
+   <circle cx="-5" cy="-72" r="2.2" fill="${OUT}"/><circle cx="5" cy="-72" r="2.2" fill="${OUT}"/>
+  </g>`;
+}
+function photon(x,y){
+  return `<circle cx="${x.toFixed(1)}" cy="${y}" r="15" fill="#ffd94a" opacity=".3"/>
+   <circle cx="${x.toFixed(1)}" cy="${y}" r="7.5" fill="#ffe98a" stroke="#d93a2b" stroke-width="2.6"/>`;
+}
+function lamp(x,y){
+  return `<circle cx="${x.toFixed(1)}" cy="${y}" r="17" fill="#ffd94a" opacity=".25"/>
+   <circle cx="${x.toFixed(1)}" cy="${y}" r="9" fill="#ffe98a" stroke="#c9931a" stroke-width="2.6"/>`;
+}
+
+/* ══════════════════════════════════════════════════════
+   (가) 길이 수축
+   ══════════════════════════════════════════════════════ */
+function sceneA(){
+  const g=gam(), L=Lc(), w0=st.L0*SA, wc=L*SA;
+  const x0=500-w0/2;
+  let o='';
+
+  /* ── 위: 기차와 함께 움직이는 S′ ── */
+  o+=panelBox(14,26,972,232,'S′ — 기차와 함께 움직이는 관찰자',
+     '기차는 정지해 있고 선로(지면)가 왼쪽으로 지나간다. 이때 잰 길이가 «고유 길이»이다.');
+  o+=`<g clip-path="url(#cpC)">`;
+  o+=track(20,980,238,-st.off);
+  o+=car(x0,124,w0,H_CAR,{});
+  if(w0>150) o+=sit(x0+w0*0.5,206,0.92)+lbl(x0+w0*0.5+34,146,'S','′','#1c4c96',21);
+  if(st.dim){
+    o+=dimH(x0,x0+w0,110,`L₀ = ${st.L0} m`,'#1d7a74',false,122);
+    o+=dimV(x0+w0+26,124,214,'h','#8a7c68');
+  }
+  o+=`</g>`;
+  if(st.v>0.001){
+    o+=arrowH(150,178,-112,'#d93a2b','#a52a1e',11,20,25);
+    o+=lbl(80,164,'−v','','#a52a1e',18);
+    o+=arrowH(962,178,-100,'#d93a2b','#a52a1e',11,20,25);
+    o+=lbl(896,164,'−v','','#a52a1e',18);
+  }else{
+    o+=`<text x="88" y="172" text-anchor="middle" font-size="14" font-weight="800" fill="#8a7c68">v = 0</text>
+     <text x="88" y="192" text-anchor="middle" font-size="12" fill="#a89b86">선로도 정지</text>`;
+  }
+  o+=infoBox(740,34,234,58,[
+    {t:`L₀ = ${st.L0} m`, s:16, b:1, c:'#1d7a74', dy:22},
+    {t:'고유 길이 — 함께 움직이며 잰 길이', s:11.5}]);
+
+  /* ── 아래: 지면에 정지한 S ── */
+  o+=panelBox(14,266,972,308,'S — 지면에 정지한 관찰자',
+     st.v<0.001?'기차가 정지해 있으므로 두 관찰자가 잰 길이가 똑같다.'
+     :'같은 기차가 v 로 달려간다. 운동 방향의 길이만 짧아지고 높이는 그대로다.');
+  o+=`<g clip-path="url(#cpD)">`;
+  o+=track(20,980,538,0);
+  const xs=-w0-40, xe=1040, per=xe-xs;
+  const bx=(st.off>0)? xs+(((x0-xs)+st.off)%per) : x0;
+  if(st.ghost&&st.v>0.001){
+    o+=`<rect x="${(bx+wc).toFixed(1)}" y="424" width="${(w0-wc).toFixed(1)}" height="${H_CAR}"
+       fill="#f2c9be" opacity=".5"/>
+     <rect x="${bx.toFixed(1)}" y="424" width="${w0.toFixed(1)}" height="${H_CAR}" rx="14"
+       fill="none" stroke="#b0a494" stroke-width="2.4" stroke-dasharray="9 6"/>`;
+    if(w0-wc>120)
+      o+=`<text x="${(bx+(wc+w0)/2).toFixed(1)}" y="470" text-anchor="middle" font-size="13.5"
+        font-weight="800" fill="#a5452f" paint-order="stroke" stroke="#fff" stroke-width="4">짧아진 만큼</text>
+        <text x="${(bx+(wc+w0)/2).toFixed(1)}" y="489" text-anchor="middle" font-size="13.5"
+        font-weight="800" fill="#a5452f" paint-order="stroke" stroke="#fff" stroke-width="4">${fmt(st.L0-L)} m</text>`;
+  }
+  o+=car(bx,424,wc,H_CAR,{});
+  if(wc>150) o+=sit(bx+wc*0.5,506,0.92)+lbl(bx+wc*0.5+34,446,'S','′','#1c4c96',21);
+  if(st.dim){
+    if(st.ghost&&st.v>0.001) o+=dimH(bx,bx+w0,378,`L₀ = ${st.L0} m (수축이 없다면)`,'#8a7c68',true,422);
+    o+=dimH(bx,bx+wc,410,`L = ${fmt(L)} m`,'#b83c17',false,422);
+    o+=dimV(bx+w0+26,424,514,'h','#8a7c68');
+  }
+  if(st.v>0.001 && bx+w0+160<976){
+    o+=arrowH(bx+w0+70,469,86,'#d93a2b','#a52a1e',11,20,25);
+    o+=lbl(bx+w0+96,454,'v','','#a52a1e',18);
+  }
+  o+=`</g>`;
+  o+=stand(72,538,0.85)+lbl(104,496,'S','','#1c4c96',21);
+  o+=infoBox(740,274,234,72,[
+    {t:`L = L₀/γ = ${fmt(L)} m`, s:16, b:1, c:'#b83c17', dy:22},
+    {t:`L / L₀ = 1/γ = ${(1/g).toFixed(3)}`, s:12.5, dy:19},
+    {t:'높이는 그대로 — 수직 방향은 수축 없음', s:11.5}]);
+  return o;
+}
+
+/* ══════════════════════════════════════════════════════
+   (나) 동시성의 상대성
+   ══════════════════════════════════════════════════════ */
+function sceneB(){
+  const g=gam(), T=times(), L=T.L;
+  const span=L/2+C*T.tf;                 /* 그려야 할 전체 폭(m) */
+  const S=Math.min(2.6,860/span);        /* 두 관점 공통 배율 → 빛의 화면 속력도 같다 */
+  const leftM=Math.max(110,(1000-span*S)/2);
+  const Xe=leftM+(L/2)*S;                /* S에서 빛이 나온 지점(공간에 고정) */
+  const t=Math.min(st.t,T.tf);
+  let o='';
+
+  /* ── 위: 기차 안 S′ ── */
+  const aW=st.L0*S, aX=500-aW/2, aY=132, aM=aY+H_CAR*0.5-4;
+  const hitA=t>=T.tp-1e-15;
+  o+=panelBox(14,26,972,268,'S′ — 기차 안 관찰자 : 두 빛이 «동시에» 도착한다',
+     '기차는 정지해 있다. 한가운데에서 앞뒤로 같은 거리, 같은 속력 c 로 빛이 나아간다.');
+  o+=`<g clip-path="url(#cpA)">`;
+  o+=track(20,980,236,-st.v*C*t*S);
+  o+=car(aX,aY,aW,H_CAR-8,{walls:1,hitB:hitA,hitF:hitA});
+  const pA=Math.min(t,T.tp)*C*S;
+  if(st.trail&&pA>2)
+    o+=`<line x1="${(500-pA).toFixed(1)}" y1="${aM}" x2="${(500+pA).toFixed(1)}" y2="${aM}"
+      stroke="#d93a2b" stroke-width="2.6" stroke-dasharray="6 5" opacity=".65"/>`;
+  o+=lamp(500,aM);
+  o+=photon(500-pA,aM)+photon(500+pA,aM);
+  if(aW>200) o+=sit(aX+aW*0.27,aY+H_CAR-18,0.78);
+  if(hitA){
+    o+=`<text x="${(aX-8).toFixed(1)}" y="120" text-anchor="end" font-size="14" font-weight="800" fill="#1d7a74"
+      paint-order="stroke" stroke="#fff" stroke-width="4">${us(T.tp)} μs</text>
+     <text x="${(aX+aW+8).toFixed(1)}" y="120" font-size="14" font-weight="800" fill="#1d7a74"
+      paint-order="stroke" stroke="#fff" stroke-width="4">${us(T.tp)} μs</text>`;
+  }
+  o+=`</g>`;
+  o+=`<text x="500" y="274" text-anchor="middle" font-size="14.5" font-weight="800" fill="#1d7a74">
+     ${hitA?'두 빛이 «동시에» 양쪽 벽에 도착했다':'두 빛이 나란히 나아간다 — 같은 거리이므로 동시에 도착할 것이다'}</text>`;
+  o+=infoBox(740,34,234,70,[
+    {t:`S′ 시계  t′ = ${us(t)} μs`, s:14.5, b:1, c:'#1d7a74', dy:21},
+    {t:`양쪽 벽 도착 = (L₀/2)/c`, s:12, dy:18},
+    {t:`= ${us(T.tp)} μs (앞·뒤 같음)`, s:12}]);
+
+  /* ── 아래: 지면의 S ── */
+  const bY=424, bM=bY+(H_CAR-8)*0.5-4;
+  const bX=Xe-(L/2)*S+st.v*C*t*S, bW=L*S;
+  const hitB=t>=T.tb-1e-15, hitF=t>=T.tf-1e-15;
+  o+=panelBox(14,302,972,272,'S — 지면의 관찰자 : 뒤쪽 벽에 «먼저» 도착한다',
+     '빛은 나온 지점에서 좌우로 똑같이 퍼지지만, 그 사이 기차가 오른쪽으로 달린다.');
+  o+=arrowH(512,349,54,'#d93a2b','#a52a1e',9,16,20);
+  o+=lbl(530,338,'v','','#a52a1e',16);
+  o+=`<g clip-path="url(#cpB)">`;
+  o+=track(20,980,526,0);
+  o+=`<line x1="${Xe.toFixed(1)}" y1="410" x2="${Xe.toFixed(1)}" y2="526"
+     stroke="#c9931a" stroke-width="2" stroke-dasharray="5 5"/>
+   <text x="${(Xe>700?Xe-10:Xe+10).toFixed(1)}" y="548" text-anchor="${Xe>700?'end':'start'}" font-size="11.5"
+     font-weight="800" fill="#a5852a" paint-order="stroke" stroke="#fff" stroke-width="4">빛이 나온 지점 (공간에 고정)</text>`;
+  const pR=C*t*S, pL=C*Math.min(t,T.tb)*S;
+  if(st.trail)
+    o+=`<line x1="${(Xe-pL).toFixed(1)}" y1="${bM}" x2="${(Xe+pR).toFixed(1)}" y2="${bM}"
+      stroke="#d93a2b" stroke-width="2.6" stroke-dasharray="6 5" opacity=".65"/>`;
+  o+=car(bX,bY,bW,H_CAR-8,{walls:1,hitB:hitB,hitF:hitF});
+  if(bW>200) o+=sit(bX+bW*0.27,bY+H_CAR-18,0.78);
+  o+=photon(Xe-pL,bM)+photon(Xe+pR,bM);
+  const rx=Math.min(880,Math.max(100,hitB?(Xe-pL):(bX-8))), fin=(bX+bW+8>840);
+  o+=`<text x="${rx.toFixed(1)}" y="414" text-anchor="${hitB?'middle':'end'}"
+     font-size="14" font-weight="800"
+     fill="${hitB?'#1c4c96':'#a99c88'}" paint-order="stroke" stroke="#fff" stroke-width="4">
+     ${hitB?'뒤쪽 도착 '+us(T.tb)+' μs':'뒤쪽 벽'}</text>
+   <text x="${(fin?bX+bW-8:bX+bW+8).toFixed(1)}" y="414" text-anchor="${fin?'end':'start'}"
+     font-size="14" font-weight="800"
+     fill="${hitF?'#b83c17':'#a99c88'}" paint-order="stroke" stroke="#fff" stroke-width="4">
+     ${hitF?'앞쪽 도착 '+us(T.tf)+' μs':'앞쪽 벽'}</text>`;
+  o+=`</g>`;
+  o+=stand(60,526,0.72)+lbl(84,492,'S','','#1c4c96',19);
+  o+=`<text x="500" y="568" text-anchor="middle" font-size="14.5" font-weight="800" fill="#b83c17">${
+     st.v<0.001 ? 'v = 0 이면 두 관점이 같다 — 이때는 정말로 동시이다'
+     : (hitF?`뒤쪽 벽에 ${us(T.tf-T.tb)} μs 먼저 도착 — «동시»는 관찰자마다 다르다`
+           :(hitB?'뒤쪽 벽에 벌써 도착! 앞쪽 빛은 아직 벽을 쫓아가는 중이다'
+                :'뒤쪽 벽은 빛에게 다가가고, 앞쪽 벽은 빛에게서 달아난다'))}</text>`;
+  o+=infoBox(740,310,234,88,[
+    {t:`S 시계  t = ${us(t)} μs`, s:14.5, b:1, c:'#b83c17', dy:21},
+    {t:`뒤쪽 (L/2)/(c+v) = ${us(T.tb)} μs`, s:12, dy:18},
+    {t:`앞쪽 (L/2)/(c−v) = ${us(T.tf)} μs`, s:12, dy:18},
+    {t:`차이 Δt = ${us(T.tf-T.tb)} μs`, s:12.5, b:1, c:'#b83c17'}]);
+  return o;
+}
+
+/* ══════════════════════════════════════════════════════
+   렌더
+   ══════════════════════════════════════════════════════ */
+const DEFS=`<defs>
+ <clipPath id="cpA"><rect x="14" y="26" width="972" height="268" rx="14"/></clipPath>
+ <clipPath id="cpB"><rect x="14" y="302" width="972" height="272" rx="14"/></clipPath>
+ <clipPath id="cpC"><rect x="14" y="26" width="972" height="232" rx="14"/></clipPath>
+ <clipPath id="cpD"><rect x="14" y="266" width="972" height="308" rx="14"/></clipPath>
+</defs>`;
+
+function render(){
+  stage.innerHTML=DEFS+(st.mode==='a'?sceneA():sceneB());
+
+  const g=gam(), L=Lc(), T=times(), b=st.v;
+  $('vV').textContent=b.toFixed(2)+' c';
+  $('vL').textContent=st.L0+' m';
+
+  $('calc').innerHTML= b<0.001
+    ? `<div class="eq">γ = 1.000</div>
+       <div class="st">정지해 있으면(<span class="sym">v</span> = 0) 두 관찰자의 측정이 완전히 같다.</div>`
+    : `<div class="eq">γ = 1/√(1 − ${b.toFixed(2)}²) = <b>${g.toFixed(3)}</b></div>
+       <div class="st">γ = 1/√(1 − <span class="sym">v</span>²/<span class="sym">c</span>²) 에
+         <span class="sym">v</span> = ${b.toFixed(2)}<span class="sym">c</span> 를 대입한 값이다.</div>`;
+
+  if(st.mode==='a'){
+    $('h2b').textContent='길이 수축';
+    $('calc2').innerHTML=
+      `<div class="eq"><span class="sym">L</span> = <span class="sym">L</span><sub>0</sub>/γ
+        = ${st.L0} / ${g.toFixed(3)} = <b>${fmt(L)} m</b></div>
+       <div class="st">수축률 <span class="sym">L</span>/<span class="sym">L</span><sub>0</sub> = 1/γ
+         = √(1 − ${b.toFixed(2)}²) = <b>${(1/g).toFixed(3)}</b><br>
+         ${b<0.001?'속력이 0 이므로 짧아지지 않는다.'
+          :`고유 길이보다 <b>${fmt(st.L0-L)} m</b> 짧게 측정된다.<br>
+            높이는 ${b>0.001?'변하지 않는다':'그대로다'} — 운동 방향으로만 수축한다.`}</div>`;
+    $('live').innerHTML= b<0.001
+      ? '속력을 올리면 아래 그림의 기차가 짧아진다.'
+      : `지면에서 잰 길이는 고유 길이의 <b>${(100/g).toFixed(1)}%</b> — <b>${fmt(st.L0-L)} m</b> 짧다.`;
+    $('caption').innerHTML=
+      `기차와 함께 움직이는 <b>S′</b>가 잰 길이가 <b>고유 길이</b> <span class="fig">L</span><sub>0</sub> =
+       ${st.L0} m 이다. 지면에 정지한 <b>S</b>가 같은 기차를 재면
+       <span class="fig">L</span> = <span class="fig">L</span><sub>0</sub>/γ = <b>${fmt(L)} m</b>
+       ${b<0.001?'로 <b>똑같다</b>. 속력을 올리면 짧아지기 시작한다.'
+        :'로 짧다(<b>길이 수축</b>). 수축은 <b>운동 방향으로만</b> 일어나 높이는 그대로다.'}
+       — 뮤온이 지표면까지 오는 것도 지상에서 보면 «시간이 느려져서», 뮤온이 보면 «대기가 얇아져서»이다.`;
+  }else{
+    $('h2b').textContent='도달 시각';
+    $('calc2').innerHTML=
+      `<div class="eq">Δ<span class="sym">t</span> = γ<span class="sym">vL</span><sub>0</sub>/<span class="sym">c</span>²
+        = <b>${us(T.tf-T.tb)} μs</b></div>
+       <div class="st"><b>S′</b>: 앞·뒤 모두 (<span class="sym">L</span><sub>0</sub>/2)/<span class="sym">c</span>
+         = ${(st.L0/2)} / (3×10⁸) = <b>${us(T.tp)} μs</b> — 동시<br>
+         <b>S</b>: 뒤쪽 (${fmt(T.L/2)})/(<span class="sym">c</span>+<span class="sym">v</span>) = <b>${us(T.tb)} μs</b>,
+         앞쪽 (${fmt(T.L/2)})/(<span class="sym">c</span>−<span class="sym">v</span>) = <b>${us(T.tf)} μs</b></div>`;
+    $('live').innerHTML= b<0.001
+      ? '속력이 0 이면 두 관찰자 모두 «동시»라고 말한다.'
+      : (st.t<=0 ? '«빛 보내기»를 누르면 두 관점을 나란히 볼 수 있다.'
+        : `현재 <b>${us(Math.min(st.t,T.tf))} μs</b> · 뒤쪽 ${st.t>=T.tb?'도착':'진행 중'} ·
+           앞쪽 ${st.t>=T.tf?'도착':'진행 중'}`);
+    $('caption').innerHTML=
+      `기차 한가운데에서 앞뒤로 <b>동시에</b> 출발한 빛. <b>S′</b>에게는 두 빛이 같은 거리를 가므로
+       <span class="fig">t</span>′ = <b>${us(T.tp)} μs</b> 에 <b>동시에</b> 도착한다.
+       그러나 <b>S</b>에게는 뒤쪽 벽이 빛을 향해 다가오고 앞쪽 벽은 달아나므로
+       뒤쪽 <b>${us(T.tb)} μs</b>, 앞쪽 <b>${us(T.tf)} μs</b> — <b>뒤쪽에 먼저</b> 도달한다.
+       <b>«동시»는 관찰자에 따라 달라지는 상대적인 개념</b>이다.`;
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   애니메이션
+   ══════════════════════════════════════════════════════ */
+const playLabel=()=>st.mode==='a'?'▶ 달려 보기':'▶ 빛 보내기';
+let last=0;
+function loop(ts){
+  if(!st.playing){last=0;return;}
+  if(!last)last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){requestAnimationFrame(loop);return;}   /* 0으로 나누기 방지 */
+
+  if(st.mode==='a'){
+    st.off+=st.v*150*dt;
+  }else{
+    const T=times();
+    st.t+=dt*(T.tf/4.5);
+    if(st.t>=T.tf){ st.t=T.tf; st.playing=false; st.done=true; $('play').textContent=playLabel(); }
+  }
+  render();
+  if(st.playing)requestAnimationFrame(loop);
+}
+function stop(){st.playing=false;last=0;$('play').textContent=playLabel();}
+function resetAll(){ stop(); st.off=0; st.t=0; st.done=false; render(); }
+
+/* ══════════════════════════════════════════════════════
+   이벤트
+   ══════════════════════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); st.mode=t.dataset.mode;
+    $('chkA').style.display=st.mode==='a'?'':'none';
+    $('chkB').style.display=st.mode==='b'?'':'none';
+    resetAll();
+  };
+});
+$('sV').oninput=e=>{st.v=+e.target.value;resetAll();};
+$('sL').oninput=e=>{st.L0=+e.target.value;resetAll();};
+$('cGhost').onchange=e=>{st.ghost=e.target.checked;render();};
+$('cTrail').onchange=e=>{st.trail=e.target.checked;render();};
+$('cDim').onchange=e=>{st.dim=e.target.checked;render();};
+$('play').onclick=()=>{
+  if(st.playing){stop();render();return;}
+  if(st.mode==='b'&&st.done)resetAll();
+  st.playing=true;$('play').textContent='⏸ 멈춤';
+  requestAnimationFrame(loop);
+};
+$('reset').onclick=resetAll;
+
+/* 프리셋 — 라벨의 수치도 공식으로 계산한다 */
+[0,0.6,0.8,0.95].forEach(v=>{
+  const g=1/Math.sqrt(1-v*v);
+  const b=document.createElement('button');
+  b.className='preset';
+  b.innerHTML=`<b>v = ${v.toFixed(2)}c</b> — γ = ${g.toFixed(3)}, 길이는 ${(1/g).toFixed(3)}배`
+    +(v===0?' (수축 없음)':'');
+  b.onclick=()=>{ st.v=v; $('sV').value=v; resetAll(); };
+  $('presets').appendChild(b);
+});
+
+resetAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전류에 의한 자기장</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 6px;font:inherit;font-size:14.5px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent)}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>전류에 의한 자기장</h1>
+    <p>전류가 흐르는 도선 주위에는 자기장이 생긴다. 오른손 규칙으로 자기장의 방향을 찾아보자.
+       <span class="tag">물리학 Ⅱ-2 · 98~99쪽 연계</span><span class="tag">지구 자기장 무시</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="wire">(가) 직선 도선</button>
+        <button class="tab" data-mode="loop">(나) 원형 도선</button>
+        <button class="tab" data-mode="sol">(다) 솔레노이드</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>전류 조절</h2>
+      <div class="ctl">
+        <div class="top"><span>전류의 세기와 방향 <span class="sym">I</span></span>
+          <span class="val" id="vI">+3.0 A</span></div>
+        <input type="range" id="sI" min="-5" max="5" step="0.5" value="3">
+      </div>
+      <div class="ctl" id="ctlN" style="display:none">
+        <div class="top"><span>코일을 감은 수 <span class="sym">N</span></span>
+          <span class="val" id="vN">6 회</span></div>
+        <input type="range" id="sN" min="4" max="9" step="1" value="6">
+      </div>
+
+      <h2>자기장 읽기</h2>
+      <div class="calc" id="calc"></div>
+
+      <div class="btnrow">
+        <button class="b" id="flip">⇄ 전류 방향 뒤집기</button>
+        <button class="b" id="reset">↺ 초기화</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="cComp" checked> 나침반 보기</label>
+      <label class="chk"><input type="checkbox" id="cLines" checked> 자기력선 보기</label>
+
+      <h2>기호 안내</h2>
+      <div class="calc" style="font-size:13px">
+        <div class="st" style="text-align:left">
+        ⊙ : 전류가 <b>화면에서 나오는</b> 방향<br>
+        ⊗ : 전류가 <b>화면으로 들어가는</b> 방향<br>
+        <span style="color:#1c4c96">파란 선</span> : 자기력선(자기장의 방향)<br>
+        나침반의 <span style="color:#a52a1e">빨간 바늘</span> : N극</div>
+      </div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        (가)에서 전류의 방향을 뒤집으면 나침반 바늘은 어떻게 되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">모든 바늘이 <b>180° 돌아 반대 방향</b>을 가리킨다. 오른손 엄지를 전류의 방향으로
+          향하면 나머지 네 손가락이 감아쥐는 방향이 자기장의 방향인데, 전류가 반대가 되면
+          감아쥐는 방향도 반대가 되기 때문이다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        (가)에서 도선에 가까운 나침반 주위와 먼 나침반 주위의 자기력선 간격을 비교해 보자.
+        어느 쪽 자기장이 센가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">도선에 <b>가까울수록</b> 자기력선이 촘촘하고 자기장이 세다.
+          직선 전류에 의한 자기장의 세기는 전류의 세기에 비례하고,
+          도선으로부터의 <b>거리에 반비례</b>한다. 거리가 2배가 되면 자기장은 절반이 된다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        (나)에서 자기력선을 자세히 보자. 고리 <b>안쪽</b>과 <b>바깥쪽</b>에서 자기력선의 방향이
+        서로 반대인 까닭은 무엇일까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">자기력선은 시작도 끝도 없는 <b>닫힌 고리</b>이기 때문이다.
+          고리 중심을 한 방향으로 통과한 자기력선은 반드시 바깥으로 크게 돌아 제자리로 돌아와야 하므로,
+          바깥쪽에서는 안쪽과 반대 방향으로 지나간다. 전기력선이 (+)에서 나와 (−)로 들어가며
+          끊기는 것과 달리, 자기력선은 <b>N극·S극이 따로 떨어져 존재하지 않아</b> 항상 닫혀 있다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        (다) 솔레노이드에서 N극은 어느 쪽인가? 전류를 뒤집으면 어떻게 되는지 확인해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">자기력선이 <b>밖으로 나오는 쪽이 N극</b>이다. 오른손 네 손가락을 전류가 흐르는
+          방향으로 감아쥘 때 엄지손가락이 가리키는 쪽이 N극이 된다. 전류를 뒤집으면
+          N극과 S극이 서로 바뀐다 — 전자석의 극을 전류 방향만으로 바꿀 수 있는 까닭이다.
+          또 내부의 자기력선은 <b>나란하고 간격이 일정</b>한데, 이는 내부 자기장이 <b>균일</b>하다는 뜻이다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        전자석(솔레노이드)이 영구 자석보다 유리한 점을 두 가지 말해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">① 전류를 끊으면 자기장이 사라지므로 <b>켜고 끌 수 있다</b>(고철 기중기가 쇠를 붙였다 떨어뜨림).
+          ② 전류의 세기로 <b>자기장의 세기를 조절</b>할 수 있고, 전류의 방향으로 극을 바꿀 수 있다.
+          전동기, 스피커, 자기 부상 열차 등에 활용된다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">전류에 의한 자기장 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>x.toFixed(d);
+
+const st={mode:'wire', I:3, N:6, comp:true, lines:true};
+
+/* ══════════════════════════════════════════════════════════
+   기호 그리기
+   ══════════════════════════════════════════════════════════ */
+function dotCross(x,y,outward,r=13){
+  let s=`<circle cx="${x}" cy="${y}" r="${r}" fill="#f6e9c9" stroke="${OUT}" stroke-width="3"/>`;
+  if(outward) s+=`<circle cx="${x}" cy="${y}" r="${r*0.28}" fill="${OUT}"/>`;
+  else s+=`<line x1="${x-r*0.55}" y1="${y-r*0.55}" x2="${x+r*0.55}" y2="${y+r*0.55}" stroke="${OUT}" stroke-width="3" stroke-linecap="round"/>
+           <line x1="${x-r*0.55}" y1="${y+r*0.55}" x2="${x+r*0.55}" y2="${y-r*0.55}" stroke="${OUT}" stroke-width="3" stroke-linecap="round"/>`;
+  return s;
+}
+function compass(x,y,angle,r=21){
+  const nx=Math.cos(angle), ny=Math.sin(angle);
+  const L=r*0.72, w=r*0.21;
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fffdf7" stroke="${OUT}" stroke-width="2.6"/>
+   <circle cx="${x}" cy="${y}" r="${r*0.81}" fill="none" stroke="#e0d6c2" stroke-width="1"/>
+   <path d="M ${x+nx*L} ${y+ny*L} L ${x-ny*w} ${y+nx*w} L ${x+ny*w} ${y-nx*w} Z"
+     fill="#d5382b" stroke="#a52a1e" stroke-width="1"/>
+   <path d="M ${x-nx*L} ${y-ny*L} L ${x-ny*w} ${y+nx*w} L ${x+ny*w} ${y-nx*w} Z"
+     fill="#9fb7d9" stroke="#5b7ba6" stroke-width="1"/>
+   <circle cx="${x}" cy="${y}" r="2.6" fill="${OUT}"/>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   ★ 자기장 계산 — SVG 좌표계(y가 아래로) 주의
+   전류가 화면 밖으로 나올 때(⊙, +z) 도선 주위 자기장:
+     실제 좌표에서 B ∝ ẑ × r̂ 인데 SVG는 y축이 뒤집혀 있으므로
+       bx =  s·dy / r² ,  by = -s·dx / r²
+     검산) ⊙ 도선 바로 위(dy<0) → bx<0 (왼쪽). 즉 화면상 반시계 방향. ✔
+   (부호를 반대로 쓰면 솔레노이드의 N극·S극이 통째로 뒤집힌다.)
+   ══════════════════════════════════════════════════════════ */
+let wires=[];                       // {x,y,s}  s=+1: ⊙(나옴), -1: ⊗(들어감)
+let CLIP={x0:36,y0:26,x1:824,y1:444};
+/* 모드별 그림 영역 — 솔레노이드는 자기력선이 크게 돌아 나가므로 세로를 더 준다 */
+const FRAME={
+  wire:{vb:'0 0 1000 470', x:36,y:26,w:700,h:418},
+  loop:{vb:'0 0 1000 470', x:36,y:26,w:700,h:418},
+  sol :{vb:'0 0 1000 522', x:36,y:26,w:700,h:470},
+};
+function setFrame(){
+  const f=FRAME[st.mode];
+  stage.setAttribute('viewBox', f.vb);
+  CLIP={x0:f.x, y0:f.y, x1:f.x+f.w+88, y1:f.y+f.h};
+  return f;
+}
+
+function setWires(){
+  const sgn=Math.sign(st.I)||1;
+  if(st.mode==='wire'){
+    wires=[{x:400,y:236,s:sgn}];
+  }else if(st.mode==='loop'){
+    /* 원형 도선의 단면: 위 도선과 아래 도선은 같은 고리이므로 전류 방향이 반대 */
+    wires=[{x:LOOP.cx,y:LOOP.cy-LOOP.R,s:sgn},{x:LOOP.cx,y:LOOP.cy+LOOP.R,s:-sgn}];
+  }else{
+    /* 솔레노이드: 화면에는 N회만 그리지만, 자기장은 촘촘히 감은 코일(전류판)로 계산한다.
+       그래야 내부 자기장이 균일해지고 자기력선이 매끄러운 닫힌 고리가 된다.
+       세분 도선 하나가 나르는 전류 = (N·I)/M 이므로 총 기자력 N·I 는 그대로 유지된다. */
+    wires=[];
+    const {cx,cy,ry,span}=SOL, M=44;
+    const x0=cx-span/2, w=st.N/M;
+    for(let i=0;i<M;i++){
+      const x=x0+span*(i+0.5)/M;
+      wires.push({x,y:cy-ry,s:-sgn*w});   // 윗줄
+      wires.push({x,y:cy+ry,s: sgn*w});   // 아랫줄
+    }
+  }
+}
+function Bfield(x,y){
+  let bx=0,by=0;
+  for(const w of wires){
+    const dx=x-w.x, dy=y-w.y;
+    const r2=dx*dx+dy*dy;
+    if(r2<36) continue;
+    bx += w.s*( dy)/r2;
+    by += w.s*(-dx)/r2;
+  }
+  return [bx,by];
+}
+/* 도선에 가까울수록 잘게 적분해 특이점 주위에서 선이 엉키지 않게 한다 */
+function stepFor(x,y){
+  let d=1e9;
+  for(const w of wires) d=Math.min(d,Math.hypot(x-w.x,y-w.y));
+  return Math.max(1.6, Math.min(6, d*0.22));
+}
+/* 중점법(RK2) 적분 — 닫힌 고리를 정확히 그리기 위해 필요 */
+function streamline(x0,y0,maxSteps=4000){
+  let x=x0,y=y0;
+  const pts=[[x,y]];
+  for(let i=0;i<maxSteps;i++){
+    const [b1x,b1y]=Bfield(x,y);
+    const n1=Math.hypot(b1x,b1y);
+    if(n1<1e-12) break;
+    const h=stepFor(x,y);
+    const mx=x+b1x/n1*h*0.5, my=y+b1y/n1*h*0.5;
+    const [b2x,b2y]=Bfield(mx,my);
+    const n2=Math.hypot(b2x,b2y);
+    if(n2<1e-12) break;
+    x+=b2x/n2*h; y+=b2y/n2*h;
+    pts.push([x,y]);
+    if(x<CLIP.x0||x>CLIP.x1||y<CLIP.y0||y>CLIP.y1) break;
+    let hit=false;
+    for(const w of wires) if(Math.hypot(x-w.x,y-w.y)<7){hit=true;break;}
+    if(hit) break;
+    if(i>30 && Math.hypot(x-x0,y-y0)<h*1.3){ pts.push([x0,y0]); break; }  /* 닫힘 */
+  }
+  return pts;
+}
+/* 자기력선은 반드시 닫힌 곡선이다. 화면 안에서 제자리로 돌아온 선만 그린다
+   (도중에 잘린 선은 물리적으로 오해를 부르므로 버린다). */
+function isClosed(pts){
+  if(pts.length<24) return false;
+  const a=pts[0], b=pts[pts.length-1];
+  return Math.hypot(b[0]-a[0],b[1]-a[1])<9;
+}
+function closedLines(seeds,fracs){
+  let out='';
+  for(const [sx,sy] of seeds){
+    const p=streamline(sx,sy);
+    if(isClosed(p)) out+=polyline(p,fracs);
+  }
+  return out;
+}
+/* 자기력선의 모양은 전류의 '부호'에만 좌우되고 세기·감은 수에는 무관하므로
+   한 번 계산해 캐시한다(슬라이더를 움직여도 다시 적분하지 않는다). */
+const lineCache={};
+function cachedLines(key,seedsFn,fracs){
+  const ck=key+(Math.sign(st.I)||1);
+  if(!lineCache[ck]){
+    const arr=[];
+    for(const [sx,sy] of seedsFn()){
+      const p=streamline(sx,sy);
+      if(isClosed(p)) arr.push(p);
+    }
+    lineCache[ck]=arr;
+  }
+  return lineCache[ck].map(p=>polyline(p,fracs)).join('');
+}
+/* 솔레노이드: 축에 가까우면 고리가 화면 밖으로 커지고, 코일 벽에 가까우면
+   감긴 도선에 달라붙는다. 그 사이의 '되는 구간'을 훑어서 골고루 3개를 고른다. */
+function solSeeds(){
+  const {cx,cy,ry}=SOL;
+  const found=[];
+  for(let dy=ry-12; dy>=4; dy-=1.2){
+    const p=streamline(cx,cy-dy);
+    if(!isClosed(p)) continue;
+    let minY=1e9,minX=1e9,maxX=-1e9;
+    for(const q of p){ minY=Math.min(minY,q[1]); minX=Math.min(minX,q[0]); maxX=Math.max(maxX,q[0]); }
+    /* 테두리에 닿을 듯 큰 고리는 제외해 여백을 확보한다 */
+    if(minY < CLIP.y0+18 || minX < CLIP.x0+18 || maxX > CLIP.x0+700-18) continue;
+    found.push({dy, h:cy-minY});
+  }
+  if(!found.length) return [];
+  const pick=[];
+  for(const f of [0.06,0.5,0.94]){
+    const i=Math.round(f*(found.length-1));
+    if(!pick.some(q=>Math.abs(q-found[i].dy)<1e-6)) pick.push(found[i].dy);
+  }
+  /* 위쪽 씨앗과 그 거울상(아래쪽) — 배치가 위아래 대칭이므로 자기력선도 대칭이다 */
+  const seeds=[];
+  for(const dy of pick) seeds.push([cx,cy-dy],[cx,cy+dy]);
+  return seeds;
+}
+function polyline(pts,fracs,width=1.8,color='#5b8fd9'){
+  if(pts.length<8) return '';
+  const d=pts.map((p,i)=>`${i?'L':'M'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+  let s=`<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" opacity=".92" stroke-linecap="round"/>`;
+  for(const f of fracs){
+    const i=Math.max(1,Math.min(pts.length-2,Math.floor(pts.length*f)));
+    const [x1,y1]=pts[i],[x2,y2]=pts[i+1];
+    const ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI;
+    s+=`<g transform="translate(${x1.toFixed(1)},${y1.toFixed(1)}) rotate(${ang.toFixed(1)})">
+      <path d="M -3.4 -5.8 L 8 0 L -3.4 5.8 Z" fill="#2f6fd0"/></g>`;
+  }
+  return s;
+}
+
+/* ══════════════════════════════════════════════════════════
+   (가) 직선 도선 — 위에서 본 모습
+   ══════════════════════════════════════════════════════════ */
+function drawWire(){
+  const cx=400,cy=236;
+  const sgn=Math.sign(st.I)||1;
+  const mag=Math.abs(st.I);
+  let out=`<rect x="36" y="26" width="700" height="418" rx="14" fill="#fdfbf5" stroke="#efe8d9"/>`;
+
+  if(st.lines&&mag>0){
+    for(const r of [58,96,138,184,234]){
+      out+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#5b8fd9"
+        stroke-width="${Math.min(3,0.8+mag*0.34*58/r)}" opacity=".9"/>`;
+      /* 화살촉: 원의 위·아래 지점에 접선 방향으로 */
+      for(const base of [Math.PI/2, -Math.PI/2]){
+        const px=cx+r*Math.cos(base), py=cy+r*Math.sin(base);
+        const tang=base+(sgn>0?-Math.PI/2:Math.PI/2);   /* ⊙ → 반시계 */
+        out+=`<g transform="translate(${px},${py}) rotate(${tang*180/Math.PI})">
+          <path d="M -4 -6.5 L 9 0 L -4 6.5 Z" fill="#2f6fd0"/></g>`;
+      }
+    }
+  }
+  if(st.comp&&mag>0){
+    for(const g of [{r:96,n:8},{r:184,n:8}]){
+      for(let k=0;k<g.n;k++){
+        const a=2*Math.PI*k/g.n+Math.PI/8;
+        const px=cx+g.r*Math.cos(a), py=cy+g.r*Math.sin(a);
+        out+=compass(px,py,a+(sgn>0?-Math.PI/2:Math.PI/2));
+      }
+    }
+  }
+  out+=dotCross(cx,cy,sgn>0,16);
+  out+=`<text x="${cx}" y="${cy-30}" text-anchor="middle" font-size="14" font-weight="700" fill="#5f574a"
+    paint-order="stroke" stroke="#fdfbf5" stroke-width="5">직선 도선의 단면</text>`;
+  if(mag===0)
+    out+=`<text x="${cx}" y="${cy+72}" text-anchor="middle" font-size="15" font-weight="700" fill="#8a7c68"
+      paint-order="stroke" stroke="#fdfbf5" stroke-width="5">전류가 0이면 자기장이 생기지 않는다</text>`;
+
+  /* 거리에 따른 세기 안내 */
+  if(mag>0){
+    out+=`<line x1="${cx}" y1="${cy}" x2="${cx+234}" y2="${cy}" stroke="#c9bda6" stroke-width="1.4" stroke-dasharray="4 4"/>
+     <text x="${cx+120}" y="${cy-8}" text-anchor="middle" font-size="12" fill="#8a7c68"
+       paint-order="stroke" stroke="#fdfbf5" stroke-width="4">멀어질수록 간격이 넓어진다 → 자기장이 약하다</text>`;
+  }
+  out+=rightHandStraight(880,236);
+  return out;
+}
+function rightHandStraight(cx,cy){
+  return `<g transform="translate(${cx},${cy})">
+    <rect x="-92" y="-176" width="184" height="352" rx="12" fill="#fbf8f1" stroke="#e0d6c2"/>
+    <text x="0" y="-148" text-anchor="middle" font-size="14.5" font-weight="800" fill="#5f574a">오른손 규칙</text>
+    <!-- 엄지 = 전류 -->
+    <path d="M 0 40 L 0 -100" stroke="#b83c17" stroke-width="10" stroke-linecap="round"/>
+    <path d="M -13 -84 L 0 -116 L 13 -84 Z" fill="#b83c17"/>
+    <text x="0" y="-124" text-anchor="middle" font-size="13" font-weight="700" fill="#b83c17">엄지 = 전류
+      <tspan font-family="Times New Roman,serif" font-style="italic"> I</tspan></text>
+    <!-- 네 손가락 = 자기장 (감아쥐는 타원) -->
+    <ellipse cx="0" cy="46" rx="56" ry="26" fill="none" stroke="#2f6fd0" stroke-width="4"/>
+    <g transform="translate(-56,46) rotate(-90)"><path d="M -5 -8 L 10 0 L -5 8 Z" fill="#2f6fd0"/></g>
+    <text x="0" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="#1c4c96">네 손가락 = 자기장
+      <tspan font-family="Times New Roman,serif" font-style="italic"> B</tspan></text>
+    <text x="0" y="128" text-anchor="middle" font-size="12" fill="#8a7c68">엄지를 전류 방향으로 두면</text>
+    <text x="0" y="146" text-anchor="middle" font-size="12" fill="#8a7c68">감아쥐는 방향이 자기장!</text>
+  </g>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   (나) 원형 도선 — 단면
+   ══════════════════════════════════════════════════════════ */
+const LOOP={cx:400, cy:236, R:96};
+function drawLoop(){
+  const sgn=Math.sign(st.I)||1;
+  const mag=Math.abs(st.I);
+  const {cx,cy,R}=LOOP;
+  let out=`<rect x="36" y="26" width="700" height="418" rx="14" fill="#fdfbf5" stroke="#efe8d9"/>`;
+
+  if(mag>0&&st.lines){
+    /* 두 반대 방향 도선이 만드는 자기력선은 아폴로니우스 원(닫힌 고리)이다.
+       씨앗이 축에 가까울수록 원이 급격히 커져 화면을 벗어나므로,
+       도선에서 적당히 떨어진 거리에서 씨앗을 잡는다. */
+    out+=cachedLines('loop',()=>{
+      const s=[];
+      for(const d of [14,28,44,50]){ s.push([cx,cy-R+d]); s.push([cx,cy+R-d]); }
+      return s;
+    },[0.06,0.34,0.62,0.88]);
+    /* 고리의 축(중심선)은 그 자체가 자기력선이다 */
+    const dir=Bfield(cx,cy)[0]>0?1:-1;
+    out+=`<line x1="${cx-300}" y1="${cy}" x2="${cx+300}" y2="${cy}"
+      stroke="#5b8fd9" stroke-width="2.4" opacity=".92"/>`;
+    for(const px of [cx-190,cx-40,cx+120,cx+250]){
+      out+=`<g transform="translate(${px},${cy}) rotate(${dir>0?0:180})">
+        <path d="M -4 -6.6 L 9 0 L -4 6.6 Z" fill="#2f6fd0"/></g>`;
+    }
+  }
+
+  /* 고리 도선(옆에서 본 모습): 앞쪽은 실선, 뒤쪽은 점선 */
+  out+=`<path d="M ${cx} ${cy-R} A 26 ${R} 0 0 1 ${cx} ${cy+R}"
+     fill="none" stroke="#c9813a" stroke-width="4" opacity=".9"/>
+   <path d="M ${cx} ${cy-R} A 26 ${R} 0 0 0 ${cx} ${cy+R}"
+     fill="none" stroke="#c9813a" stroke-width="3" stroke-dasharray="7 6" opacity=".55"/>`;
+
+  out+=dotCross(cx,cy-R,wires[0].s>0);
+  out+=dotCross(cx,cy+R,wires[1].s>0);
+
+  if(mag>0){
+    const dir=Bfield(cx,cy)[0]>0?1:-1;
+    out+=`<text x="${cx+dir*160}" y="${cy-16}" text-anchor="middle" font-size="14.5" font-weight="800" fill="#1c4c96"
+      paint-order="stroke" stroke="#fdfbf5" stroke-width="5">중심의 자기장 ${dir>0?'→':'←'}</text>`;
+  }else{
+    out+=`<text x="${cx}" y="${cy-16}" text-anchor="middle" font-size="15" font-weight="700" fill="#8a7c68"
+      paint-order="stroke" stroke="#fdfbf5" stroke-width="5">전류가 0이면 자기장이 생기지 않는다</text>`;
+  }
+  out+=`<text x="${cx}" y="428" text-anchor="middle" font-size="12.5" fill="#8a7c68">원형 도선을 옆에서 본 단면 — 같은 고리이므로 위·아래의 전류 방향이 서로 반대이다</text>`;
+  out+=rightHandCurl(880,236,'엄지 = 중심 자기장', mag>0?(Bfield(cx,cy)[0]>0?1:-1):1);
+  return out;
+}
+function rightHandCurl(cx,cy,thumbLabel,dir){
+  /* dir=+1 이면 엄지(자기장)가 오른쪽, -1 이면 왼쪽 — 화면의 실제 자기장 방향과 맞춘다 */
+  const d=dir||1;
+  return `<g transform="translate(${cx},${cy})">
+    <rect x="-92" y="-150" width="184" height="300" rx="12" fill="#fbf8f1" stroke="#e0d6c2"/>
+    <text x="0" y="-122" text-anchor="middle" font-size="14.5" font-weight="800" fill="#5f574a">오른손 규칙</text>
+    <!-- 고리를 옆에서 본 모습 + 감아쥐는 전류 -->
+    <ellipse cx="0" cy="-46" rx="26" ry="52" fill="none" stroke="#c9813a" stroke-width="4"/>
+    <g transform="translate(0,-98) rotate(${d>0?0:180})"><path d="M -6 -9 L 11 0 L -6 9 Z" fill="#b83c17"/></g>
+    <g transform="translate(0,6) rotate(${d>0?180:0})"><path d="M -6 -9 L 11 0 L -6 9 Z" fill="#b83c17"/></g>
+    <text x="0" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#b83c17">네 손가락 = 전류</text>
+    <!-- 엄지 = 자기장 (실제 방향과 동일) -->
+    <path d="M ${-d*54} 76 L ${d*40} 76" stroke="#2f6fd0" stroke-width="10" stroke-linecap="round"/>
+    <path d="M ${d*34} 62 L ${d*66} 76 L ${d*34} 90 Z" fill="#2f6fd0"/>
+    <text x="0" y="116" text-anchor="middle" font-size="13" font-weight="700" fill="#1c4c96">${thumbLabel}</text>
+    <text x="0" y="138" text-anchor="middle" font-size="11.5" fill="#8a7c68">전류를 감아쥔 엄지 방향</text>
+  </g>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   (다) 솔레노이드 — 단면
+   ══════════════════════════════════════════════════════════ */
+const SOL={cx:390, cy:258, ry:48, span:156};
+function drawSol(){
+  const sgn=Math.sign(st.I)||1;
+  const mag=Math.abs(st.I);
+  const {cx,cy,ry,span}=SOL;
+  const x0=cx-span/2, x1=cx+span/2;
+  let out=`<rect x="36" y="26" width="700" height="470" rx="14" fill="#fdfbf5" stroke="#efe8d9"/>`;
+
+  if(mag>0&&st.lines){
+    /* 내부에서 시작한 씨앗 → 코일 밖으로 나가 크게 돌아 되돌아오는 닫힌 자기력선.
+       (막대자석의 자기력선과 같은 모양) */
+    out+=cachedLines('sol',solSeeds,[0.08,0.3,0.55,0.82]);
+    /* 중심축 자체도 자기력선 */
+    const dir=Bfield(cx,cy)[0]>0?1:-1;
+    out+=`<line x1="${cx-330}" y1="${cy}" x2="${cx+330}" y2="${cy}" stroke="#5b8fd9" stroke-width="2.4" opacity=".92"/>`;
+    for(const px of [cx-250,cx-90,cx+70,cx+240]){
+      out+=`<g transform="translate(${px},${cy}) rotate(${dir>0?0:180})">
+        <path d="M -4 -6.6 L 9 0 L -4 6.6 Z" fill="#2f6fd0"/></g>`;
+    }
+  }
+
+  /* 코일: 나선을 옆에서 본 모습 (앞면 실선 / 뒷면 점선) */
+  const n=st.N;
+  for(let i=0;i<n;i++){
+    const x=x0+span*i/(n-1);
+    out+=`<path d="M ${x} ${cy-ry} A 15 ${ry} 0 0 1 ${x} ${cy+ry}"
+       fill="none" stroke="#c9813a" stroke-width="4" opacity=".95"/>`;
+    if(i<n-1){
+      const xn=x0+span*(i+1)/(n-1);
+      out+=`<path d="M ${x} ${cy+ry} A 15 ${ry} 0 0 1 ${xn} ${cy-ry}"
+         fill="none" stroke="#c9813a" stroke-width="3" stroke-dasharray="6 5" opacity=".45"/>`;
+    }
+  }
+  /* 전류 방향 기호 */
+  for(let i=0;i<n;i++){
+    const x=x0+span*i/(n-1);
+    out+=dotCross(x,cy-ry,-sgn>0,11);
+    out+=dotCross(x,cy+ry, sgn>0,11);
+  }
+
+  /* N극·S극 — 자기력선이 나오는 쪽이 N극 (계산으로 결정) */
+  if(mag>0){
+    const NRight=Bfield(cx,cy)[0]>0;
+    const nx=NRight?x1+52:x0-52, sx=NRight?x0-52:x1+52;
+    out+=`<rect x="${nx-27}" y="${cy-33}" width="54" height="66" rx="9" fill="#e0655a" stroke="#a52a1e" stroke-width="3"/>
+     <text x="${nx}" y="${cy+10}" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">N</text>
+     <rect x="${sx-27}" y="${cy-33}" width="54" height="66" rx="9" fill="#7fb3e8" stroke="#1c4c96" stroke-width="3"/>
+     <text x="${sx}" y="${cy+10}" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">S</text>`;
+    if(st.comp){
+      const a=NRight?0:Math.PI;
+      for(const px of [cx-46,cx+46]) out+=compass(px,cy,a,15);
+    }
+  }else{
+    out+=`<text x="${cx}" y="${cy-8}" text-anchor="middle" font-size="15" font-weight="700" fill="#8a7c68"
+      paint-order="stroke" stroke="#fdfbf5" stroke-width="5">전류가 0이면 자기장이 생기지 않는다</text>`;
+  }
+
+  out+=`<text x="${cx}" y="482" text-anchor="middle" font-size="12.5" fill="#8a7c68">솔레노이드를 옆에서 본 단면 — 내부는 나란하고 균일한 자기장</text>`;
+  out+=rightHandCurl(880,262,'엄지 = N극 방향', mag>0?(Bfield(cx,cy)[0]>0?1:-1):1);
+  return out;
+}
+
+/* ══════════════════════════════════════════════════════════
+   렌더
+   ══════════════════════════════════════════════════════════ */
+function render(){
+  setFrame();
+  setWires();
+  stage.innerHTML = st.mode==='wire' ? drawWire() : st.mode==='loop' ? drawLoop() : drawSol();
+
+  $('ctlN').style.display=st.mode==='sol'?'':'none';
+  $('vI').textContent=(st.I>0?'+':'')+fmt(st.I)+' A';
+  $('vN').textContent=st.N+' 회';
+
+  const mag=Math.abs(st.I);
+  if(st.mode==='wire'){
+    const B5=2e-7*mag/0.05*1e6, B10=B5/2;
+    $('calc').innerHTML=`
+      <div class="eq"><span class="sym">B</span> ∝ <span class="sym">I</span> / <span class="sym">r</span></div>
+      <div class="st">전류에 <b>비례</b>, 도선에서의 거리에 <b>반비례</b><br>
+      5 cm 지점: <b>${fmt(B5)} μT</b> · 10 cm 지점: <b>${fmt(B10)} μT</b></div>`;
+    $('caption').innerHTML=`<b>(가)</b> 직선 도선에 전류가 흐르면 도선을 중심으로 <b>동심원 모양</b>의
+      자기장이 생긴다. 오른손 엄지를 전류 방향으로 향하면 네 손가락이 감아쥐는 방향이 자기장의 방향이다.`;
+    $('live').innerHTML= mag>0
+      ? `전류 <b>${fmt(mag)} A</b> · ${st.I>0?'⊙ 화면에서 나오는 방향 → <b>반시계</b> 방향 자기장':'⊗ 화면으로 들어가는 방향 → <b>시계</b> 방향 자기장'}`
+      : '전류를 흘리면 나침반이 자기장 방향으로 정렬한다.';
+  }else if(st.mode==='loop'){
+    $('calc').innerHTML=`
+      <div class="eq"><span class="sym">B</span><sub>중심</sub> = <span class="sym">k</span>′ <span class="sym">I</span>/<span class="sym">r</span></div>
+      <div class="st">(<span class="sym">k</span>′ = 2π×10⁻⁷ T·m/A)<br>
+      원형 도선 중심의 자기장은 전류에 <b>비례</b>하고<br>고리의 반지름에 <b>반비례</b>한다.</div>`;
+    $('caption').innerHTML=`<b>(나)</b> 원형 도선의 단면을 보면 위·아래 도선이 만드는 자기장이 합쳐져
+      <b>고리 중심을 꿰뚫는</b> 자기력선이 생긴다. 자기력선은 중심을 지나 바깥으로 크게 돌아
+      제자리로 돌아오는 <b>닫힌 곡선</b>이다.`;
+    $('live').innerHTML= mag>0
+      ? `전류 방향을 뒤집으면 중심 자기장의 방향도 <b>반대</b>가 된다.`
+      : '전류를 흘려 보자.';
+  }else{
+    const nPerM=st.N/0.25;
+    const B=4e-7*Math.PI*nPerM*mag*1e6;
+    $('calc').innerHTML=`
+      <div class="eq"><span class="sym">B</span><sub>내부</sub> = μ₀ <span class="sym">n I</span></div>
+      <div class="st">내부 자기장은 <b>균일</b>하며 전류 <span class="sym">I</span>와
+      단위길이당 감은 수 <span class="sym">n</span>에 각각 비례한다.<br>
+      길이 25 cm에 ${st.N}회 감았을 때: <b>${fmt(B,0)} μT</b></div>`;
+    $('caption').innerHTML=`<b>(다)</b> 솔레노이드에 전류가 흐르면 외부에는 <b>막대자석과 비슷한</b> 자기장이,
+      내부에는 중심축과 나란한 <b>균일한</b> 자기장이 생긴다. 자기력선이 밖으로 나오는 쪽이 N극이다.`;
+    $('live').innerHTML= mag>0
+      ? `감은 수 <b>${st.N}회</b> · 전류를 뒤집으면 N극·S극이 바뀐다 (전자석의 원리).`
+      : '전류를 흘려 보자.';
+  }
+}
+
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); st.mode=t.dataset.mode; render();
+  };
+});
+$('sI').oninput=e=>{st.I=+e.target.value;render();};
+$('sN').oninput=e=>{st.N=+e.target.value;render();};
+$('cComp').onchange=e=>{st.comp=e.target.checked;render();};
+$('cLines').onchange=e=>{st.lines=e.target.checked;render();};
+$('flip').onclick=()=>{st.I=-st.I;$('sI').value=st.I;render();};
+$('reset').onclick=()=>{st.I=3;st.N=6;$('sI').value=3;$('sN').value=6;render();};
+
+render();
+</script>
+</body>
+</html>

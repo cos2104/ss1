@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전반사와 광섬유</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>전반사와 광섬유</h1>
+    <p>굴절률이 큰 매질에서 작은 매질로 빛이 나아갈 때, 입사각을 키우면 굴절 광선이 사라지고 모든 빛이 반사된다.
+       <span class="tag">전자기와 양자 78~79쪽</span><span class="tag">물리학 130~135쪽</span><span class="tag">빛의 세기는 프레넬 식으로 계산</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="a">(가) 굴절과 전반사</button>
+        <button class="tab" data-mode="b">(나) 광섬유</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>조작</h2>
+
+      <div id="ctlA">
+        <div class="ctl">
+          <div class="top"><span>입사각 <span class="sym">θ</span><sub>1</sub> <span style="color:#a89b86">(화면을 끌어도 된다)</span></span>
+            <span class="val" id="vTh1">35.0°</span></div>
+          <input type="range" id="sTh1" min="0" max="89" step="0.5" value="35">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>매질 1 굴절률 <span class="sym">n</span><sub>1</sub></span>
+            <span class="val" id="vN1">1.50</span></div>
+          <input type="range" id="sN1" min="1" max="2.42" step="0.01" value="1.5">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>매질 2 굴절률 <span class="sym">n</span><sub>2</sub></span>
+            <span class="val" id="vN2">1.00</span></div>
+          <input type="range" id="sN2" min="1" max="2.42" step="0.01" value="1">
+        </div>
+      </div>
+
+      <div id="ctlB" style="display:none">
+        <div class="ctl">
+          <div class="top"><span>끝면 입사각 <span class="sym">θ</span></span>
+            <span class="val" id="vFth">12.0°</span></div>
+          <input type="range" id="sFth" min="0" max="60" step="0.5" value="12">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>코어 굴절률 <span class="sym">n</span><sub>1</sub></span>
+            <span class="val" id="vNc">1.50</span></div>
+          <input type="range" id="sNc" min="1.3" max="1.8" step="0.01" value="1.5">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>클래딩 굴절률 <span class="sym">n</span><sub>2</sub></span>
+            <span class="val" id="vNcl">1.46</span></div>
+          <input type="range" id="sNcl" min="1.2" max="1.75" step="0.01" value="1.46">
+        </div>
+      </div>
+
+      <h2>계산</h2>
+      <div class="calc" id="calc"></div>
+
+      <div class="btnrow">
+        <button class="b pri" id="play">▶ 입사각 훑기</button>
+        <button class="b" id="reset">↺ 처음으로</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <div id="chkA">
+        <label class="chk"><input type="checkbox" id="cCrit" checked> 임계각·전반사 범위 표시</label>
+        <label class="chk"><input type="checkbox" id="cRefl" checked> 반사 광선 보기</label>
+        <label class="chk"><input type="checkbox" id="cBright" checked> 광선의 밝기로 세기 나타내기</label>
+      </div>
+      <div id="chkB" style="display:none">
+        <label class="chk"><input type="checkbox" id="cBent"> 광섬유 구부리기</label>
+        <label class="chk"><input type="checkbox" id="cAng" checked> 벽에서의 입사각 표시</label>
+        <label class="chk"><input type="checkbox" id="cBright2" checked> 광선의 밝기로 세기 나타내기</label>
+      </div>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets" id="presets"></div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        유리(<span class="sym">n</span><sub>1</sub> = 1.50)에서 공기(<span class="sym">n</span><sub>2</sub> = 1.00)로
+        빛이 나아갈 때 임계각은 몇 도인가? 입사각을 41°와 43°로 두고 굴절 광선을 비교해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">sin <span class="sym">θ</span><sub>c</sub> = <span class="sym">n</span><sub>2</sub>/<span class="sym">n</span><sub>1</sub>
+          = 1.00/1.50 = 0.667 이므로 <span class="sym">θ</span><sub>c</sub> = <b>41.8°</b> 이다.
+          입사각 41° 에서는 굴절각이 <b>86.5°</b> 로 경계면에 거의 누운 채 아주 약하게 빠져나가지만,
+          43° 에서는 sin <span class="sym">θ</span><sub>2</sub> = 1.50 sin 43° / 1.00 = 1.023 &gt; 1 이 되어
+          <b>굴절 광선이 사라지고 전반사</b>가 일어난다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        입사각을 임계각보다 크게 했을 때 <b>반사되는 빛의 세기</b>는 얼마인가?
+        거울로 반사시키는 것과 무엇이 다른가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">임계각보다 크면 굴절률이 작은 매질로 나가는 빛이 없으므로 반사율은 정확히
+          <b>100 %</b> 가 된다. 오른쪽 «빛의 세기» 막대에서 굴절 막대가 0 이 되는 것을 확인할 수 있다.
+          거울은 금속면에서 5~10 % 정도가 흡수되어 사라지지만, 전반사는 <b>에너지 손실이 없다</b>.
+          쌍안경·잠망경에 거울 대신 프리즘을 쓰는 까닭이 이것이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        «전반사는 어떤 경계면에서든 입사각만 충분히 크면 일어난다.» 이 말은 옳은가?
+        «공기 → 물» 프리셋에서 입사각을 89° 까지 키워 확인해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>옳지 않다.</b> 전반사는 <b>굴절률이 큰 매질에서 작은 매질로</b>(밀 → 소) 갈 때만 일어난다.
+          공기(1.00) → 물(1.33) 처럼 <span class="sym">n</span><sub>1</sub> &lt; <span class="sym">n</span><sub>2</sub> 이면
+          sin <span class="sym">θ</span><sub>2</sub> = (<span class="sym">n</span><sub>1</sub>/<span class="sym">n</span><sub>2</sub>) sin <span class="sym">θ</span><sub>1</sub>
+          ≤ 1.00/1.33 = 0.752 이어서 입사각이 89° 라도 굴절각은 <b>48.8°</b> 를 넘지 못한다.
+          즉 굴절 광선은 <b>항상 존재</b>하며, sin <span class="sym">θ</span><sub>c</sub> = <span class="sym">n</span><sub>2</sub>/<span class="sym">n</span><sub>1</sub> &gt; 1 이 되어
+          <b>임계각 자체가 정의되지 않는다</b>.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        (나) 탭에서 «광섬유 구부리기»를 켜 보자. 광섬유를 구부려도 빛이 새어 나가지 않고
+        끝까지 전달되는 까닭은 무엇인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">광섬유는 굴절률이 큰 <b>코어</b>(1.50)를 굴절률이 작은 <b>클래딩</b>(1.46)이 감싸고 있어
+          코어–클래딩 경계의 임계각이 <span class="sym">θ</span><sub>c</sub> = 76.9° 이다.
+          빛은 벽에 76.9° 보다 큰 각으로 부딪히므로 <b>전반사를 반복</b>하며 나아간다.
+          완만하게 구부려도 벽에 부딪히는 각이 임계각보다 크게 유지되므로 빛은 <b>휘어진 길을 그대로 따라간다</b>.
+          이 성질로 인터넷 광케이블과 <b>내시경</b>이 만들어진다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        코어 1.50, 클래딩 1.46 인 광섬유에 빛이 들어갈 수 있는 최대 입사각(수용각)은 얼마인가?
+        클래딩의 굴절률을 코어에 더 가깝게 하면 어떻게 되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">개구수 NA = √(<span class="sym">n</span><sub>1</sub>² − <span class="sym">n</span><sub>2</sub>²)
+          = √(1.50² − 1.46²) = √0.1184 = 0.344 이므로 수용각은
+          <span class="sym">θ</span><sub>max</sub> = sin⁻¹0.344 = <b>20.1°</b> 이다.
+          이보다 큰 각으로 넣으면 벽에서의 입사각이 임계각보다 작아져 대부분의 빛이 <b>클래딩으로 빠져나간다</b>.
+          클래딩을 코어에 가깝게 하면 NA 가 작아져 수용각이 <b>좁아지지만</b>, 들어올 수 있는 경로(모드)가 줄어
+          신호가 퍼지지 않으므로 <b>장거리 통신</b>에 유리하다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">전반사와 광섬유 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   공통 상수·헬퍼
+   ══════════════════════════════════════════════════════════ */
+const OUT='#463a2b';
+const RAY='#e0342a', RAYD='#9d2418';
+const BLU='#2f6fd0', BLUD='#1c4c96';
+const GRN='#1d7a50';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const D=Math.PI/180;
+const sinD=a=>Math.sin(a*D), cosD=a=>Math.cos(a*D), tanD=a=>Math.tan(a*D);
+const f1=x=>x.toFixed(1);
+
+const st={
+  mode:'a',
+  th1:35, n1:1.50, n2:1.00,
+  showCrit:true, showRefl:true, showBright:true,
+  fth:12, nc:1.50, ncl:1.46, bent:false, showAng:true, showBright2:true,
+  playing:false, sweep:1, p:0
+};
+
+/* 프레넬 반사율 (편광 평균) — 실제 물리식 */
+function fresnel(n1,n2,th){
+  const s1=sinD(th), c1=cosD(th);
+  const s2=n1*s1/n2;
+  if(s2>=1) return {R:1,T:0,th2:null};
+  const c2=Math.sqrt(1-s2*s2);
+  const rs=(n1*c1-n2*c2)/(n1*c1+n2*c2);
+  const rp=(n2*c1-n1*c2)/(n2*c1+n1*c2);
+  const R=Math.min(1,(rs*rs+rp*rp)/2);
+  return {R:R,T:1-R,th2:Math.asin(s2)/D};
+}
+function critAngle(n1,n2){ return n1>n2+1e-9 ? Math.asin(n2/n1)/D : null; }
+
+function medName(n){
+  if(n<1.02) return '공기';
+  if(Math.abs(n-1.33)<=0.02) return '물';
+  if(Math.abs(n-1.36)<=0.015) return '에탄올';
+  if(n>=1.44&&n<=1.56) return '유리';
+  if(Math.abs(n-2.42)<=0.04) return '다이아몬드';
+  if(n>=1.9) return '고굴절 매질';
+  return '매질';
+}
+
+/* 원호 path (각도는 SVG 기준: 0=오른쪽, 90=아래) */
+function arcP(cx,cy,r,a0,a1){
+  const A=a0*D,B=a1*D;
+  const sw=a1>a0?1:0, lg=Math.abs(a1-a0)>180?1:0;
+  return 'M '+(cx+r*Math.cos(A)).toFixed(1)+' '+(cy+r*Math.sin(A)).toFixed(1)+
+         ' A '+r+' '+r+' 0 '+lg+' '+sw+' '+(cx+r*Math.cos(B)).toFixed(1)+' '+(cy+r*Math.sin(B)).toFixed(1);
+}
+
+/* 광선: 선 + 진행 방향 화살촉 */
+function beam(x1,y1,x2,y2,w,op,col,dcol,head){
+  const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy);
+  if(L<1.5) return '';
+  let o='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+
+    '" stroke="'+col+'" stroke-width="'+w.toFixed(2)+'" stroke-linecap="round" opacity="'+op.toFixed(2)+'"/>';
+  if(head!==false && L>52){
+    const ux=dx/L, uy=dy/L, px=-uy, py=ux;
+    const f=0.56, hx=x1+dx*f, hy=y1+dy*f, hs=7+w*1.4;
+    o+='<path d="M '+(hx+ux*hs).toFixed(1)+' '+(hy+uy*hs).toFixed(1)+
+       ' L '+(hx-ux*hs*0.55+px*hs*0.75).toFixed(1)+' '+(hy-uy*hs*0.55+py*hs*0.75).toFixed(1)+
+       ' L '+(hx-ux*hs*0.55-px*hs*0.75).toFixed(1)+' '+(hy-uy*hs*0.55-py*hs*0.75).toFixed(1)+
+       ' Z" fill="'+dcol+'" opacity="'+op.toFixed(2)+'"/>';
+  }
+  return o;
+}
+
+/* θ 기호 (아래 첨자 포함) */
+function thSym(x,y,sub,col,size){
+  const s=size||21;
+  return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="middle" fill="'+col+'"'+
+   ' font-family="Times New Roman, serif" font-style="italic" font-size="'+s+'" font-weight="700"'+
+   ' paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round">θ'+
+   (sub?'<tspan font-size="'+(s*0.6).toFixed(1)+'" dy="'+(s*0.26).toFixed(1)+'" font-style="normal">'+sub+'</tspan>':'')+
+   '</text>';
+}
+/* 굵은 설명 꼬리표 */
+function tagT(x,y,txt,col,anchor,size){
+  return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="'+(anchor||'start')+'" fill="'+col+'"'+
+   ' font-size="'+(size||14)+'" font-weight="700"'+
+   ' paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round">'+txt+'</text>';
+}
+/* n 라벨 */
+function nLbl(x,y,sub,val,col,size){
+  const s=size||18.5;
+  return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" fill="'+col+'"'+
+   ' paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" font-size="'+(s*0.85).toFixed(1)+'">'+
+   '<tspan font-family="Times New Roman, serif" font-style="italic" font-size="'+s+'" font-weight="700">n</tspan>'+
+   '<tspan font-size="'+(s*0.66).toFixed(1)+'" dy="4">'+sub+'</tspan>'+
+   '<tspan dy="-4"> = '+val+'</tspan></text>';
+}
+/* 알약 배지 */
+function badge(x,y,w,h,txt,bg,bd,fg,fs){
+  return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(h/2)+'" fill="'+bg+'" stroke="'+bd+'" stroke-width="1.8"/>'+
+    '<text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" text-anchor="middle" font-size="'+(fs||14)+'" font-weight="800" fill="'+fg+'">'+txt+'</text>';
+}
+/* 막대 한 줄 */
+function barRow(x,y,label,frac,col,right){
+  const BW=150, f=Math.max(0,Math.min(1,frac));
+  return '<text x="'+x+'" y="'+(y+5)+'" font-size="13.5" font-weight="700" fill="#5f574a">'+label+'</text>'+
+   '<rect x="'+(x+40)+'" y="'+(y-8)+'" width="'+BW+'" height="15" rx="7.5" fill="#f1ece0" stroke="#e0d6c2" stroke-width="1"/>'+
+   '<rect x="'+(x+40)+'" y="'+(y-8)+'" width="'+(BW*f).toFixed(1)+'" height="15" rx="7.5" fill="'+col+'"/>'+
+   '<text x="'+right+'" y="'+(y+5)+'" text-anchor="end" font-size="13.5" font-weight="700" fill="'+col+'">'+(f*100).toFixed(1)+' %</text>';
+}
+
+/* ══════════════════════════════════════════════════════════
+   (가) 굴절과 전반사
+   경계면 y=Oy, 위=매질1, 아래=매질2. 빛은 위에서 아래로 입사한다.
+   SVG 는 y가 아래로 증가하므로 «위쪽» 방향 벡터는 (0,-1) 이다.
+   입사 광선 방향 = ( sinθ1,  cosθ1 )  → 오른쪽·아래로 진행
+   반사 광선 방향 = ( sinθ1, -cosθ1 )  → 오른쪽·위로 되돌아감  (반사각 = 입사각)
+   굴절 광선 방향 = ( sinθ2,  cosθ2 )  → 오른쪽·아래로 계속
+   ══════════════════════════════════════════════════════════ */
+const AX={XL:40,XR:960,YT:34,YB:474,Ox:490,Oy:270};
+
+function renderA(){
+  const P=AX, t1=st.th1, n1=st.n1, n2=st.n2;
+  const fr=fresnel(n1,n2,t1);
+  const tir=(fr.th2===null);
+  const thc=critAngle(n1,n2);
+  const hasC=(thc!==null);
+  let o='';
+
+  /* ── 매질 영역 (굴절률이 클수록 진하게) ── */
+  const tint=n=>Math.min(0.74,0.07+0.52*(n-1)/1.42).toFixed(3);
+  o+='<rect x="'+P.XL+'" y="'+P.YT+'" width="'+(P.XR-P.XL)+'" height="'+(P.Oy-P.YT)+'" fill="#7fbde6" opacity="'+tint(n1)+'"/>';
+  o+='<rect x="'+P.XL+'" y="'+P.Oy+'" width="'+(P.XR-P.XL)+'" height="'+(P.YB-P.Oy)+'" fill="#7fbde6" opacity="'+tint(n2)+'"/>';
+  o+='<rect x="'+P.XL+'" y="'+P.YT+'" width="'+(P.XR-P.XL)+'" height="'+(P.YB-P.YT)+'" rx="8" fill="none" stroke="#d5cab2" stroke-width="2"/>';
+  o+='<line x1="'+P.XL+'" y1="'+P.Oy+'" x2="'+P.XR+'" y2="'+P.Oy+'" stroke="'+OUT+'" stroke-width="3.4"/>';
+
+  /* ── 법선 ── */
+  o+='<line x1="'+P.Ox+'" y1="'+(P.YT+20)+'" x2="'+P.Ox+'" y2="'+(P.YB-14)+'" stroke="#6f6455" stroke-width="2" stroke-dasharray="9 7"/>';
+  o+='<text x="'+(P.Ox-10)+'" y="'+(P.YB-16)+'" text-anchor="end" font-size="13.5" fill="#7d7263"'+
+     ' paint-order="stroke" stroke="#fff" stroke-width="4">법선</text>';
+
+  /* ── 임계각·전반사 범위 ── */
+  if(hasC && st.showCrit){
+    const RW=126, a0=270-thc, a1=181;
+    o+='<path d="M '+P.Ox+' '+P.Oy+' L '+(P.Ox+RW*Math.cos(a0*D)).toFixed(1)+' '+(P.Oy+RW*Math.sin(a0*D)).toFixed(1)+
+        ' A '+RW+' '+RW+' 0 0 0 '+(P.Ox+RW*Math.cos(a1*D)).toFixed(1)+' '+(P.Oy+RW*Math.sin(a1*D)).toFixed(1)+' Z"'+
+        ' fill="#e8562a" opacity="0.16"/>';
+    const LC=206;
+    o+='<line x1="'+P.Ox+'" y1="'+P.Oy+'" x2="'+(P.Ox+LC*Math.cos((270-thc)*D)).toFixed(1)+'" y2="'+(P.Oy+LC*Math.sin((270-thc)*D)).toFixed(1)+
+        '" stroke="#c9451f" stroke-width="2.4" stroke-dasharray="9 6"/>';
+    o+=thSym(P.Ox+(LC+18)*Math.cos((270-thc)*D), P.Oy+(LC+18)*Math.sin((270-thc)*D)+7,'c','#c9451f',21);
+  }
+
+  /* ── 광선 길이 (테두리를 넘지 않도록) ── */
+  const s1=sinD(t1), c1=cosD(t1);
+  const Lin =Math.min(320, s1>0.006?(P.Ox-P.XL-56)/s1:1e9, (P.Oy-P.YT-26)/c1);
+  const Lrf =Math.min(300, s1>0.006?(P.XR-P.Ox-28)/s1:1e9, (P.Oy-P.YT-26)/c1);
+  const Sx=P.Ox-Lin*s1, Sy=P.Oy-Lin*c1;
+
+  /* ── 각도 호 ── */
+  o+='<path d="'+arcP(P.Ox,P.Oy,88,270,270-t1)+'" fill="none" stroke="'+BLUD+'" stroke-width="2.2"/>';
+  if(st.showRefl) o+='<path d="'+arcP(P.Ox,P.Oy,110,270,270+t1)+'" fill="none" stroke="'+BLUD+'" stroke-width="2.2"/>';
+  if(!tir) o+='<path d="'+arcP(P.Ox,P.Oy,88,90,90-fr.th2)+'" fill="none" stroke="'+GRN+'" stroke-width="2.2"/>';
+
+  /* ── 굴절 광선 ── */
+  if(!tir){
+    const t2=fr.th2, s2=sinD(t2), c2=cosD(t2);
+    const Lt=Math.min(340, s2>0.006?(P.XR-P.Ox-28)/s2:1e9, (P.YB-P.Oy-16)/c2);
+    const w=st.showBright?(2.0+3.6*fr.T):5, op=st.showBright?(0.30+0.70*fr.T):1;
+    o+=beam(P.Ox,P.Oy,P.Ox+Lt*s2,P.Oy+Lt*c2,w,op,RAY,RAYD);
+    /* 굴절각 꼬리표 */
+    if(t2<70){
+      let lx=P.Ox+0.8*Lt*s2+26*c2, ly=P.Oy+0.8*Lt*c2-26*s2;
+      ly=Math.max(ly,P.Oy+20);
+      o+=tagT(lx,ly,'굴절각 '+f1(t2)+'°',GRN,'start');
+    }else{
+      o+=tagT(920,414,'굴절각 '+f1(t2)+'°',GRN,'end');
+    }
+    o+=thSym(P.Ox+72*Math.cos((t2>=16?90-t2/2:90-t2-16)*D), P.Oy+72*Math.sin((t2>=16?90-t2/2:90-t2-16)*D)+7,'2',GRN,20);
+  }else{
+    o+=tagT(600,318,'굴절 광선이 없다 — 모든 빛이 반사된다','#b0271d','start',15.5);
+  }
+
+  /* ── 반사 광선 ── */
+  if(st.showRefl){
+    const w=st.showBright?(2.0+3.6*fr.R):5, op=st.showBright?(0.30+0.70*fr.R):1;
+    o+=beam(P.Ox,P.Oy,P.Ox+Lrf*s1,P.Oy-Lrf*c1,w,op,RAY,RAYD);
+    let lx=P.Ox+0.8*Lrf*s1+28*c1, ly=P.Oy-0.8*Lrf*c1+28*s1;
+    ly=Math.min(ly,P.Oy-26);
+    o+=tagT(lx,ly,'반사각 '+f1(t1)+'°',BLUD,'start');
+    o+=thSym(P.Ox+94*Math.cos((t1>=16?270+t1/2:270+t1+16)*D), P.Oy+94*Math.sin((t1>=16?270+t1/2:270+t1+16)*D)+7,'1',BLUD,20);
+  }
+
+  /* ── 입사 광선 ── */
+  o+=beam(Sx,Sy,P.Ox,P.Oy,5,1,RAY,RAYD);
+  let ix=P.Ox-0.8*Lin*s1-26*c1, iy=P.Oy-0.8*Lin*c1+26*s1;
+  iy=Math.min(iy,P.Oy-26);
+  if(Math.abs(iy-Sy)<20) ix=Math.min(ix,Sx-16);   /* 드래그 손잡이와 겹치지 않게 */
+  o+=tagT(ix,iy,'입사각 '+f1(t1)+'°',BLUD,'end');
+  o+=thSym(P.Ox+72*Math.cos((t1>=16?270-t1/2:270-t1-16)*D), P.Oy+72*Math.sin((t1>=16?270-t1/2:270-t1-16)*D)+7,'1',BLUD,20);
+  /* 드래그 손잡이 */
+  o+='<circle cx="'+Sx.toFixed(1)+'" cy="'+Sy.toFixed(1)+'" r="9.5" fill="#fff" stroke="'+RAYD+'" stroke-width="3"/>';
+  o+='<circle cx="'+P.Ox+'" cy="'+P.Oy+'" r="6" fill="'+OUT+'"/>';
+
+  /* ── 매질 이름 ── */
+  const dense = n1>n2+1e-9 ? 1 : (n2>n1+1e-9 ? 2 : 0);
+  o+='<text x="62" y="70" font-size="16.5" font-weight="800" fill="#5f574a"'+
+     ' paint-order="stroke" stroke="#fff" stroke-width="4">매질 1 · '+medName(n1)+'</text>';
+  o+=nLbl(62,95,'1',n1.toFixed(2),'#5f574a');
+  if(dense) o+=badge(146,79,88,24,dense===1?'밀한 매질':'소한 매질','#f1ece0','#ddd2bb','#7d7263',13);
+  o+='<text x="62" y="294" font-size="16.5" font-weight="800" fill="#5f574a"'+
+     ' paint-order="stroke" stroke="#fff" stroke-width="4">매질 2 · '+medName(n2)+'</text>';
+  o+=nLbl(186,294,'2',n2.toFixed(2),'#5f574a');
+  if(dense) o+=badge(262,278,88,24,dense===1?'소한 매질':'밀한 매질','#f1ece0','#ddd2bb','#7d7263',13);
+
+  /* ── 상태 배지 ── */
+  if(tir)        o+=badge(744,42,206,34,'전반사 — 모든 빛이 반사','#f8d8d2','#e3a99f','#b0271d',14.5);
+  else if(!hasC) o+=badge(744,42,206,34,'전반사가 일어날 수 없다','#e6eef8','#b9cbe4',BLUD,14.5);
+  else           o+=badge(744,42,206,34,'굴절 + 반사','#eaf3ea','#bcd9c2',GRN,14.5);
+
+  /* ── 정보 카드 (왼쪽 아래 — 광선이 지나지 않는 곳) ── */
+  o+='<rect x="58" y="312" width="310" height="158" rx="12" fill="#fbf8f1" stroke="#e0d6c2" stroke-width="1.6"/>';
+  o+='<text x="76" y="336" font-size="13.5" font-weight="800" fill="#8a7c68">빛의 세기 (프레넬 반사율)</text>';
+  o+=barRow(76,358,'반사',fr.R,'#e8562a',352);
+  o+=barRow(76,386,'굴절',fr.T,'#2f6fd0',352);
+  o+='<line x1="72" y1="404" x2="354" y2="404" stroke="#eee6d5" stroke-width="1.5"/>';
+  const ok1=(n1>n2+1e-9), ok2=(hasC&&t1>thc);
+  const mark=v=>'<tspan font-size="16" font-weight="800" fill="'+(v?GRN:'#b0271d')+'">'+(v?' ✓':' ✗')+'</tspan>';
+  o+='<text x="76" y="428" font-size="13.5" fill="#5f574a">① 밀 → 소 : '+
+     '<tspan font-family="Times New Roman, serif" font-style="italic">n</tspan><tspan font-size="10" dy="3">1</tspan><tspan dy="-3"> &gt; </tspan>'+
+     '<tspan font-family="Times New Roman, serif" font-style="italic">n</tspan><tspan font-size="10" dy="3">2</tspan><tspan dy="-3"> · '+
+     n1.toFixed(2)+' &gt; '+n2.toFixed(2)+'</tspan>'+mark(ok1)+'</text>';
+  o+='<text x="76" y="454" font-size="13.5" fill="#5f574a">② '+
+     '<tspan font-family="Times New Roman, serif" font-style="italic">θ</tspan><tspan font-size="10" dy="3">1</tspan><tspan dy="-3"> &gt; </tspan>'+
+     '<tspan font-family="Times New Roman, serif" font-style="italic">θ</tspan><tspan font-size="10" dy="3">c</tspan><tspan dy="-3"> · '+
+     f1(t1)+'° &gt; '+(hasC?f1(thc)+'°':'(임계각 없음)')+'</tspan>'+mark(ok2)+'</text>';
+
+  stage.innerHTML=o;
+
+  /* ── 패널 ── */
+  const c=$('calc');
+  let eq,stx,cls='';
+  if(!hasC){
+    cls=' bad';
+    eq='sin <span class="sym">θ</span><sub>c</sub> = <span class="sym">n</span><sub>2</sub>/<span class="sym">n</span><sub>1</sub> = '+
+       n2.toFixed(2)+' / '+n1.toFixed(2)+' = '+(n2/n1).toFixed(3)+' &gt; 1';
+    stx='소 → 밀 방향이므로 <b>임계각이 없다</b>. 입사각을 89° 까지 키워도<br>'+
+        'sin <span class="sym">θ</span><sub>2</sub> = '+(n1/n2).toFixed(3)+' sin '+f1(t1)+'° = '+
+        (n1*sinD(t1)/n2).toFixed(3)+' ≤ '+(n1/n2).toFixed(3)+' 이어서 굴절 광선이 <b>항상 남는다</b>.';
+  }else if(tir){
+    cls=' good';
+    eq='<span class="sym">n</span><sub>1</sub> sin <span class="sym">θ</span><sub>1</sub> = '+
+       n1.toFixed(2)+' × sin '+f1(t1)+'° = '+(n1*sinD(t1)).toFixed(3)+' &gt; '+n2.toFixed(2)+
+       ' = <span class="sym">n</span><sub>2</sub>';
+    stx='sin <span class="sym">θ</span><sub>2</sub> = '+(n1*sinD(t1)/n2).toFixed(3)+' &gt; 1 → 굴절각이 존재하지 않는다.<br>'+
+        f1(t1)+'° &gt; <span class="sym">θ</span><sub>c</sub> = '+f1(thc)+'° 이므로 <b>전반사</b>가 일어나 반사율이 <b>100 %</b> 이다.';
+  }else{
+    eq='<span class="sym">n</span><sub>1</sub> sin <span class="sym">θ</span><sub>1</sub> = '+
+       '<span class="sym">n</span><sub>2</sub> sin <span class="sym">θ</span><sub>2</sub>';
+    stx=n1.toFixed(2)+' × sin '+f1(t1)+'° = '+n2.toFixed(2)+' × sin '+f1(fr.th2)+'°<br>'+
+        '<b>'+(n1*sinD(t1)).toFixed(3)+' = '+(n2*sinD(fr.th2)).toFixed(3)+'</b> → 굴절각 '+f1(fr.th2)+'°<br>'+
+        'sin <span class="sym">θ</span><sub>c</sub> = '+n2.toFixed(2)+'/'+n1.toFixed(2)+' = '+(n2/n1).toFixed(3)+
+        ' → <span class="sym">θ</span><sub>c</sub> = '+f1(thc)+'°';
+  }
+  c.className='calc'+cls;
+  c.innerHTML='<div class="eq">'+eq+'</div><div class="st">'+stx+'</div>';
+
+  $('live').innerHTML = !hasC
+    ? '입사각을 <b>89°</b> 까지 키워도 굴절 광선이 사라지지 않는다.'
+    : (tir ? '반사율 <b>100 %</b> · 투과율 <b>0 %</b> — 빛이 하나도 빠져나가지 못한다.'
+           : '반사율 <b>'+(fr.R*100).toFixed(1)+' %</b> · 투과율 <b>'+(fr.T*100).toFixed(1)+' %</b> · 임계각까지 <b>'+f1(thc-t1)+'°</b> 남았다.');
+
+  $('caption').innerHTML = !hasC
+    ? '<b>(가)</b> <span class="fig">n</span><sub>1</sub> = '+n1.toFixed(2)+' &lt; <span class="fig">n</span><sub>2</sub> = '+n2.toFixed(2)+
+      ' 인 <b>소 → 밀</b> 경계면이다. 굴절 광선은 법선 쪽으로 꺾이며 <b>사라지지 않는다</b>.'
+    : (tir
+      ? '<b>(가)</b> 입사각 '+f1(t1)+'° 가 임계각 <span class="fig">θ</span><sub>c</sub> = '+f1(thc)+'° 보다 크므로 <b>전반사</b>가 일어난다. 굴절 광선은 사라지고 빛은 100 % 매질 1 로 되돌아온다.'
+      : '<b>(가)</b> <span class="fig">n</span><sub>1</sub> sin <span class="fig">θ</span><sub>1</sub> = <span class="fig">n</span><sub>2</sub> sin <span class="fig">θ</span><sub>2</sub> 에 따라 굴절각은 '+f1(fr.th2)+'° 이다. 입사각을 <b>'+f1(thc)+'°</b> 보다 크게 하면 굴절 광선이 사라진다.');
+}
+
+/* ══════════════════════════════════════════════════════════
+   (나) 광섬유 — 중심선을 따라 «펼친 좌표» (s, u) 로 광선을 추적한다.
+   s : 중심선을 따라 잰 거리, u : 중심선에 수직인 변위(+가 위쪽)
+   벽(코어–클래딩)은 u = ±H 인 평행한 두 면이므로 스넬 법칙을 그대로 쓸 수 있다.
+   실제 화면 좌표 = P(s) + u·N(s),  N = (Ty, −Tx)  (SVG 는 y가 아래로 증가)
+   ══════════════════════════════════════════════════════════ */
+const FX0=136, FX1=898, FY=296, BENDA=-72;   /* 음수 = 위로 볼록하게 구부린다 */
+const HCORE=28, TCLAD=20;
+
+function buildPath(bent){
+  const N=360, pts=[];
+  for(let i=0;i<=N;i++){
+    const t=i/N;
+    pts.push([FX0+(FX1-FX0)*t, FY+(bent?BENDA*Math.sin(Math.PI*t):0)]);
+  }
+  const cum=[0];
+  for(let i=1;i<=N;i++) cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const tg=[];
+  for(let i=0;i<=N;i++){
+    const a=pts[Math.max(0,i-1)], b=pts[Math.min(N,i+1)];
+    const dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1;
+    tg.push([dx/L,dy/L]);
+  }
+  return {pts:pts,cum:cum,tg:tg,S:cum[N],N:N};
+}
+const PSTR=buildPath(false), PBNT=buildPath(true);
+
+function pAt(P,s){
+  if(s<=0){const t=P.tg[0],p=P.pts[0];return {x:p[0]+t[0]*s,y:p[1]+t[1]*s,tx:t[0],ty:t[1]};}
+  if(s>=P.S){const t=P.tg[P.N],p=P.pts[P.N],d=s-P.S;return {x:p[0]+t[0]*d,y:p[1]+t[1]*d,tx:t[0],ty:t[1]};}
+  let lo=0,hi=P.N;
+  while(hi-lo>1){const m=(lo+hi)>>1; if(P.cum[m]<=s)lo=m;else hi=m;}
+  const f=(s-P.cum[lo])/Math.max(1e-9,P.cum[hi]-P.cum[lo]);
+  const x=P.pts[lo][0]+(P.pts[hi][0]-P.pts[lo][0])*f;
+  const y=P.pts[lo][1]+(P.pts[hi][1]-P.pts[lo][1])*f;
+  let tx=P.tg[lo][0]+(P.tg[hi][0]-P.tg[lo][0])*f;
+  let ty=P.tg[lo][1]+(P.tg[hi][1]-P.tg[lo][1])*f;
+  const L=Math.hypot(tx,ty)||1;
+  return {x:x,y:y,tx:tx/L,ty:ty/L};
+}
+function mapSU(P,s,u){ const q=pAt(P,s); return [q.x+q.ty*u, q.y-q.tx*u]; }
+
+function edgeD(P,u,from,to,steps){
+  let d='';
+  for(let i=0;i<=steps;i++){
+    const s=from+(to-from)*i/steps, p=mapSU(P,s,u);
+    d+=(i?' L ':'M ')+p[0].toFixed(1)+' '+p[1].toFixed(1);
+  }
+  return d;
+}
+function bandD(P,u1,u2){ return edgeD(P,u1,0,P.S,90)+' '+edgeD(P,u2,P.S,0,90).replace(/^M/,'L')+' Z'; }
+function segD(P,a,b,bent){
+  const n=bent?Math.max(2,Math.round(Math.abs(b[0]-a[0])/22)):1;
+  let d='';
+  for(let i=0;i<=n;i++){
+    const s=a[0]+(b[0]-a[0])*i/n, u=a[1]+(b[1]-a[1])*i/n, p=mapSU(P,s,u);
+    d+=(i?' L ':'M ')+p[0].toFixed(1)+' '+p[1].toFixed(1);
+  }
+  return d;
+}
+
+/* 광섬유 광선 추적 (모두 펼친 좌표에서 계산) */
+function traceFiber(){
+  const P=st.bent?PBNT:PSTR, S=P.S, nc=st.nc, ncl=st.ncl, th=st.fth;
+  const thr=Math.asin(Math.min(1,sinD(th)/nc))/D;   /* 코어 축과 이루는 각 */
+  const thw=90-thr;                                  /* 벽 법선과 이루는 각 */
+  const thcW=critAngle(nc,ncl);
+  const guided=(thcW!==null)&&(thw>=thcW-1e-9);
+  const NA=Math.sqrt(Math.max(0,nc*nc-ncl*ncl));
+  const thmax=(NA<=0)?null:(NA>=1?90:Math.asin(NA)/D);
+
+  const k=Math.tan(thr*D);
+  let s=0,u=0,dir=-1,I=1,reached=false,guard=0;
+  const segs=[],leaks=[],bounces=[];
+  while(guard++<80){
+    if(k<1e-5){ segs.push([[s,u],[S,u],I]); s=S; reached=true; break; }
+    const uT=dir>0?HCORE:-HCORE, ds=Math.abs(uT-u)/k;
+    if(s+ds>=S){ const u1=u+dir*k*(S-s); segs.push([[s,u],[S,u1],I]); u=u1; s=S; reached=true; break; }
+    segs.push([[s,u],[s+ds,uT],I]);
+    s+=ds; u=uT;
+    bounces.push({s:s,u:u,dir:dir});
+    const fw=fresnel(nc,ncl,thw);
+    if(fw.R<0.999999){
+      const ds1=Math.min(170,TCLAD*Math.tan(fw.th2*D));
+      const a=[s,u], b=[s+ds1,u+dir*TCLAD];
+      let c=null;
+      const sAir=nc*sinD(thw);
+      if(sAir<1){
+        const t3=Math.asin(sAir)/D, du2=42;
+        c=[b[0]+Math.min(150,du2*Math.tan(t3*D)), b[1]+dir*du2];
+      }
+      leaks.push({a:a,b:b,c:c,I:I*fw.T});
+      I*=fw.R;
+    }
+    dir=-dir;
+    if(I<0.012) break;
+  }
+  return {P:P,S:S,thr:thr,thw:thw,thc:thcW,guided:guided,NA:NA,thmax:thmax,
+          segs:segs,leaks:leaks,bounces:bounces,Iend:reached?I:0,reached:reached,uEnd:u,dirEnd:dir};
+}
+
+function laserG(x,y,ang){
+  return '<g transform="translate('+x.toFixed(1)+','+y.toFixed(1)+') rotate('+ang.toFixed(1)+')">'+
+    '<rect x="-48" y="-12" width="40" height="24" rx="6" fill="#9b9080" stroke="'+OUT+'" stroke-width="2.6"/>'+
+    '<rect x="-14" y="-7" width="12" height="14" rx="3" fill="#d5c9b2" stroke="'+OUT+'" stroke-width="2.2"/>'+
+    '<circle cx="-38" cy="0" r="3.6" fill="#f7f2e6"/></g>';
+}
+function detectorG(x,y,ang){
+  return '<g transform="translate('+x.toFixed(1)+','+y.toFixed(1)+') rotate('+ang.toFixed(1)+')">'+
+    '<rect x="-4" y="-30" width="30" height="60" rx="7" fill="#9b9080" stroke="'+OUT+'" stroke-width="2.6"/>'+
+    '<rect x="-11" y="-19" width="10" height="38" rx="4" fill="#4f8ed6" stroke="'+OUT+'" stroke-width="2.2"/></g>';
+}
+
+let pulseTotal=0, pulsePoly=null;
+
+function renderB(){
+  const R=traceFiber(), P=R.P, S=R.S, bent=st.bent;
+  const nc=st.nc, ncl=st.ncl, th=st.fth;
+  const HO=HCORE+TCLAD;
+  let o='';
+
+  o+='<rect x="24" y="24" width="952" height="452" rx="10" fill="#fcfbf7" stroke="#ece4d3" stroke-width="1.6"/>';
+  /* 클래딩 · 코어 */
+  o+='<path d="'+bandD(P,HO,-HO)+'" fill="#dae7f2" stroke="'+OUT+'" stroke-width="3" stroke-linejoin="round"/>';
+  o+='<path d="'+bandD(P,HCORE,-HCORE)+'" fill="#fdf2d4" stroke="#b9ab8d" stroke-width="2" stroke-linejoin="round"/>';
+  o+='<path d="'+edgeD(P,0,0,S,90)+'" fill="none" stroke="#d9c9a2" stroke-width="1.4" stroke-dasharray="7 8"/>';
+
+  /* 발신기 · 수신기 */
+  const q0=pAt(P,0), qS=pAt(P,S);
+  const Ls=54, eu=Ls*Math.tan(th*D);
+  const ext=mapSU(P,-Ls,eu), ent=mapSU(P,0,0);
+  const edx=ent[0]-ext[0], edy=ent[1]-ext[1], eL=Math.hypot(edx,edy)||1;
+  o+=laserG(ext[0],ext[1],Math.atan2(edy,edx)/D);
+  o+=tagT(Math.min(940,Math.max(48,ext[0])),ext[1]-28,'발신기','#7d7263','middle',13.5);
+  const det=mapSU(P,S+34,0);
+  o+=detectorG(det[0],det[1],Math.atan2(qS.ty,qS.tx)/D);
+  o+=tagT(Math.min(952,det[0]),det[1]+62,'수신기','#7d7263','middle',13.5);
+
+  /* 새어 나가는 빛 */
+  const dim=st.showBright2;
+  R.leaks.forEach(function(lk){
+    const w=dim?(1.6+3.2*lk.I):3.4, op=dim?(0.25+0.7*lk.I):0.85;
+    o+='<path d="'+segD(P,lk.a,lk.b,bent)+'" fill="none" stroke="'+RAY+'" stroke-width="'+w.toFixed(2)+
+       '" stroke-linecap="round" opacity="'+op.toFixed(2)+'"/>';
+    if(lk.c) o+='<path d="'+segD(P,lk.b,lk.c,bent)+'" fill="none" stroke="'+RAY+'" stroke-width="'+w.toFixed(2)+
+       '" stroke-linecap="round" opacity="'+(op*0.75).toFixed(2)+'"/>';
+    const tip=mapSU(P,(lk.c||lk.b)[0],(lk.c||lk.b)[1]);
+    /* 클래딩 밖으로도 나가지 못하면 피복에 흡수되어 사라진다 */
+    o+='<circle cx="'+tip[0].toFixed(1)+'" cy="'+tip[1].toFixed(1)+'" r="'+(12*lk.I+4).toFixed(1)+
+       '" fill="'+RAY+'" opacity="'+(op*0.18).toFixed(2)+'"/>';
+    o+='<circle cx="'+tip[0].toFixed(1)+'" cy="'+tip[1].toFixed(1)+'" r="'+(2.6+3.4*lk.I).toFixed(1)+
+       '" fill="'+RAY+'" opacity="'+op.toFixed(2)+'"/>';
+  });
+
+  /* 코어 안 광선 */
+  o+='<path d="'+segD(P,[-Ls,eu],[0,0],bent)+'" fill="none" stroke="'+RAY+'" stroke-width="4.4" stroke-linecap="round"/>';
+  R.segs.forEach(function(sg){
+    const w=dim?(2.0+3.0*sg[2]):4.4, op=dim?(0.28+0.72*sg[2]):1;
+    o+='<path d="'+segD(P,sg[0],sg[1],bent)+'" fill="none" stroke="'+RAY+'" stroke-width="'+w.toFixed(2)+
+       '" stroke-linecap="round" opacity="'+op.toFixed(2)+'"/>';
+  });
+  if(R.reached && R.Iend>0.02){
+    const eo=[S+30, R.uEnd+R.dirEnd*30*Math.tan(th*D)];
+    const w=dim?(2.0+3.0*R.Iend):4.4, op=dim?(0.28+0.72*R.Iend):1;
+    o+='<path d="'+segD(P,[S,R.uEnd],eo,bent)+'" fill="none" stroke="'+RAY+'" stroke-width="'+w.toFixed(2)+
+       '" stroke-linecap="round" opacity="'+op.toFixed(2)+'"/>';
+  }
+
+  /* 반사점 표시 */
+  R.bounces.forEach(function(b){
+    const p=mapSU(P,b.s,b.u);
+    o+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4.6" fill="#fff" stroke="'+RAYD+'" stroke-width="2.4"/>';
+  });
+
+  /* 벽에서의 입사각 표시 */
+  if(st.showAng && R.bounces.length){
+    const b=R.bounces[0], q=pAt(P,b.s);
+    const Nx=q.ty, Ny=-q.tx, ox=Nx*b.dir, oy=Ny*b.dir;
+    const px=q.x+Nx*b.u, py=q.y+Ny*b.u;
+    const kk=Math.tan(R.thr*D), nn=Math.hypot(1,kk);
+    const dx=(q.tx+b.dir*kk*Nx)/nn, dy=(q.ty+b.dir*kk*Ny)/nn;
+    o+='<line x1="'+(px-56*ox).toFixed(1)+'" y1="'+(py-56*oy).toFixed(1)+'" x2="'+(px+34*ox).toFixed(1)+'" y2="'+(py+34*oy).toFixed(1)+
+       '" stroke="#6f6455" stroke-width="1.8" stroke-dasharray="7 6"/>';
+    /* 입사각은 «들어오는 쪽»(코어 안)의 법선과 광선 사이에 표시한다 */
+    const aN=Math.atan2(-oy,-ox)/D, aI=Math.atan2(-dy,-dx)/D;
+    let dd=aI-aN; while(dd>180)dd-=360; while(dd<-180)dd+=360;
+    o+='<path d="'+arcP(px,py,30,aN,aN+dd)+'" fill="none" stroke="'+BLUD+'" stroke-width="2.2"/>';
+    const am=(aN+dd/2)*D;
+    o+=thSym(px+42*Math.cos(am),py+42*Math.sin(am)+7,'',BLUD,19);
+  }
+
+  /* 코어·클래딩 이름표 */
+  const cl1=mapSU(P,S*0.15,HO+34), cl1b=mapSU(P,S*0.15,10);
+  o+='<line x1="'+cl1[0].toFixed(1)+'" y1="'+(cl1[1]+6).toFixed(1)+'" x2="'+cl1b[0].toFixed(1)+'" y2="'+cl1b[1].toFixed(1)+
+     '" stroke="#a89b86" stroke-width="1.4"/>';
+  o+=tagT(cl1[0],cl1[1],'코어  '+nLblTxt('1',nc.toFixed(2)),'#5f574a','middle',14.5);
+  const cl2=mapSU(P,S*0.40,HO+34), cl2b=mapSU(P,S*0.40,HCORE+10);
+  o+='<line x1="'+cl2[0].toFixed(1)+'" y1="'+(cl2[1]+6).toFixed(1)+'" x2="'+cl2b[0].toFixed(1)+'" y2="'+cl2b[1].toFixed(1)+
+     '" stroke="#a89b86" stroke-width="1.4"/>';
+  o+=tagT(cl2[0],cl2[1],'클래딩  '+nLblTxt('2',ncl.toFixed(2)),'#5f574a','middle',14.5);
+
+  /* 새어 나감 안내 */
+  if(R.leaks.length){
+    const lk=R.leaks[0], tp=mapSU(P,(lk.c||lk.b)[0],(lk.c||lk.b)[1]);
+    const up=(lk.a[1]>0);
+    const ty=tp[1]+(up?-18:26);
+    let anc='start', tx=tp[0]+16;
+    if(tp[0]>600){ anc='end'; tx=tp[0]-16; }
+    else if(!up && tx<352) tx=352;             /* 단면 그림 자리를 피한다 */
+    o+='<line x1="'+tp[0].toFixed(1)+'" y1="'+tp[1].toFixed(1)+'" x2="'+(tx+(anc==='start'?-8:8)).toFixed(1)+
+       '" y2="'+(ty-5).toFixed(1)+'" stroke="#d99c8c" stroke-width="1.4"/>';
+    o+=tagT(tx,ty,'빛이 클래딩으로 새어 나간다','#b0271d',anc,14.5);
+  }
+
+  /* 정보 카드 */
+  o+='<rect x="592" y="34" width="366" height="132" rx="12" fill="#fbf8f1" stroke="#e0d6c2" stroke-width="1.6"/>';
+  o+='<text x="610" y="58" font-size="13.5" font-weight="800" fill="#8a7c68">빛의 전달 상태</text>';
+  const okChip=R.guided?['전반사로 전달','#eaf3ea','#bcd9c2',GRN]:['클래딩으로 누출','#f8d8d2','#e3a99f','#b0271d'];
+  o+=badge(806,40,140,26,okChip[0],okChip[1],okChip[2],okChip[3],13);
+  o+='<text x="610" y="88" font-size="13.5" fill="#5f574a">코어 안 진행각 '+f1(R.thr)+'°  ·  벽 입사각 <tspan font-weight="800" fill="'+BLUD+'">'+f1(R.thw)+'°</tspan></text>';
+  o+='<text x="610" y="110" font-size="13.5" fill="#5f574a">임계각 '+(R.thc===null?'없음 (n₁ ≤ n₂)':f1(R.thc)+'°')+
+     '  ·  수용각 '+(R.thmax===null?'없음':f1(R.thmax)+'°')+'</text>';
+  o+='<text x="610" y="132" font-size="13.5" fill="#5f574a">전반사 '+R.bounces.length+' 회  ·  끝까지 도달한 세기</text>';
+  o+='<rect x="610" y="140" width="330" height="14" rx="7" fill="#f1ece0" stroke="#e0d6c2" stroke-width="1"/>';
+  o+='<rect x="610" y="140" width="'+(330*Math.max(0,Math.min(1,R.Iend))).toFixed(1)+'" height="14" rx="7" fill="'+(R.guided?'#2ba39b':'#e8562a')+'"/>';
+  o+='<text x="936" y="151" text-anchor="end" font-size="11.5" font-weight="800" fill="#fff" opacity="'+(R.Iend>0.3?1:0)+'">'+(R.Iend*100).toFixed(0)+' %</text>';
+  if(R.Iend<=0.3) o+='<text x="946" y="151" text-anchor="end" font-size="11.5" font-weight="800" fill="#b0271d">'+(R.Iend*100).toFixed(1)+' %</text>';
+
+  /* 빛 알갱이(펄스) */
+  const poly=[[-Ls,eu],[0,0]];
+  R.segs.forEach(function(sg){ poly.push(sg[1]); });
+  if(R.reached && R.Iend>0.02) poly.push([S+30, R.uEnd+R.dirEnd*30*Math.tan(th*D)]);
+  const cum=[0];
+  for(let i=1;i<poly.length;i++) cum.push(cum[i-1]+Math.hypot(poly[i][0]-poly[i-1][0],poly[i][1]-poly[i-1][1]));
+  pulseTotal=cum[cum.length-1]; pulsePoly={poly:poly,cum:cum};
+  if(st.playing || st.p>0.5){
+    const d=pulseTotal>0?(st.p%pulseTotal):0;
+    let i=1; while(i<cum.length-1 && cum[i]<d) i++;
+    const f=(d-cum[i-1])/Math.max(1e-9,cum[i]-cum[i-1]);
+    const s=poly[i-1][0]+(poly[i][0]-poly[i-1][0])*f, u=poly[i-1][1]+(poly[i][1]-poly[i-1][1])*f;
+    const p=mapSU(P,s,u);
+    o+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="13" fill="#ffd9a0" opacity="0.5"/>';
+    o+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="6.5" fill="#fff3c4" stroke="'+RAYD+'" stroke-width="2"/>';
+  }
+
+  /* ── 광섬유 단면 (아래 왼쪽) ── */
+  const CXc=104, CYc=404;
+  o+='<circle cx="'+CXc+'" cy="'+CYc+'" r="46" fill="#c9bda6" stroke="'+OUT+'" stroke-width="2.6"/>';
+  o+='<circle cx="'+CXc+'" cy="'+CYc+'" r="35" fill="#dae7f2" stroke="'+OUT+'" stroke-width="2.2"/>';
+  o+='<circle cx="'+CXc+'" cy="'+CYc+'" r="15" fill="#fdf2d4" stroke="#b9ab8d" stroke-width="2"/>';
+  o+='<text x="176" y="366" font-size="13.5" font-weight="800" fill="#8a7c68">광섬유 단면</text>';
+  [['#fdf2d4','#b9ab8d','코어 · 굴절률이 크다',384],
+   ['#dae7f2',OUT,'클래딩 · 굴절률이 작다',410],
+   ['#c9bda6',OUT,'피복 · 겉을 보호한다',436]].forEach(function(r){
+    o+='<rect x="176" y="'+(r[3]-11)+'" width="14" height="14" rx="3" fill="'+r[0]+'" stroke="'+r[1]+'" stroke-width="1.8"/>'+
+       '<text x="198" y="'+r[3]+'" font-size="13" fill="#5f574a">'+r[2]+'</text>';
+  });
+
+  /* ── 실생활 ── */
+  o+='<rect x="404" y="424" width="548" height="46" rx="10" fill="#fff8ec" stroke="#f0dfc0" stroke-width="1.6"/>';
+  o+='<text x="420" y="443" font-size="13.5" font-weight="800" fill="#c9451f">실생활 · 인터넷 광케이블, 내시경, 레이저 광통신</text>';
+  o+='<text x="420" y="462" font-size="13" fill="#6b6152">전반사는 에너지 손실이 없으므로 신호가 약해지지 않고 아주 먼 곳까지 전달된다.</text>';
+
+  stage.innerHTML=o;
+
+  /* ── 패널 ── */
+  const c=$('calc');
+  let eq,stx,cls='';
+  if(R.thmax===null){
+    cls=' bad';
+    eq='<span class="sym">n</span><sub>1</sub> = '+nc.toFixed(2)+' ≤ <span class="sym">n</span><sub>2</sub> = '+ncl.toFixed(2);
+    stx='코어가 클래딩보다 <b>촘촘하지 않다</b>. 코어–클래딩 경계에 임계각이 없어<br>'+
+        '어떤 각으로 넣어도 빛이 <b>클래딩으로 빠져나간다</b>.';
+  }else{
+    cls=R.guided?' good':' bad';
+    eq='sin <span class="sym">θ</span><sub>max</sub> = √(<span class="sym">n</span><sub>1</sub>² − <span class="sym">n</span><sub>2</sub>²) = '+R.NA.toFixed(3);
+    stx='√('+(nc*nc).toFixed(3)+' − '+(ncl*ncl).toFixed(3)+') = '+R.NA.toFixed(3)+' → <span class="sym">θ</span><sub>max</sub> = '+f1(R.thmax)+
+        '° · 지금 <b>'+f1(th)+'°</b> '+(R.guided?'≤':'&gt;')+' '+f1(R.thmax)+'°<br>'+
+        '코어 안 진행각 sin⁻¹(sin '+f1(th)+'°/'+nc.toFixed(2)+') = '+f1(R.thr)+'° → 벽 입사각 <b>'+f1(R.thw)+'°</b><br>'+
+        '임계각 sin⁻¹('+ncl.toFixed(2)+'/'+nc.toFixed(2)+') = <b>'+f1(R.thc)+'°</b> '+(R.guided?'→ 전반사':'→ 전반사 조건 불만족');
+  }
+  c.className='calc'+cls;
+  c.innerHTML='<div class="eq">'+eq+'</div><div class="st">'+stx+'</div>';
+
+  const perM=(Math.tan(R.thr*D)/50e-6);
+  $('live').innerHTML = R.guided
+    ? '전반사 <b>'+R.bounces.length+'</b> 회 후 세기 <b>'+(R.Iend*100).toFixed(0)+' %</b> 로 도달 · 코어 지름 50 μm 인 실제 광섬유라면 1 m 마다 약 <b>'+Math.round(perM).toLocaleString()+'</b> 회 반사한다.'
+    : '첫 반사에서 <b>'+((R.leaks[0]?R.leaks[0].I*100:100)).toFixed(1)+' %</b> 가 클래딩으로 빠져나가 끝까지 <b>'+(R.Iend*100).toFixed(1)+' %</b> 밖에 도달하지 못한다.';
+
+  $('caption').innerHTML = R.thmax===null
+    ? '<b>(나)</b> 코어(<span class="fig">n</span><sub>1</sub> = '+nc.toFixed(2)+')가 클래딩(<span class="fig">n</span><sub>2</sub> = '+ncl.toFixed(2)+')보다 <b>소한 매질</b>이므로 전반사가 일어나지 않는다.'
+    : (R.guided
+      ? '<b>(나)</b> 빛이 코어 벽에 '+f1(R.thw)+'° 로 부딪혀 임계각 '+f1(R.thc)+'° 를 넘으므로 <b>전반사를 반복</b>하며 나아간다. 광섬유를 구부려도 빛은 길을 그대로 따라간다.'
+      : '<b>(나)</b> 벽 입사각 '+f1(R.thw)+'° 가 임계각 '+f1(R.thc)+'° 보다 <b>작아</b> 전반사가 일어나지 못하고 빛이 <b>클래딩으로 새어 나간다</b>.');
+}
+
+/* SVG 안에서 쓸 n 라벨 문자열 */
+function nLblTxt(sub,val){
+  return '<tspan font-family="Times New Roman, serif" font-style="italic" font-size="17" font-weight="700">n</tspan>'+
+         '<tspan font-size="11" dy="4">'+sub+'</tspan><tspan dy="-4"> = '+val+'</tspan>';
+}
+
+/* ══════════════════════════════════════════════════════════
+   프리셋
+   ══════════════════════════════════════════════════════════ */
+const PRA=[['물 → 공기',1.33,1.00,55],
+           ['유리 → 공기',1.50,1.00,50],
+           ['다이아몬드 → 공기',2.42,1.00,30],
+           ['유리 → 물',1.50,1.33,70],
+           ['공기 → 물 · 소 → 밀',1.00,1.33,80]];
+const PRB=[['통신용 광섬유',1.50,1.46,12],
+           ['개구수가 큰 광섬유',1.62,1.40,25],
+           ['내시경용 광섬유 다발',1.56,1.44,20],
+           ['수용각을 넘긴 입사',1.50,1.46,40],
+           ['클래딩이 더 촘촘 · 실패',1.45,1.50,10]];
+let presetMode=null;
+function renderPresets(){
+  if(presetMode===st.mode) return;
+  presetMode=st.mode;
+  const L=(st.mode==='a')?PRA:PRB;
+  $('presets').innerHTML=L.map(function(p,i){
+    const n1=p[1],n2=p[2];
+    let sub;
+    if(st.mode==='a'){
+      const tc=critAngle(n1,n2);
+      sub='<span class="sym">n</span><sub>1</sub> = '+n1.toFixed(2)+', <span class="sym">n</span><sub>2</sub> = '+n2.toFixed(2)+
+          ' · '+(tc===null?'임계각 없음':'<span class="sym">θ</span><sub>c</sub> = '+f1(tc)+'°');
+    }else{
+      const NA=Math.sqrt(Math.max(0,n1*n1-n2*n2));
+      sub='코어 '+n1.toFixed(2)+' / 클래딩 '+n2.toFixed(2)+' · 수용각 '+(NA<=0?'없음':f1(Math.asin(Math.min(1,NA))/D)+'°');
+    }
+    return '<button class="preset" data-i="'+i+'"><b>'+p[0]+'</b><br>'+sub+' · 입사각 '+p[3]+'°</button>';
+  }).join('');
+  document.querySelectorAll('.preset').forEach(function(b){
+    b.onclick=function(){
+      const p=((st.mode==='a')?PRA:PRB)[+b.dataset.i];
+      stop();
+      if(st.mode==='a'){ st.n1=p[1]; st.n2=p[2]; st.th1=p[3];
+        $('sN1').value=st.n1; $('sN2').value=st.n2; $('sTh1').value=st.th1; }
+      else { st.nc=p[1]; st.ncl=p[2]; st.fth=p[3]; st.p=0;
+        $('sNc').value=st.nc; $('sNcl').value=st.ncl; $('sFth').value=st.fth; }
+      render();
+    };
+  });
+}
+
+/* ══════════════════════════════════════════════════════════
+   그리기 총괄
+   ══════════════════════════════════════════════════════════ */
+function render(){
+  $('ctlA').style.display=(st.mode==='a')?'':'none';
+  $('ctlB').style.display=(st.mode==='b')?'':'none';
+  $('chkA').style.display=(st.mode==='a')?'':'none';
+  $('chkB').style.display=(st.mode==='b')?'':'none';
+  $('vTh1').textContent=f1(st.th1)+'°';
+  $('vN1').textContent=st.n1.toFixed(2);
+  $('vN2').textContent=st.n2.toFixed(2);
+  $('vFth').textContent=f1(st.fth)+'°';
+  $('vNc').textContent=st.nc.toFixed(2);
+  $('vNcl').textContent=st.ncl.toFixed(2);
+  $('play').textContent=st.playing?'⏸ 멈춤':((st.mode==='a')?'▶ 입사각 훑기':'▶ 빛 보내기');
+  stage.style.cursor=(st.mode==='a')?'grab':'default';
+  if(st.mode==='a') renderA(); else renderB();
+  renderPresets();
+}
+
+/* ══════════════════════════════════════════════════════════
+   애니메이션
+   ══════════════════════════════════════════════════════════ */
+let last=0;
+function loop(ts){
+  if(!st.playing){ last=0; return; }
+  if(!last) last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){ requestAnimationFrame(loop); return; }   /* 0으로 나누기 방지 */
+  if(st.mode==='a'){
+    st.th1+=st.sweep*20*dt;
+    if(st.th1>=89){ st.th1=89; st.sweep=-1; }
+    if(st.th1<=0){ st.th1=0; st.sweep=1; }
+    st.th1=Math.round(st.th1*2)/2;
+    $('sTh1').value=st.th1;
+  }else{
+    st.p+=(1500/st.nc)*dt;
+    if(pulseTotal>0) st.p=st.p%pulseTotal;
+  }
+  render();
+  if(st.playing) requestAnimationFrame(loop);
+}
+function stop(){ st.playing=false; last=0; if($('play')) $('play').textContent=(st.mode==='a')?'▶ 입사각 훑기':'▶ 빛 보내기'; }
+
+/* ══════════════════════════════════════════════════════════
+   이벤트
+   ══════════════════════════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(function(t){
+  t.onclick=function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');});
+    t.classList.add('on'); stop(); st.mode=t.dataset.mode; st.p=0; render();
+  };
+});
+$('sTh1').oninput=function(e){ stop(); st.th1=+e.target.value; render(); };
+$('sN1').oninput =function(e){ stop(); st.n1=+e.target.value; render(); };
+$('sN2').oninput =function(e){ stop(); st.n2=+e.target.value; render(); };
+$('sFth').oninput=function(e){ st.fth=+e.target.value; render(); };
+$('sNc').oninput =function(e){ st.nc=+e.target.value; render(); };
+$('sNcl').oninput=function(e){ st.ncl=+e.target.value; render(); };
+$('cCrit').onchange   =function(e){ st.showCrit=e.target.checked; render(); };
+$('cRefl').onchange   =function(e){ st.showRefl=e.target.checked; render(); };
+$('cBright').onchange =function(e){ st.showBright=e.target.checked; render(); };
+$('cBent').onchange   =function(e){ st.bent=e.target.checked; st.p=0; render(); };
+$('cAng').onchange    =function(e){ st.showAng=e.target.checked; render(); };
+$('cBright2').onchange=function(e){ st.showBright2=e.target.checked; render(); };
+
+$('play').onclick=function(){
+  if(st.playing){ stop(); render(); return; }
+  st.playing=true; render(); requestAnimationFrame(loop);
+};
+$('reset').onclick=function(){
+  stop();
+  if(st.mode==='a'){ st.th1=35; st.sweep=1; $('sTh1').value=35; }
+  else { st.p=0; }
+  render();
+};
+
+/* 무대 드래그로 입사각 조절 ((가) 탭) */
+let dragging=false;
+function svgPt(e){
+  const r=stage.getBoundingClientRect();
+  return [(e.clientX-r.left)/r.width*1000,(e.clientY-r.top)/r.height*500];
+}
+function setTh1(p){
+  /* 입사 광선의 출발점 방향 = (−sinθ, −cosθ) 이므로 θ = atan2(−Δx, −Δy) */
+  let a=Math.atan2(-(p[0]-AX.Ox),-(p[1]-AX.Oy))/D;
+  a=Math.max(0,Math.min(89,a));
+  st.th1=Math.round(a*2)/2; $('sTh1').value=st.th1; render();
+}
+stage.addEventListener('pointerdown',function(e){
+  if(st.mode!=='a') return;
+  const p=svgPt(e); if(p[1]>AX.Oy-4) return;
+  dragging=true; stop(); stage.style.cursor='grabbing';
+  try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+  setTh1(p);
+});
+stage.addEventListener('pointermove',function(e){ if(dragging) setTh1(svgPt(e)); });
+stage.addEventListener('pointerup',function(e){ dragging=false; stage.style.cursor='grab'; });
+stage.addEventListener('pointercancel',function(e){ dragging=false; });
+
+render();
+</script>
+</body>
+</html>

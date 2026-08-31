@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>트랜지스터의 증폭 작용</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>트랜지스터의 증폭 작용</h1>
+    <p>아주 작은 베이스 전류가 어떻게 큰 컬렉터 전류를 만들어 내는지 관찰해 보자.
+       <span class="tag">교과서 38~43쪽 · 그림 Ⅰ-37 ~ Ⅰ-40</span><span class="tag" id="tagAssume">가정</span><span class="tag" id="tagScale">굵기 규약</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="amp">(가) 증폭 작용</button>
+        <button class="tab" data-mode="sw">(나) 스위칭 작용과 디지털 신호</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 700" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>조작</h2>
+
+      <div class="ctl">
+        <div class="top"><span>베이스 전류 <span class="sym">I</span><sub>B</sub></span>
+          <span class="val" id="vIB">40 μA</span></div>
+        <input type="range" id="sIB" min="0" max="100" step="1" value="40">
+      </div>
+
+      <div class="ctl">
+        <div class="top"><span>전류 증폭률 <span class="sym">β</span></span>
+          <span class="val" id="vBeta">150</span></div>
+        <input type="range" id="sBeta" min="50" max="250" step="5" value="150">
+      </div>
+
+      <div class="ctl m">
+        <div class="top"><span>컬렉터 전원 전압 <span class="sym">V</span><sub>CC</sub></span>
+          <span class="val" id="vVcc">12.0 V</span></div>
+        <input type="range" id="sVcc" min="3" max="12" step="0.5" value="12">
+      </div>
+
+      <div id="ampOnly">
+        <div class="ctl">
+          <div class="top"><span>입력 신호 진폭 Δ<span class="sym">I</span><sub>B</sub></span>
+            <span class="val" id="vAmp">20 μA</span></div>
+          <input type="range" id="sAmp" min="0" max="50" step="1" value="20">
+        </div>
+      </div>
+
+      <div id="swOnly">
+        <h2>베이스 입력</h2>
+        <div class="seg" id="seg">
+          <button class="segbtn" data-b="0">0 — 베이스에 전압을 걸지 않음</button>
+          <button class="segbtn on" data-b="1">1 — 베이스에 전압을 걸어 줌</button>
+        </div>
+      </div>
+
+      <h2 id="h2a">동작점 계산</h2>
+      <div class="calc" id="calc"></div>
+
+      <h2 id="h2b">증폭 결과</h2>
+      <div class="calc" id="calc2"></div>
+
+      <div class="btnrow">
+        <button class="b pri" id="play">▶ 시작</button>
+        <button class="b" id="reset">↺ 처음으로</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="cPart" checked> 전류 알갱이 보기</label>
+      <label class="chk" id="wOv"><input type="checkbox" id="cOv" checked> 출력 그래프에 입력 신호를 같은 눈금으로 겹쳐 보기</label>
+      <label class="chk"><input type="checkbox" id="cSat" checked> 포화 한계선 보기</label>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets" id="presets">
+        <button class="preset" data-p="40,150,12,20">기본 · <span class="sym">I</span><sub>B</sub>=40 μA, <span class="sym">β</span>=150 <b>(I<sub>C</sub> = 6.00 mA)</b></button>
+        <button class="preset" data-p="40,250,12,20">증폭률만 키우기 · <span class="sym">β</span>=250 <b>(I<sub>C</sub> = 10.0 mA)</b></button>
+        <button class="preset" data-p="80,150,12,20">베이스 전류만 2배 · 80 μA <b>(I<sub>C</sub> = 12.0 mA)</b></button>
+        <button class="preset" data-p="80,250,12,20">더는 못 키운다 <b>(포화)</b></button>
+        <button class="preset" data-p="15,150,12,40">바이어스 부족 <b>(신호가 잘림)</b></button>
+        <button class="preset" data-p="40,150,4,20">전원 전압을 낮추면 <b>(V<sub>CC</sub> = 4 V)</b></button>
+      </div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        <span class="sym">I</span><sub>B</sub> = 40 μA, <span class="sym">β</span> = 150 일 때
+        컬렉터 전류 <span class="sym">I</span><sub>C</sub>와 이미터 전류 <span class="sym">I</span><sub>E</sub>는 각각 얼마인가?
+        세 전류의 크기를 비교해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">I</span><sub>C</sub> = <span class="sym">βI</span><sub>B</sub>
+          = 150 × 40 μA = 6000 μA = <b>6.00 mA</b> 이고,
+          <span class="sym">I</span><sub>E</sub> = <span class="sym">I</span><sub>B</sub> + <span class="sym">I</span><sub>C</sub>
+          = 0.04 + 6.00 = <b>6.04 mA</b> 이다.
+          베이스 전류는 컬렉터 전류의 <b>150분의 1</b>밖에 되지 않으므로
+          <span class="sym">I</span><sub>B</sub> ≪ <span class="sym">I</span><sub>C</sub> 이고,
+          그 결과 <span class="sym">I</span><sub>E</sub> ≈ <span class="sym">I</span><sub>C</sub> 로 보인다.
+          구조 그림에서 베이스 화살표만 눈에 띄게 가는 것을 확인해 보자.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        <span class="sym">β</span>를 150에서 250으로 올리면 출력 전류는 얼마나 커지는가?
+        «더는 못 키운다» 프리셋처럼 <span class="sym">βI</span><sub>B</sub>를 계속 키우면 출력도 끝없이 커지는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">β</span> = 250 이면 <span class="sym">I</span><sub>C</sub> = 250 × 40 μA
+          = <b>10.0 mA</b> 로 커진다. 그러나 컬렉터 전류는 회로가 허용하는 최댓값
+          <span class="sym">I</span><sub>C(sat)</sub> = <span class="sym">V</span><sub>CC</sub>/<span class="sym">R</span><sub>C</sub>
+          를 넘을 수 없다. <span class="sym">V</span><sub>CC</sub> = 12 V, <span class="sym">R</span><sub>C</sub> = 1.0 kΩ 이면
+          한계는 <b>12.0 mA</b> 이므로, <span class="sym">I</span><sub>B</sub> = 80 μA·<span class="sym">β</span> = 250
+          (요구값 20 mA)에서는 <b>포화</b>되어 출력 파형의 윗부분이 잘린다.
+          더 키우려면 <span class="sym">V</span><sub>CC</sub>를 올려야 한다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        트랜지스터는 <b>없던 에너지를 만들어</b> 신호를 키우는 장치일까?
+        작은 입력이 큰 출력이 되었으니 에너지가 늘어난 것 아닐까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>아니다. 트랜지스터는 에너지를 만들지 못한다.</b>
+          증폭된 출력 전류의 에너지는 모두 <b>컬렉터 쪽 전원(전지)</b>에서 나온다.
+          전원이 내주는 전력은 <span class="sym">P</span> = <span class="sym">V</span><sub>CC</sub><span class="sym">I</span><sub>C</sub>
+          = 12 V × 6.00 mA = 72 mW 이며, 베이스 쪽 입력은 그보다 훨씬 작다.
+          트랜지스터는 작은 베이스 전류로 전원에서 오는 큰 전류의 통로를 여닫는
+          <b>밸브(수도꼭지)</b> 역할만 한다. 그 증거가 <b>포화</b>다.
+          아무리 <span class="sym">β</span>나 <span class="sym">I</span><sub>B</sub>를 키워도 출력은
+          <span class="sym">V</span><sub>CC</sub>/<span class="sym">R</span><sub>C</sub>를 절대 넘지 못한다.
+          만약 트랜지스터가 에너지를 만든다면 이런 한계가 있을 이유가 없다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        마이크로 들어온 아주 작은 신호가 어떻게 스피커를 울릴 만큼 커지는가?
+        (가) 탭의 두 그래프와 «같은 눈금으로 겹쳐 보기»를 켜고 설명해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">마이크는 소리를 μA 수준의 아주 작은 전류 변화로 바꾼다.
+          이 신호를 베이스에 넣으면 컬렉터에는 <span class="sym">β</span>배인 mA 수준의
+          <b>같은 모양</b>의 전류가 흐른다(진폭 20 μA → 3.00 mA, 약 150배).
+          출력 그래프에 입력을 같은 눈금으로 겹쳐 보면 입력은 0 선에 붙어 보일 만큼 작다.
+          이 큰 전류가 <span class="sym">R</span><sub>C</sub>에 걸려 3.00 V의 전압 신호가 되고,
+          스피커의 코일을 흔들어 소리를 낸다. 보청기·라디오·기타 앰프가 모두 같은 원리다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        «바이어스 부족» 프리셋을 눌러 보자. 출력 파형의 아래쪽이 잘리는 까닭은 무엇이며,
+        (나) 탭의 스위칭 작용과는 어떻게 연결되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">베이스 전류는 <b>음수가 될 수 없다</b>. 바이어스가 15 μA인데 신호 진폭이 40 μA이면
+          <span class="sym">i</span><sub>B</sub> = 15 + 40 sin(<span class="sym">ωt</span>) 의 음수 구간에서
+          트랜지스터가 꺼져 <span class="sym">i</span><sub>C</sub> = 0 이 되고 파형 아래쪽이 잘린다(그림 Ⅰ-38).
+          그래서 신호를 왜곡 없이 증폭하려면 충분한 <b>바이어스 전압</b>을 함께 걸어 주어야 한다.
+          거꾸로 이 «꺼짐(0)»과 «포화로 완전히 켜짐(1)» 두 상태만 쓰면 그것이 바로 <b>스위칭 작용</b>이다.
+          증폭기는 그 중간(선형 영역)을, 디지털 회로는 양 끝만 사용한다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">트랜지스터의 증폭 작용 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   상수 · 색
+   ══════════════════════════════════════════════════════ */
+const OUT='#463a2b', WIRE='#8b8071';
+const BLU='#2f6fd0', BLU_D='#1c4c96';      /* 베이스(입력) */
+const ORG='#e8562a', ORG_D='#b83c17';      /* 컬렉터(출력) */
+const RED='#d93a2b', RED_D='#a52a1e';      /* 이미터(합) */
+
+const RC=1.0;      /* 컬렉터 저항 [kΩ] */
+const RB=100;      /* 베이스 저항 [kΩ] */
+const VBE=0.7;     /* 베이스-이미터 순방향 전압 [V] */
+const RL=1.0;      /* (나) 전구의 저항 [kΩ] */
+const FREQ=0.32;   /* 화면에 보이는 신호 주파수 [Hz] */
+const BITDUR=0.7;  /* 디지털 신호 한 비트의 길이 [s] */
+const PATTERN=[1,0,1,1,0,0,1,0];
+
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const neg=s=>String(s).replace('-','−');
+const fmt=(x,d)=>{const v=x.toFixed(d===undefined?1:d);return v==='-0.0'?'0.0':v;};
+const fmtI=x=>Math.abs(x)>=10?x.toFixed(1):(Math.abs(x)>=1?x.toFixed(2):x.toFixed(3));
+
+/* ══════════════════════════════════════════════════════
+   화살표·라벨 헬퍼 (템플릿 그대로)
+   ══════════════════════════════════════════════════════ */
+function arrowH(x,y,len,color,dark,th,hl,hw){
+  th=th===undefined?13:th; hl=hl===undefined?22:hl; hw=hw===undefined?27:hw;
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function arrowA(x,y,len,angleDeg,color,dark,th,hl,hw){
+  th=th===undefined?12:th; hl=hl===undefined?20:hl; hw=hw===undefined?25:hw;
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function lbl(x,y,main,sub,color,size){
+  const s=size||22;
+  return `<text x="${x}" y="${y}" fill="${color}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+/* 삼각 화살촉만 */
+function head(x,y,angDeg,size,color){
+  const r=angDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r), px=-uy, py=ux;
+  const bx=x-ux*size, by=y-uy*size, w=size*0.52;
+  return `<path d="M ${x.toFixed(1)} ${y.toFixed(1)}
+    L ${(bx+px*w).toFixed(1)} ${(by+py*w).toFixed(1)}
+    L ${(bx-px*w).toFixed(1)} ${(by-py*w).toFixed(1)} Z" fill="${color}"/>`;
+}
+
+/* ══════════════════════════════════════════════════════
+   상태
+   ══════════════════════════════════════════════════════ */
+const st={mode:'amp', IB:40, beta:150, VCC:12, AMP:20,
+  bit:1, bitIdx:0, bitT:0, auto:false,
+  playing:false, t:0, ph:0, offB:0, offC:0, offE:0, offH:0,
+  part:true, ov:true, showSat:true};
+
+/* ── 물리량 (모두 실제 공식) ─────────────────────────── */
+const IBmA =()=>st.IB/1000;                    /* mA */
+const Isat =()=>st.VCC/RC;                     /* mA  = V / kΩ */
+const ICreq=()=>st.beta*IBmA();                /* mA  요구값 βI_B */
+const ICdc =()=>Math.min(ICreq(),Isat());      /* mA  실제 */
+const satQ =()=>ICreq()>Isat()+1e-9;
+const IEdc =()=>IBmA()+ICdc();
+const VCE  =()=>st.VCC-ICdc()*RC;
+const VBB  =()=>IBmA()*RB+VBE;                 /* V */
+const iBsig=()=>Math.max(0, st.IB+st.AMP*Math.sin(st.ph));          /* μA */
+const iCsig=()=>Math.min(st.beta*iBsig()/1000, Isat());             /* mA */
+function nowIB(){ return st.mode==='amp' ? iBsig()/1000 : (st.bit?IBmA():0); }
+function nowIC(){ return st.mode==='amp' ? iCsig()      : (st.bit?ICdc():0); }
+function nowIE(){ return nowIB()+nowIC(); }
+
+/* 굵기·속도 규약 : ∝ √I  (실제 비는 β배라 그대로 그리면 베이스가 보이지 않는다) */
+const th =i=>Math.min(26, 3.4+4.8*Math.sqrt(Math.max(0,i)));
+const hlOf=t=>15+t*0.6, hwOf=t=>t+11;
+const spd=i=>26*Math.sqrt(Math.max(0,i))+7;
+
+/* ══════════════════════════════════════════════════════
+   그리기 기본 도구
+   ══════════════════════════════════════════════════════ */
+function box(x,y,w,h){
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"
+    fill="#fbf8f1" stroke="#e6dcc8" stroke-width="1.5"/>`;
+}
+function ttl(x,y,s){
+  return `<text x="${x}" y="${y}" text-anchor="middle" font-size="14.5"
+    font-weight="800" fill="#8a7c68">${s}</text>`;
+}
+function wire(pts,w){
+  let d='M '+pts[0][0]+' '+pts[0][1];
+  for(let i=1;i<pts.length;i++) d+=' L '+pts[i][0]+' '+pts[i][1];
+  return `<path d="${d}" fill="none" stroke="${WIRE}" stroke-width="${w||5}"
+    stroke-linejoin="round" stroke-linecap="round"/>`;
+}
+function resistorH(x1,x2,y){
+  const lead=10, A=15, n=6;
+  const a=x1+lead, b=x2-lead, w=(b-a)/n;
+  let d=`M ${x1} ${y} L ${a} ${y}`;
+  for(let i=0;i<n;i++) d+=` L ${(a+(i+0.5)*w).toFixed(1)} ${y+(i%2?A:-A)}`;
+  d+=` L ${b} ${y} L ${x2} ${y}`;
+  return `<path d="${d}" fill="none" stroke="${WIRE}" stroke-width="5"
+    stroke-linejoin="round" stroke-linecap="round"/>`;
+}
+function battV(x,y,side){
+  const sx = side<0 ? x-31 : x+31, an = side<0 ? 'end':'start';
+  return `<line x1="${x-26}" y1="${y-9}" x2="${x+26}" y2="${y-9}"
+      stroke="${OUT}" stroke-width="4" stroke-linecap="round"/>
+    <line x1="${x-13}" y1="${y+9}" x2="${x+13}" y2="${y+9}"
+      stroke="${OUT}" stroke-width="8" stroke-linecap="round"/>
+    <text x="${sx}" y="${y-6}" text-anchor="${an}" font-size="17" font-weight="800" fill="#e0655a">+</text>
+    <text x="${sx}" y="${y+26}" text-anchor="${an}" font-size="17" font-weight="800" fill="#5b8fd9">−</text>`;
+}
+function dot(x,y){ return `<circle cx="${x}" cy="${y}" r="6.5" fill="${OUT}"/>`; }
+function tt(x,y,s,an){
+  return `<text x="${x}" y="${y}" text-anchor="${an||'start'}" font-size="17" font-weight="700"
+    fill="#5f574a" paint-order="stroke" stroke="#fff" stroke-width="4">${s}</text>`;
+}
+/* 물리량 이름 = 값  (예: R_B = 100 kΩ) */
+function nameVal(x,y,sym,sub,rest,an,size){
+  const s=size||13.5;
+  return `<text x="${x}" y="${y}" text-anchor="${an||'middle'}" font-size="${s}" fill="#5f574a"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"
+    ><tspan font-family="Times New Roman,serif" font-style="italic" font-size="${s*1.28}"
+    font-weight="700">${sym}</tspan><tspan font-size="${s*0.8}" dy="4">${sub}</tspan
+    ><tspan dy="-4"> = ${rest}</tspan></text>`;
+}
+function curLbl(x,y,sub,val,color,an){
+  return `<text x="${x}" y="${y}" text-anchor="${an||'middle'}" font-size="14"
+    font-weight="700" fill="${color}"
+    paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"
+    ><tspan font-family="Times New Roman,serif" font-style="italic" font-size="19">I</tspan
+    ><tspan font-size="11.5" dy="4">${sub}</tspan><tspan dy="-4"> = ${val}</tspan></text>`;
+}
+/* n-p-n 기호 : 원 + 베이스 막대 + 컬렉터/이미터 리드(밖을 향한 화살촉) */
+function npnSym(cx,cy,r,cX,cY,eX,eY){
+  const bx=cx-Math.round(r*0.42);
+  let o=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<line x1="${bx}" y1="${(cy-r*0.62).toFixed(1)}" x2="${bx}" y2="${(cy+r*0.62).toFixed(1)}"
+       stroke="${OUT}" stroke-width="5" stroke-linecap="round"/>`;
+  o+=`<line x1="${cx-r}" y1="${cy}" x2="${bx}" y2="${cy}" stroke="${OUT}" stroke-width="3.4"/>`;
+  o+=`<line x1="${bx}" y1="${cy-11}" x2="${cX}" y2="${cY}" stroke="${OUT}" stroke-width="3.4"/>`;
+  o+=`<line x1="${bx}" y1="${cy+11}" x2="${eX}" y2="${eY}" stroke="${OUT}" stroke-width="3.4"/>`;
+  const ex0=bx, ey0=cy+11;
+  const ang=Math.atan2(eY-ey0,eX-ex0)*180/Math.PI;
+  o+=head(ex0+(eX-ex0)*0.66, ey0+(eY-ey0)*0.66, ang, 13, OUT);
+  return o;
+}
+/* 전구 : 원 안에 ✕ (켜지면 노랗게 빛난다) */
+function lampSym(x,y,r,br){
+  let o='';
+  if(br>0.02){
+    o+=`<circle cx="${x}" cy="${y}" r="${r+20}" fill="#ffd97a" opacity="${(0.30*br).toFixed(2)}"/>`;
+    o+=`<circle cx="${x}" cy="${y}" r="${r+9}" fill="#ffd166" opacity="${(0.45*br).toFixed(2)}"/>`;
+    for(let k=0;k<8;k++){
+      const a=(k*45+22.5)*Math.PI/180;
+      o+=`<line x1="${(x+Math.cos(a)*(r+7)).toFixed(1)}" y1="${(y+Math.sin(a)*(r+7)).toFixed(1)}"
+           x2="${(x+Math.cos(a)*(r+18)).toFixed(1)}" y2="${(y+Math.sin(a)*(r+18)).toFixed(1)}"
+           stroke="#eda32c" stroke-width="3.6" stroke-linecap="round" opacity="${br.toFixed(2)}"/>`;
+    }
+  }
+  o+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${br>0.02?'#ffeaa7':'#f2ede2'}"
+      stroke="${OUT}" stroke-width="3"/>`;
+  const q=r*0.68;
+  o+=`<line x1="${x-q}" y1="${y-q}" x2="${x+q}" y2="${y+q}" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<line x1="${x-q}" y1="${y+q}" x2="${x+q}" y2="${y-q}" stroke="${OUT}" stroke-width="3"/>`;
+  return o;
+}
+function bubble(x,y,w,h,lines){
+  let o=`<path d="M ${x+w-8} ${y+h*0.42} L ${x+w+20} ${y+h*0.60} L ${x+w-8} ${y+h*0.80} Z"
+     fill="#fff" stroke="#cbbfa6" stroke-width="2" stroke-linejoin="round"/>`;
+  o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16"
+     fill="#fff" stroke="#cbbfa6" stroke-width="2"/>`;
+  lines.forEach((s,i)=>{
+    o+=`<text x="${x+w/2}" y="${y+25+i*21}" text-anchor="middle" font-size="13.5"
+       fill="#5f574a">${s}</text>`;});
+  return o;
+}
+
+/* 알갱이 경로 */
+function polyPts(poly){
+  const seg=[]; let tot=0;
+  for(let i=0;i<poly.length-1;i++){
+    const L=Math.hypot(poly[i+1][0]-poly[i][0], poly[i+1][1]-poly[i][1]);
+    seg.push({a:poly[i],b:poly[i+1],L:L,s:tot}); tot+=L;
+  }
+  return {seg:seg, tot:tot};
+}
+function atLen(P,d){
+  for(const s of P.seg){
+    if(d<=s.s+s.L){
+      const f=s.L>0?(d-s.s)/s.L:0;
+      return [s.a[0]+(s.b[0]-s.a[0])*f, s.a[1]+(s.b[1]-s.a[1])*f];
+    }
+  }
+  const l=P.seg[P.seg.length-1]; return l.b;
+}
+function partPath(poly,cur,off,color,dark,skip){
+  if(cur<1e-5) return '';
+  const P=polyPts(poly), SP=38;
+  const r=2.5+1.7*Math.sqrt(cur);
+  let o='', d=((off%SP)+SP)%SP;
+  for(; d<P.tot; d+=SP){
+    const p=atLen(P,d);
+    if(skip && skip(p[0],p[1])) continue;
+    o+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r.toFixed(1)}"
+        fill="${color}" stroke="${dark}" stroke-width="1.4"/>`;
+  }
+  return o;
+}
+
+/* ══════════════════════════════════════════════════════
+   (가) 구조 그림
+   ══════════════════════════════════════════════════════ */
+function structSVG(){
+  const ib=nowIB(), ic=nowIC(), ie=nowIE();
+  const yT=100, yB=168, ym=134;
+  let o=box(26,34,460,266)+ttl(256,60,'n-p-n 트랜지스터의 구조와 전류');
+  o+=wire([[52,ym],[104,ym]],4);
+  o+=wire([[376,ym],[428,ym]],4);
+  o+=wire([[227,yB],[227,240]],4);
+  o+=`<circle cx="48" cy="${ym}" r="6" fill="#fff" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<circle cx="432" cy="${ym}" r="6" fill="#fff" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<circle cx="227" cy="244" r="6" fill="#fff" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<rect x="98" y="${yT-7}" width="16" height="${yB-yT+14}" rx="3"
+      fill="#b8b0a2" stroke="${OUT}" stroke-width="2.5"/>`;
+  o+=`<rect x="362" y="${yT-7}" width="16" height="${yB-yT+14}" rx="3"
+      fill="#b8b0a2" stroke="${OUT}" stroke-width="2.5"/>`;
+  o+=`<rect x="114" y="${yT}" width="94"  height="68" fill="#cfe08a" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<rect x="208" y="${yT}" width="38"  height="68" fill="#8fc4e8" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<rect x="246" y="${yT}" width="116" height="68" fill="#cfe08a" stroke="${OUT}" stroke-width="3"/>`;
+  const sq=(x,s)=>`<text x="${x}" y="143" text-anchor="middle" font-family="Times New Roman,serif"
+      font-style="italic" font-size="25" font-weight="700" fill="#3a3226">${s}</text>`;
+  o+=sq(161,'n')+sq(227,'p')+sq(304,'n');
+  o+=`<text x="161" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#5f574a">이미터(E)</text>`;
+  o+=`<text x="304" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#5f574a">컬렉터(C)</text>`;
+  o+=`<text x="227" y="266" text-anchor="middle" font-size="13.5" font-weight="700" fill="#5f574a">베이스(B)</text>`;
+
+  /* 관례 전류 : C·B 로 들어가고 E 로 나온다  →  I_E = I_B + I_C */
+  const tE=th(ie), tC=th(ic), tB=th(ib);
+  o+=arrowH(100,ym,-44,RED,RED_D,tE,hlOf(tE),hwOf(tE));   /* 이미터 : 왼쪽으로 나감 */
+  o+=arrowH(428,ym,-50,ORG,ORG_D,tC,hlOf(tC),hwOf(tC));   /* 컬렉터 : 왼쪽으로 들어옴 */
+  o+=arrowA(227,236,42,-90,BLU,BLU_D,tB,hlOf(tB),hwOf(tB)); /* 베이스 : 위로 들어옴 */
+
+  o+=curLbl(76,200,'E',fmtI(ie)+' mA',RED_D);
+  o+=curLbl(410,200,'C',fmtI(ic)+' mA',ORG_D);
+  o+=curLbl(302,216,'B',fmt(ib*1000,1)+' μA',BLU_D);
+  o+=`<text x="256" y="288" text-anchor="middle" font-size="11.5" fill="#a89b86">관례 전류의 방향(전자는 반대로 이동) · 화살표 굵기 ∝ √<tspan font-family="Times New Roman,serif" font-style="italic">I</tspan></text>`;
+  return o;
+}
+
+/* ══════════════════════════════════════════════════════
+   (가) 회로도
+   ══════════════════════════════════════════════════════ */
+function skipA(x,y){
+  if(x>586&&x<670&&y>148&&y<196) return true;   /* R_B */
+  if(x>822&&x<914&&y> 72&&y<120) return true;   /* R_C */
+  if(x>516&&x<580&&y>203&&y<237) return true;   /* V_BB */
+  if(x>912&&x<976&&y>165&&y<199) return true;   /* V_CC */
+  return false;
+}
+function circuitAmp(){
+  const ib=nowIB(), ic=nowIC(), ie=nowIE();
+  let o=box(500,34,480,266)+ttl(740,60,'공통 이미터 증폭 회로');
+
+  /* 도선 (직각으로만) */
+  o+=wire([[548,172],[592,172]]);
+  o+=resistorH(592,664,172);
+  o+=wire([[664,172],[706,172]]);
+  o+=wire([[548,172],[548,211]]);
+  o+=wire([[548,229],[548,268]]);
+  o+=wire([[548,268],[944,268]]);
+  o+=wire([[944,268],[944,191]]);
+  o+=wire([[944,173],[944,96]]);
+  o+=wire([[908,96],[944,96]]);
+  o+=resistorH(828,908,96);
+  o+=wire([[790,96],[828,96]]);
+  o+=wire([[790,96],[790,134]]);
+  o+=wire([[790,210],[790,268]]);
+  o+=battV(548,220,-1);
+  o+=battV(944,182,-1);
+  o+=dot(790,268);
+
+  /* 알갱이 */
+  if(st.part){
+    o+=partPath([[790,268],[548,268]], ib, st.offB, BLU, BLU_D, skipA);
+    o+=partPath([[548,268],[548,172],[706,172]], ib, st.offB, BLU, BLU_D, skipA);
+    o+=partPath([[790,268],[944,268]], ic, st.offC, ORG, ORG_D, skipA);
+    o+=partPath([[944,268],[944,96],[790,96],[790,134]], ic, st.offC, ORG, ORG_D, skipA);
+    o+=partPath([[790,210],[790,268]], ie, st.offE, RED, RED_D, skipA);
+  }
+
+  o+=npnSym(742,172,36,790,134,790,210);
+
+  /* 전류 화살표 (굵기 = 전류) */
+  const tB=th(ib), tC=th(ic), tE=th(ie);
+  o+=arrowH(668,172,34,BLU,BLU_D,tB,hlOf(tB),hwOf(tB));
+  o+=arrowH(824,96,-34,ORG,ORG_D,tC,hlOf(tC),hwOf(tC));
+  o+=arrowA(790,216,44,90,RED,RED_D,tE,hlOf(tE),hwOf(tE));
+
+  o+=tt(802,116,'C')+tt(802,250,'E')+tt(700,204,'B','end');
+  o+=nameVal(628,150,'R','B',RB+' kΩ');
+  o+=nameVal(868,74,'R','C',fmt(RC,1)+' kΩ');
+  o+=nameVal(866,152,'V','CC',fmt(st.VCC,1)+' V');
+  o+=nameVal(600,228,'V','BB',fmt(VBB(),2)+' V','start');
+
+  /* 색 안내 */
+  const key=(x,c,s,sub)=>`<circle cx="${x}" cy="284" r="5.5" fill="${c}"/>
+    <text x="${x+10}" y="289" font-size="12" fill="#7d7263">${s}<tspan
+      font-family="Times New Roman,serif" font-style="italic" font-size="15"> I</tspan><tspan
+      font-size="10" dy="3">${sub}</tspan></text>`;
+  o+=key(596,BLU,'베이스 ','B')+key(716,ORG,'컬렉터 ','C')+key(836,RED,'이미터 ','E');
+  return o;
+}
+
+/* ══════════════════════════════════════════════════════
+   (가) 입력·출력 그래프
+   ══════════════════════════════════════════════════════ */
+function grid(L,R,T,B,vals,YM,f){
+  let o=`<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"
+    fill="#fffdf7" stroke="#e6dcc8" stroke-width="1.5"/>`;
+  vals.forEach(v=>{
+    const y=B-(v/YM)*(B-T);
+    o+=`<line x1="${L}" y1="${y.toFixed(1)}" x2="${R}" y2="${y.toFixed(1)}"
+        stroke="#f0e9da" stroke-width="1"/>
+        <text x="${L-7}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11"
+        fill="#8a7c68">${f(v)}</text>`;
+  });
+  o+=`<line x1="${L}" y1="${T}" x2="${L}" y2="${B}" stroke="#c9bda6" stroke-width="2"/>
+      <line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#c9bda6" stroke-width="2"/>`;
+  return o;
+}
+function graphsAmp(){
+  const T=380,B=560, NP=2, TWO=NP*2*Math.PI;
+  const cf=(((st.ph%TWO)+TWO)%TWO)/TWO;
+  let o='';
+
+  /* ── 마이크 ── */
+  o+=`<text x="34" y="414" font-size="16" fill="#8a7c68">♪</text>`;
+  o+=`<text x="92" y="404" font-size="15" fill="#8a7c68">♫</text>`;
+  o+=`<rect x="52" y="424" width="26" height="48" rx="13" fill="#6f7d8c" stroke="#3f4a56" stroke-width="2.5"/>`;
+  for(let k=0;k<3;k++) o+=`<line x1="55" y1="${434+k*10}" x2="75" y2="${434+k*10}" stroke="#9aa7b4" stroke-width="2"/>`;
+  o+=`<path d="M 44 460 A 21 21 0 0 0 86 460" fill="none" stroke="#3f4a56" stroke-width="3.5"/>`;
+  o+=`<line x1="65" y1="481" x2="65" y2="508" stroke="#3f4a56" stroke-width="3.5"/>`;
+  o+=`<line x1="50" y1="508" x2="80" y2="508" stroke="#3f4a56" stroke-width="4" stroke-linecap="round"/>`;
+  o+=`<text x="65" y="532" text-anchor="middle" font-size="12" fill="#8a7c68">마이크</text>`;
+
+  /* ── 입력 그래프 ── */
+  const L1=150,R1=440,YM1=160;
+  const X1=f=>L1+f*(R1-L1), Y1=v=>B-(v/YM1)*(B-T);
+  o+=grid(L1,R1,T,B,[0,40,80,120,160],YM1,v=>v);
+  const yb=Y1(Math.min(st.IB,YM1));
+  o+=`<line x1="${L1}" y1="${yb.toFixed(1)}" x2="${R1}" y2="${yb.toFixed(1)}"
+      stroke="${BLU_D}" stroke-width="1.5" stroke-dasharray="5 4" opacity=".8"/>`;
+  o+=`<line x1="${L1}" y1="${B+18}" x2="${L1+16}" y2="${B+18}" stroke="${BLU_D}"
+      stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  o+=`<text x="${L1+21}" y="${B+22}" font-size="11" fill="${BLU_D}">바이어스 ${st.IB} μA</text>`;
+  let d1='';
+  for(let k=0;k<=200;k++){
+    const f=k/200, v=Math.max(0, st.IB+st.AMP*Math.sin(f*TWO));
+    d1+=(k?' L ':'M ')+X1(f).toFixed(1)+' '+Y1(Math.min(v,YM1)).toFixed(1);
+  }
+  o+=`<path d="${d1}" fill="none" stroke="${BLU}" stroke-width="3" stroke-linejoin="round"/>`;
+  o+=`<line x1="${X1(cf).toFixed(1)}" y1="${T}" x2="${X1(cf).toFixed(1)}" y2="${B}"
+      stroke="#c9451f" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+  o+=`<circle cx="${X1(cf).toFixed(1)}" cy="${Y1(Math.min(iBsig(),YM1)).toFixed(1)}" r="5.5"
+      fill="${BLU}" stroke="#fff" stroke-width="2"/>`;
+  o+=`<text x="${L1}" y="${T-14}" font-size="13.5" font-weight="800" fill="#5f574a">입력 신호 — 베이스 전류 <tspan font-family="Times New Roman,serif" font-style="italic">i</tspan><tspan font-size="10" dy="4">B</tspan><tspan dy="-4"> (μA)</tspan></text>`;
+  o+=`<text x="${R1}" y="${B+22}" text-anchor="end" font-size="11.5" fill="#8a7c68">시간 (주기 ${NP}개)</text>`;
+
+  /* ── ×β 화살표 ── */
+  o+=arrowH(458,470,100,ORG,ORG_D,14,22,28);
+  o+=`<text x="508" y="452" text-anchor="middle" font-size="16" font-weight="800" fill="${ORG_D}">×<tspan font-family="Times New Roman,serif" font-style="italic">β</tspan> = ×${st.beta}</text>`;
+  o+=`<text x="508" y="502" text-anchor="middle" font-size="12" fill="#8a7c68">전류 증폭</text>`;
+
+  /* ── 출력 그래프 ── */
+  const L2=592,R2=880,YM2=26;
+  const X2=f=>L2+f*(R2-L2), Y2=v=>B-(v/YM2)*(B-T);
+  o+=grid(L2,R2,T,B,[0,5,10,15,20,25],YM2,v=>v);
+  if(st.showSat){
+    const ys=Y2(Math.min(Isat(),YM2));
+    o+=`<line x1="${L2}" y1="${ys.toFixed(1)}" x2="${R2}" y2="${ys.toFixed(1)}"
+        stroke="${RED_D}" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+  }
+  if(st.ov){
+    let d0='';
+    for(let k=0;k<=200;k++){
+      const f=k/200, v=Math.max(0, st.IB+st.AMP*Math.sin(f*TWO))/1000;
+      d0+=(k?' L ':'M ')+X2(f).toFixed(1)+' '+Y2(v).toFixed(1);
+    }
+    o+=`<path d="${d0}" fill="none" stroke="#9a8a6d" stroke-width="2.4"/>`;
+    o+=`<text x="${L2+6}" y="${T+16}" font-size="10.5" fill="#9a8a6d"
+        paint-order="stroke" stroke="#fff" stroke-width="3">회색 선 = 입력 신호를 같은 눈금(mA)으로 그린 것</text>`;
+  }
+  let d2='';
+  for(let k=0;k<=200;k++){
+    const f=k/200, v=Math.max(0, st.IB+st.AMP*Math.sin(f*TWO));
+    const c=Math.min(st.beta*v/1000, Isat());
+    d2+=(k?' L ':'M ')+X2(f).toFixed(1)+' '+Y2(Math.min(c,YM2)).toFixed(1);
+  }
+  o+=`<path d="${d2}" fill="none" stroke="${ORG}" stroke-width="3.2" stroke-linejoin="round"/>`;
+  o+=`<line x1="${X2(cf).toFixed(1)}" y1="${T}" x2="${X2(cf).toFixed(1)}" y2="${B}"
+      stroke="#c9451f" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+  o+=`<circle cx="${X2(cf).toFixed(1)}" cy="${Y2(Math.min(iCsig(),YM2)).toFixed(1)}" r="5.5"
+      fill="${ORG}" stroke="#fff" stroke-width="2"/>`;
+  o+=`<text x="${L2}" y="${T-14}" font-size="13.5" font-weight="800" fill="#5f574a">출력 신호 — 컬렉터 전류 <tspan font-family="Times New Roman,serif" font-style="italic">i</tspan><tspan font-size="10" dy="4">C</tspan><tspan dy="-4"> (mA)</tspan></text>`;
+  o+=`<text x="${R2}" y="${B+22}" text-anchor="end" font-size="11.5" fill="#8a7c68">시간 (주기 ${NP}개)</text>`;
+  o+=`<line x1="${L2}" y1="${B+18}" x2="${L2+16}" y2="${B+18}" stroke="${RED_D}"
+      stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  o+=`<text x="${L2+21}" y="${B+22}" font-size="11" fill="${RED_D}">포화 한계 ${fmt(Isat(),1)} mA</text>`;
+
+  /* ── 스피커 ── */
+  o+=`<text x="898" y="398" font-size="15" fill="#8a7c68">♪</text>`;
+  o+=`<text x="962" y="392" font-size="16" fill="#8a7c68">♫</text>`;
+  o+=`<rect x="916" y="406" width="60" height="112" rx="7" fill="#4a4038" stroke="#2e2823" stroke-width="2.5"/>`;
+  o+=`<circle cx="946" cy="432" r="11" fill="#6e6258" stroke="#2e2823" stroke-width="2"/>`;
+  o+=`<circle cx="946" cy="480" r="21" fill="#6e6258" stroke="#2e2823" stroke-width="2"/>`;
+  o+=`<circle cx="946" cy="480" r="8" fill="#d8cec0"/>`;
+  o+=`<text x="946" y="538" text-anchor="middle" font-size="12" fill="#8a7c68">스피커</text>`;
+
+  /* ── 에너지 안내 카드 ── */
+  o+=`<rect x="60" y="592" width="900" height="88" rx="12" fill="#fff8ec" stroke="#f0dfc0" stroke-width="1.5"/>`;
+  o+=`<text x="510" y="618" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b83c17">증폭에 필요한 에너지는 트랜지스터가 만드는 것이 아니라 컬렉터 쪽 전원에서 나온다.</text>`;
+  o+=`<text x="510" y="644" text-anchor="middle" font-size="13" fill="#6b6152">전원이 공급하는 전력 <tspan font-family="Times New Roman,serif" font-style="italic">P</tspan> = <tspan font-family="Times New Roman,serif" font-style="italic">V</tspan><tspan font-size="10" dy="4">CC</tspan><tspan dy="-4"> </tspan><tspan font-family="Times New Roman,serif" font-style="italic">I</tspan><tspan font-size="10" dy="4">C</tspan><tspan dy="-4"> = ${fmt(st.VCC,1)} V × ${fmtI(ICdc())} mA = ${fmt(st.VCC*ICdc(),1)} mW</tspan></text>`;
+  o+=`<text x="510" y="668" text-anchor="middle" font-size="13" fill="#6b6152">출력 전류는 포화 한계 <tspan font-family="Times New Roman,serif" font-style="italic">V</tspan><tspan font-size="10" dy="4">CC</tspan><tspan dy="-4">/</tspan><tspan font-family="Times New Roman,serif" font-style="italic">R</tspan><tspan font-size="10" dy="4">C</tspan><tspan dy="-4"> = ${fmt(Isat(),1)} mA 를 결코 넘지 못한다.</tspan></text>`;
+  return o;
+}
+
+/* ══════════════════════════════════════════════════════
+   (나) 스위칭
+   ══════════════════════════════════════════════════════ */
+function skipB(x,y){
+  if(x>594&&x<674&&y>276&&y<324) return true;                 /* R_B */
+  if(x>534&&x<598&&y>340&&y<388) return true;                 /* 입력 상자 */
+  if(x>908&&x<972&&y>283&&y<317) return true;                 /* V_CC */
+  if(Math.hypot(x-884,y-206)<34) return true;                 /* 전구 */
+  return false;
+}
+function switchSVG(){
+  const on=st.bit===1;
+  const ib=on?IBmA():0, ic=on?ICdc():0, ie=ib+ic;
+  const br=on?Math.min(1,ICreq()/Isat()):0;   /* 트랜지스터 쪽 밝기 */
+  const brH=on?1:0;                            /* 손 스위치는 회로를 완전히 닫는다 */
+  let o='';
+
+  /* ───────── 왼쪽 : 일반 스위치 ───────── */
+  o+=box(24,34,468,396)+ttl(258,64,'① 일반 스위치 — 손으로 누른다');
+  o+=bubble(40,86,176,60,['손으로 눌러서','회로를 연결']);
+  o+=wire([[86,250],[196,250]]);
+  o+=wire([[286,250],[351,250]]);
+  o+=wire([[405,250],[430,250]]);
+  o+=wire([[430,250],[430,406]]);
+  o+=wire([[86,406],[430,406]]);
+  o+=wire([[86,250],[86,323]]);
+  o+=wire([[86,341],[86,406]]);
+  o+=battV(86,332,-1);
+  o+=nameVal(120,336,'V','',fmt(st.VCC,1)+' V','start');
+  if(st.part && on){
+    const ih=Isat();     /* 완전히 닫힌 회로 : I = V/R_L */
+    o+=partPath([[86,341],[86,406],[430,406],[430,250],[405,250]], ih, st.offH, ORG, ORG_D,
+      (x,y)=>Math.hypot(x-378,y-250)<34);
+    o+=partPath([[351,250],[286,250]], ih, st.offH, ORG, ORG_D, null);
+    o+=partPath([[196,250],[86,250],[86,323]], ih, st.offH, ORG, ORG_D, null);
+  }
+  /* 칼날 스위치 */
+  o+=`<circle cx="196" cy="250" r="6.5" fill="#f7f2e6" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<circle cx="286" cy="250" r="6.5" fill="#f7f2e6" stroke="${OUT}" stroke-width="3"/>`;
+  const lx=on?286:272, ly=on?250:202;
+  o+=`<line x1="196" y1="250" x2="${lx}" y2="${ly}" stroke="${WIRE}" stroke-width="7" stroke-linecap="round"/>`;
+  o+=`<circle cx="${lx}" cy="${ly}" r="6" fill="#c9bda6" stroke="${OUT}" stroke-width="2.6"/>`;
+  o+=`<text x="196" y="280" text-anchor="middle" font-size="12.5" fill="#8a7c68">스위치</text>`;
+  /* 손 */
+  const hy=on?166:124;
+  o+=`<rect x="224" y="${hy-16}" width="76" height="18" rx="6" fill="#8fb6e0" stroke="#4a76ad" stroke-width="2.5"/>`;
+  o+=`<rect x="226" y="${hy}" width="72" height="56" rx="24" fill="#f6d9bb" stroke="#cc9d76" stroke-width="2.5"/>`;
+  o+=`<rect x="228" y="${hy+40}" width="24" height="42" rx="12" fill="#f6d9bb" stroke="#cc9d76" stroke-width="2.5"/>`;
+  for(let k=0;k<3;k++) o+=`<line x1="${262+k*11}" y1="${hy+34}" x2="${262+k*11}" y2="${hy+48}" stroke="#cc9d76" stroke-width="2"/>`;
+  /* 전구 */
+  o+=lampSym(378,250,27,brH);
+  o+=`<text x="378" y="308" text-anchor="middle" font-size="12.5" fill="#8a7c68">전구</text>`;
+  o+=`<text x="378" y="330" text-anchor="middle" font-size="14" font-weight="800"
+      fill="${on?'#c9451f':'#a89b86'}">${on?'켜짐 (100 %)':'꺼짐'}</text>`;
+
+  /* ───────── 오른쪽 : 트랜지스터 스위치 ───────── */
+  o+=box(508,34,468,396)+ttl(742,64,'② 트랜지스터 스위치 — 전압을 가한다');
+  o+=bubble(524,86,176,60,['전압을 가하여','회로를 연결']);
+  o+=wire([[566,300],[600,300]]);
+  o+=resistorH(600,668,300);
+  o+=wire([[668,300],[726,300]]);
+  o+=wire([[566,300],[566,344]]);
+  o+=wire([[566,384],[566,394]]);
+  o+=wire([[566,394],[940,394]]);
+  o+=wire([[940,394],[940,309]]);
+  o+=wire([[940,291],[940,206]]);
+  o+=wire([[910,206],[940,206]]);
+  o+=wire([[806,206],[858,206]]);
+  o+=wire([[806,206],[806,266]]);
+  o+=wire([[806,334],[806,394]]);
+  o+=battV(940,300,-1);
+  o+=dot(806,394);
+  if(st.part){
+    o+=partPath([[806,394],[566,394]], ib, st.offB, BLU, BLU_D, skipB);
+    o+=partPath([[566,394],[566,300],[726,300]], ib, st.offB, BLU, BLU_D, skipB);
+    o+=partPath([[806,394],[940,394]], ic, st.offC, ORG, ORG_D, skipB);
+    o+=partPath([[940,394],[940,206],[806,206],[806,266]], ic, st.offC, ORG, ORG_D, skipB);
+    o+=partPath([[806,334],[806,394]], ie, st.offE, RED, RED_D, skipB);
+  }
+  o+=npnSym(760,300,34,806,266,806,334);
+  const tB=th(ib), tC=th(ic), tE=th(ie);
+  if(ib>0) o+=arrowH(672,300,34,BLU,BLU_D,tB,hlOf(tB),hwOf(tB));
+  if(ic>0) o+=arrowA(806,214,42,90,ORG,ORG_D,tC,hlOf(tC),hwOf(tC));
+  if(ie>0) o+=arrowA(806,344,42,90,RED,RED_D,tE,hlOf(tE),hwOf(tE));
+  o+=tt(792,254,'C','end')+tt(792,358,'E','end')+tt(720,292,'B','end');
+  o+=nameVal(634,278,'R','B',RB+' kΩ');
+  o+=nameVal(876,356,'V','CC',fmt(st.VCC,1)+' V');
+  /* 입력 상자 */
+  o+=`<rect x="540" y="344" width="52" height="40" rx="9"
+      fill="${on?'#fff0e6':'#f1ece0'}" stroke="${on?'#e8a58c':'#cbbfa6'}" stroke-width="2.5"/>`;
+  o+=`<text x="566" y="373" text-anchor="middle" font-size="24" font-weight="800"
+      fill="${on?'#c9451f':'#a89b86'}">${st.bit}</text>`;
+  o+=`<text x="600" y="358" font-size="12.5" fill="#8a7c68">베이스 입력</text>`;
+  o+=`<text x="600" y="378" font-size="12.5" fill="#5f574a"><tspan font-family="Times New Roman,serif" font-style="italic" font-size="16">V</tspan><tspan font-size="10" dy="4">B</tspan><tspan dy="-4"> = ${on?fmt(VBB(),2):'0'} V</tspan></text>`;
+  /* 전구 */
+  o+=lampSym(884,206,26,br);
+  o+=`<text x="884" y="262" text-anchor="middle" font-size="12.5" fill="#8a7c68">전구</text>`;
+  o+=`<text x="884" y="166" text-anchor="middle" font-size="14" font-weight="800"
+      fill="${on?'#c9451f':'#a89b86'}">${on?'켜짐 ('+fmt(br*100,0)+' %)':'꺼짐 (0)'}</text>`;
+
+  /* ───────── 디지털 신호 ───────── */
+  o+=box(24,446,952,238);
+  o+=`<text x="270" y="476" text-anchor="middle" font-size="14.5" font-weight="800" fill="#8a7c68">디지털 신호 — 0과 1의 흐름</text>`;
+  if(!st.playing) o+=`<text x="890" y="476" text-anchor="end" font-size="12" fill="#a89b86">▶ 시작을 누르면 이 신호가 차례로 입력된다</text>`;
+  const x0=210,x1=890,seg=(x1-x0)/PATTERN.length;
+  const ratio=Math.min(1,ICreq()/Isat());
+  const gop=st.playing?1:0.42;
+  o+=`<g opacity="${gop}">`;
+  if(st.playing){
+    o+=`<rect x="${(x0+st.bitIdx*seg).toFixed(1)}" y="496" width="${seg.toFixed(1)}" height="152"
+        fill="#e8562a" opacity="0.10"/>`;
+    o+=`<line x1="${(x0+st.bitIdx*seg+seg/2).toFixed(1)}" y1="496"
+        x2="${(x0+st.bitIdx*seg+seg/2).toFixed(1)}" y2="648"
+        stroke="#c9451f" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  }
+  const step=(yLow,yHigh,color)=>{
+    let d='';
+    for(let i=0;i<PATTERN.length;i++){
+      const y=PATTERN[i]?yHigh:yLow, xa=x0+i*seg, xb=xa+seg;
+      d+=(i?' L ':'M ')+xa.toFixed(1)+' '+y.toFixed(1)+' L '+xb.toFixed(1)+' '+y.toFixed(1);
+    }
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="3.4" stroke-linejoin="round"/>`;
+  };
+  for(let i=0;i<=PATTERN.length;i++)
+    o+=`<line x1="${(x0+i*seg).toFixed(1)}" y1="500" x2="${(x0+i*seg).toFixed(1)}" y2="644"
+        stroke="#f0e9da" stroke-width="1"/>`;
+  o+=`<text x="44" y="498" font-size="12.5" font-weight="700" fill="#5f574a">입력 — 베이스 전압</text>`;
+  o+=`<text x="202" y="511" text-anchor="end" font-size="11" fill="#8a7c68">1</text>`;
+  o+=`<text x="202" y="551" text-anchor="end" font-size="11" fill="#8a7c68">0</text>`;
+  o+=step(546,506,BLU);
+  for(let i=0;i<PATTERN.length;i++)
+    o+=`<text x="${(x0+(i+0.5)*seg).toFixed(1)}" y="572" text-anchor="middle" font-size="14"
+        font-weight="800" fill="${PATTERN[i]?BLU_D:'#a89b86'}">${PATTERN[i]}</text>`;
+  o+=`<text x="44" y="588" font-size="12.5" font-weight="700" fill="#5f574a">출력 — 컬렉터 전류</text>`;
+  o+=`<text x="202" y="601" text-anchor="end" font-size="11" fill="#8a7c68">켜짐</text>`;
+  o+=`<text x="202" y="641" text-anchor="end" font-size="11" fill="#8a7c68">꺼짐</text>`;
+  if(st.showSat){
+    o+=`<line x1="${x0}" y1="596" x2="${x1}" y2="596" stroke="${RED_D}" stroke-width="1.4" stroke-dasharray="6 4"/>`;
+    o+=`<text x="${x1}" y="590" text-anchor="end" font-size="10.5" fill="${RED_D}"
+        paint-order="stroke" stroke="#fbf8f1" stroke-width="3">포화(완전히 켜짐) = ${fmt(Isat(),1)} mA</text>`;
+  }
+  o+=step(636,636-40*ratio,ORG);
+  o+=`</g>`;
+  o+=`<text x="500" y="670" text-anchor="middle" font-size="13" fill="#6b6152">트랜지스터 하나가 <tspan font-weight="800" fill="#b83c17">0과 1</tspan>을 만든다. 이런 스위치 수백억 개를 한 칩에 모으면 컴퓨터의 연산 회로가 된다.</text>`;
+  return o;
+}
+
+/* ══════════════════════════════════════════════════════
+   그리기
+   ══════════════════════════════════════════════════════ */
+function render(){
+  stage.innerHTML = st.mode==='amp'
+    ? structSVG()+circuitAmp()+
+      `<line x1="26" y1="322" x2="974" y2="322" stroke="#efe8d9" stroke-width="2"/>`+
+      graphsAmp()
+    : switchSVG();
+  updatePanel();
+}
+
+function updatePanel(){
+  const amp = st.mode==='amp';
+  $('ampOnly').style.display = amp?'':'none';
+  $('swOnly').style.display  = amp?'none':'';
+  $('wOv').style.display     = amp?'':'none';
+  $('vIB').textContent   = st.IB+' μA';
+  $('vBeta').textContent = st.beta;
+  $('vVcc').textContent  = fmt(st.VCC,1)+' V';
+  $('vAmp').textContent  = st.AMP+' μA';
+  document.querySelectorAll('#seg .segbtn').forEach(b=>
+    b.classList.toggle('on', +b.dataset.b===st.bit));
+  $('play').textContent = st.playing?'⏸ 멈춤':'▶ 시작';
+
+  const c1=$('calc'), c2=$('calc2');
+  const ireq=ICreq(), ic=ICdc(), sat=satQ();
+
+  if(amp){
+    $('h2a').textContent='동작점 계산';
+    $('h2b').textContent='증폭 결과';
+    c1.className='calc'+(sat?' bad':'');
+    c1.innerHTML=
+      `<div class="eq"><i>I</i><sub>C</sub> = <i>β</i><i>I</i><sub>B</sub> = ${fmtI(ic)} mA</div>
+       <div class="st">= ${st.beta} × ${st.IB}&nbsp;μA = ${st.beta} × ${fmt(IBmA(),3)}&nbsp;mA
+         = <b>${fmtI(ireq)}&nbsp;mA</b><br>
+         <span class="sym">I</span><sub>E</sub> = <span class="sym">I</span><sub>B</sub> +
+         <span class="sym">I</span><sub>C</sub> = ${fmt(IBmA(),3)} + ${fmtI(ic)} =
+         <b>${fmtI(IEdc())}&nbsp;mA</b><br>
+         <span class="sym">V</span><sub>CE</sub> = <span class="sym">V</span><sub>CC</sub> −
+         <span class="sym">I</span><sub>C</sub><span class="sym">R</span><sub>C</sub>
+         = ${fmt(st.VCC,1)} − ${fmtI(ic)}×${fmt(RC,1)} = <b>${fmt(VCE(),2)}&nbsp;V</b>
+         ${sat?`<br><b>포화</b> — 회로가 낼 수 있는 최대 전류
+           <span class="sym">V</span><sub>CC</sub>/<span class="sym">R</span><sub>C</sub>
+           = ${fmt(Isat(),1)}&nbsp;mA 에 걸려 <b>${fmtI(ireq)}&nbsp;mA</b>까지 흐르지 못한다.`:''}</div>`;
+    const bReal = st.IB>0 ? ic/IBmA() : 0;
+    c2.className='calc';
+    c2.innerHTML=
+      `<div class="eq"><i>β</i> = <i>I</i><sub>C</sub>/<i>I</i><sub>B</sub> = ${fmt(bReal,0)}</div>
+       <div class="st">${fmtI(ic)}&nbsp;mA ÷ ${fmt(IBmA(),3)}&nbsp;mA = <b>${fmt(bReal,0)}</b>
+         ${sat?'(포화 때문에 설정한 '+st.beta+'보다 작다)':''}<br>
+         입력 진폭 ${st.AMP}&nbsp;μA → 출력 진폭
+         <span class="sym">β</span>Δ<span class="sym">I</span><sub>B</sub>
+         = <b>${fmt(st.beta*st.AMP/1000,2)}&nbsp;mA</b><br>
+         출력 전압 진폭 = <span class="sym">β</span>Δ<span class="sym">I</span><sub>B</sub><span class="sym">R</span><sub>C</sub>
+         = <b>${fmt(st.beta*st.AMP/1000*RC,2)}&nbsp;V</b><br>
+         전원 공급 전력 <span class="sym">P</span> = <span class="sym">V</span><sub>CC</sub><span class="sym">I</span><sub>C</sub>
+         = <b>${fmt(st.VCC*ic,1)}&nbsp;mW</b></div>`;
+    $('live').innerHTML=
+      `순간값 <span class="sym">i</span><sub>B</sub> = <b>${fmt(iBsig(),1)} μA</b> ·
+       <span class="sym">i</span><sub>C</sub> = <b>${fmtI(iCsig())} mA</b> ·
+       비 <b>${fmt(iBsig()>0?iCsig()*1000/iBsig():0,0)}</b>배`;
+    $('caption').innerHTML=
+      `<b>(가) 증폭 작용</b> — 베이스에 흘려 준 아주 작은 전류
+       <span class="fig">I</span><sub>B</sub> = ${st.IB} μA 가
+       <span class="fig">β</span> = ${st.beta} 배인
+       <span class="fig">I</span><sub>C</sub> = ${fmtI(ic)} mA 의 컬렉터 전류를 «조절»한다
+       (<span class="fig">I</span><sub>C</sub> = <span class="fig">βI</span><sub>B</sub>,
+        <span class="fig">I</span><sub>E</sub> = <span class="fig">I</span><sub>B</sub> +
+        <span class="fig">I</span><sub>C</sub> = ${fmtI(IEdc())} mA).
+       그래서 마이크의 작은 신호가 스피커를 울릴 만큼 커진다.
+       ${sat?'지금은 <b>포화</b>되어 출력 파형의 윗부분이 잘려 있다. 전원 전압을 올려야 더 커진다.'
+            :'▶ 시작을 눌러 두 그래프의 <b>모양은 같고 크기만 다른</b> 것을 확인해 보자.'}`;
+  }else{
+    const on=st.bit===1;
+    const brP = on?Math.min(1,ireq/Isat()):0;      /* 전구 밝기 (포화 대비) */
+    $('h2a').textContent='스위칭 계산';
+    $('h2b').textContent='두 스위치 비교';
+    c1.className='calc'+(on?' good':'');
+    c1.innerHTML= on
+      ? `<div class="eq">입력 1 → <i>I</i><sub>C</sub> = ${fmtI(ic)} mA</div>
+         <div class="st"><span class="sym">V</span><sub>B</sub> =
+           <span class="sym">I</span><sub>B</sub><span class="sym">R</span><sub>B</sub> +
+           <span class="sym">V</span><sub>BE</sub>
+           = ${fmt(IBmA(),3)}×${RB} + ${fmt(VBE,1)} = <b>${fmt(VBB(),2)}&nbsp;V</b><br>
+           <span class="sym">I</span><sub>C</sub> = min(<span class="sym">βI</span><sub>B</sub>,
+           <span class="sym">V</span><sub>CC</sub>/<span class="sym">R</span><sub>L</sub>)
+           = min(${fmtI(ireq)}, ${fmt(Isat(),1)}) = <b>${fmtI(ic)}&nbsp;mA</b><br>
+           전구 밝기 = <span class="sym">I</span><sub>C</sub> ÷ ${fmt(Isat(),1)}&nbsp;mA =
+           <b>${fmt(brP*100,0)}&nbsp;%</b></div>`
+      : `<div class="eq">입력 0 → <i>I</i><sub>C</sub> = 0</div>
+         <div class="st">베이스에 전압을 걸지 않으면
+           <span class="sym">I</span><sub>B</sub> = 0 이므로
+           <span class="sym">I</span><sub>C</sub> = <span class="sym">βI</span><sub>B</sub> = <b>0</b> 이다.
+           컬렉터~이미터 사이가 끊긴 것과 같아져 전구가 꺼진다.<br>
+           베이스 전류만으로 컬렉터의 큰 전류를 <b>여닫는</b> 것이 스위칭 작용이다.</div>`;
+    c2.className='calc';
+    c2.innerHTML=
+      `<div class="eq">0 과 1</div>
+       <div class="st">일반 스위치 : 손으로 눌러야 하므로 1초에 몇 번<br>
+         트랜지스터 : 전압만 바꾸면 되므로 1초에 <b>수십억 번</b><br>
+         크기도 수십 nm 이라 칩 하나에 <b>수백억 개</b>를 넣는다.<br>
+         왼쪽 스위치는 회로를 <b>완전히</b> 닫으므로 전류가
+         <span class="sym">V</span><sub>CC</sub>/<span class="sym">R</span><sub>L</sub>
+         = <b>${fmt(Isat(),1)}&nbsp;mA</b> 로 최대다.
+         트랜지스터도 <span class="sym">βI</span><sub>B</sub>를 이 값 이상으로 키우면
+         (지금 <b>${fmtI(ireq)}&nbsp;mA</b>) 같은 밝기가 된다.</div>`;
+    const icNow = on?ic:0;
+    $('live').innerHTML=
+      `입력 <b>${st.bit}</b> ·
+       <span class="sym">I</span><sub>C</sub> = <b>${fmtI(icNow)} mA</b> ·
+       전구 밝기 <b>${fmt(brP*100,0)} %</b>`;
+    $('caption').innerHTML=
+      `<b>(나) 스위칭 작용</b> — ①은 <b>손</b>으로 눌러서, ②는 베이스에 <b>전압</b>을 걸어서 회로를 잇는다.
+       ${on
+         ? `지금 입력이 <b>1</b>이므로 베이스에 <span class="fig">V</span><sub>B</sub> = ${fmt(VBB(),2)} V 가 걸려
+            <span class="fig">I</span><sub>B</sub> = ${st.IB} μA 가 흐르고, 컬렉터에는
+            <span class="fig">I</span><sub>C</sub> = <span class="fig">βI</span><sub>B</sub> = ${fmtI(ic)} mA 가 흘러 전구가 <b>켜진다</b>.`
+         : `지금 입력이 <b>0</b>이므로 <span class="fig">V</span><sub>B</sub> = 0 V,
+            <span class="fig">I</span><sub>B</sub> = 0 이어서
+            <span class="fig">I</span><sub>C</sub> = <span class="fig">βI</span><sub>B</sub> = 0 이 되고, 전구가 <b>꺼진다</b>.`}
+       이 «켜짐 = 1, 꺼짐 = 0»이 컴퓨터가 다루는 <b>이진법 신호</b>다.
+       ▶ 시작을 누르면 8비트 신호가 차례로 입력되는 모습을 볼 수 있다.`;
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   애니메이션
+   ══════════════════════════════════════════════════════ */
+let last=0;
+function loop(ts){
+  if(!st.playing){ last=0; return; }
+  if(!last) last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){ requestAnimationFrame(loop); return; }   /* 0으로 나누기 방지 */
+  st.t+=dt;
+  if(st.mode==='amp'){
+    st.ph+=2*Math.PI*FREQ*dt;
+    if(st.ph>1e6) st.ph=st.ph%(4*Math.PI);
+  }else{
+    st.bitT+=dt;
+    while(st.bitT>=BITDUR){
+      st.bitT-=BITDUR;
+      st.bitIdx=(st.bitIdx+1)%PATTERN.length;
+      st.bit=PATTERN[st.bitIdx];
+    }
+  }
+  st.offB+=spd(nowIB())*dt;
+  st.offC+=spd(nowIC())*dt;
+  st.offE+=spd(nowIE())*dt;
+  if(st.bit===1) st.offH+=spd(Isat())*dt;
+  render();
+  if(st.playing) requestAnimationFrame(loop);
+}
+function start(){ if(!st.playing){ st.playing=true; last=0; requestAnimationFrame(loop); } }
+function stop(){ st.playing=false; last=0; }
+
+function resetAll(){
+  stop(); st.t=0; st.ph=0; st.offB=0; st.offC=0; st.offE=0; st.offH=0;
+  st.bitIdx=0; st.bitT=0; st.bit=PATTERN[0];
+  render();
+}
+
+/* ══════════════════════════════════════════════════════
+   이벤트
+   ══════════════════════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); st.mode=t.dataset.mode; stop(); render();
+  };
+});
+document.querySelectorAll('#seg .segbtn').forEach(b=>{
+  b.onclick=()=>{ stop(); st.bit=+b.dataset.b; render(); };
+});
+$('sIB').oninput  =e=>{ st.IB=+e.target.value;   render(); };
+$('sBeta').oninput=e=>{ st.beta=+e.target.value; render(); };
+$('sVcc').oninput =e=>{ st.VCC=+e.target.value;  render(); };
+$('sAmp').oninput =e=>{ st.AMP=+e.target.value;  render(); };
+$('play').onclick =()=>{ if(st.playing){ stop(); render(); } else start(); };
+$('reset').onclick=resetAll;
+$('cPart').onchange=e=>{ st.part=e.target.checked; render(); };
+$('cOv').onchange  =e=>{ st.ov=e.target.checked;   render(); };
+$('cSat').onchange =e=>{ st.showSat=e.target.checked; render(); };
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const p=b.dataset.p.split(',');
+    st.IB=+p[0]; st.beta=+p[1]; st.VCC=+p[2]; st.AMP=+p[3];
+    $('sIB').value=st.IB; $('sBeta').value=st.beta;
+    $('sVcc').value=st.VCC; $('sAmp').value=st.AMP;
+    render(); start();
+  };
+});
+
+$('tagAssume').textContent =
+  `부하 저항 ${fmt(RC,1)} kΩ · 베이스 저항 ${RB} kΩ · V(BE) = ${fmt(VBE,1)} V 가정`;
+$('tagScale').textContent = '화살표 굵기·알갱이 속도 ∝ √I';
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>운동량 보존 법칙</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums}
+  .ctl.a .val{color:var(--blue-d)}
+  .ctl.b .val{color:var(--red-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.b input[type=range]{accent-color:var(--red)}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:18px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>운동량 보존 법칙</h1>
+    <p>두 물체가 충돌할 때, 충돌 전 운동량의 합과 충돌 후 운동량의 합을 비교해 보자.
+       <span class="tag">물리학 Ⅰ-1 · 32~35쪽 연계</span><span class="tag">마찰 무시</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="stick">(가) 충돌 후 한 덩어리가 될 때</button>
+        <button class="tab" data-mode="elastic">(나) 충돌 후 튕겨 나갈 때 (탄성 충돌)</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>물체 A (파란색)</h2>
+      <div class="ctl a">
+        <div class="top"><span>질량 <span class="sym">m</span><sub>1</sub></span>
+          <span class="val" id="vM1">2.0 kg</span></div>
+        <input type="range" id="sM1" min="0.5" max="4" step="0.5" value="2">
+      </div>
+      <div class="ctl a">
+        <div class="top"><span>처음 속도 <span class="sym">v</span><sub>1</sub></span>
+          <span class="val" id="vV1">2.0 m/s</span></div>
+        <input type="range" id="sV1" min="0" max="4" step="0.5" value="2">
+      </div>
+
+      <h2>물체 B (빨간색)</h2>
+      <div class="ctl b">
+        <div class="top"><span>질량 <span class="sym">m</span><sub>2</sub></span>
+          <span class="val" id="vM2">1.0 kg</span></div>
+        <input type="range" id="sM2" min="0.5" max="4" step="0.5" value="1">
+      </div>
+      <div class="ctl b">
+        <div class="top"><span>처음 속도 <span class="sym">v</span><sub>2</sub></span>
+          <span class="val" id="vV2">0.0 m/s</span></div>
+        <input type="range" id="sV2" min="-3" max="3" step="0.5" value="0">
+      </div>
+
+      <h2>운동량 계산</h2>
+      <div class="calc" id="calc"></div>
+
+      <div class="btnrow">
+        <button class="b pri" id="play">▶ 충돌시키기</button>
+        <button class="b" id="reset">↺ 처음으로</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="cBars" checked> 운동량 막대 보기</label>
+      <label class="chk"><input type="checkbox" id="cVal" checked> 속도 수치 보기</label>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets">
+        <button class="preset" data-p="stick,2,2,1,0">(가) 정지한 물체에 <b>합체</b></button>
+        <button class="preset" data-p="stick,2,2,2,-2">(가) 정면충돌 후 <b>정지</b></button>
+        <button class="preset" data-p="elastic,1,2,1,0">(나) <b>같은 질량</b> — 속도 교환 (컬링)</button>
+        <button class="preset" data-p="elastic,4,1.5,1,0">(나) 무거운 A가 가벼운 B에 충돌</button>
+        <button class="preset" data-p="elastic,1,3,4,0">(나) 가벼운 A가 무거운 B에 충돌</button>
+      </div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        2 kg인 A가 2 m/s로 달려와 정지한 1 kg인 B와 충돌한 뒤 한 덩어리가 되었다.
+        충돌 후 속도는?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">운동량 보존: <span class="sym">m</span><sub>1</sub><span class="sym">v</span><sub>1</sub> + <span class="sym">m</span><sub>2</sub><span class="sym">v</span><sub>2</sub> = (<span class="sym">m</span><sub>1</sub>+<span class="sym">m</span><sub>2</sub>)<span class="sym">v</span> 에서
+          2×2 + 1×0 = 3×<span class="sym">v</span>, 따라서 <span class="sym">v</span> = <b>4/3 ≈ 1.3 m/s</b>.
+          방향은 A가 움직이던 방향과 같다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        (나)에서 <b>질량이 같은</b> 두 물체가 충돌하면(하나는 정지) 어떤 일이 일어나는가?
+        컬링 경기에서 이 현상을 본 적이 있는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">두 물체의 <b>속도가 서로 교환</b>된다. 움직이던 A는 그 자리에 멈추고,
+          정지해 있던 B가 A의 속도로 튀어 나간다. 컬링에서 스톤 B로 상대 스톤 A를 맞히면
+          B는 멈추고 A가 밀려나는 것이 바로 이 경우이다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        같은 크기의 운동량을 가진 두 물체가 정면충돌 후 한 덩어리가 되면 어떻게 되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">운동량의 합이 0이므로 한 덩어리가 된 물체는 <b>그 자리에 정지</b>한다.
+          운동량은 크기와 방향을 모두 가진 물리량이어서, 반대 방향의 운동량은 서로 상쇄된다.
+          (가) 탭에서 2 kg·2 m/s ↔ 2 kg·−2 m/s로 확인해 보자.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        무거운 물체(4 kg)가 가벼운 정지 물체(1 kg)와 탄성 충돌하면 충돌 후 두 물체는 각각 어느 방향으로 움직일까?
+        반대로 가벼운 물체가 무거운 물체에 충돌하면?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">무거운 물체가 충돌하면 <b>둘 다 앞으로</b> 나아간다(무거운 쪽은 느려지고, 가벼운 쪽은 빠르게 튕겨 나감).
+          가벼운 물체가 무거운 물체에 충돌하면 가벼운 물체는 <b>뒤로 튕겨 나오고</b> 무거운 물체는 천천히 앞으로 밀린다.
+          어느 경우든 운동량의 합은 충돌 전과 같다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        충돌 과정에서 A가 B에 주는 힘과 B가 A에 주는 힘은 어떤 관계인가?
+        이것이 운동량 보존과 어떻게 연결될까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">작용 반작용 법칙에 따라 두 힘은 <b>크기가 같고 방향이 반대</b>이다.
+          같은 시간 동안 서로 주고받는 충격량(힘×시간)도 크기가 같고 방향이 반대이므로,
+          A가 잃은 운동량만큼 B가 얻는다. 그래서 두 물체의 운동량의 <b>합</b>은 변하지 않는다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">운동량 보존 법칙 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>{const v=x.toFixed(d);return v==='-0.0'?'0.0':v;};
+
+const TRACK={x0:60,x1:940,y:330,len:8};   // 8 m
+const PXM=(TRACK.x1-TRACK.x0)/TRACK.len;
+
+const st={mode:'stick', m1:2,v1:2,m2:1,v2:0,
+  bars:true, vals:true,
+  playing:false, collided:false, done:false,
+  x1:1.6, x2:5.6, u1:0, u2:0, flash:0};
+
+function radiusOf(m){ return 20+m*5.5; }
+
+/* 충돌 후 속도 */
+function outcome(){
+  const {m1,v1,m2,v2}=st;
+  if (st.mode==='stick'){
+    const v=(m1*v1+m2*v2)/(m1+m2);
+    return {u1:v,u2:v};
+  }
+  return {
+    u1:((m1-m2)*v1+2*m2*v2)/(m1+m2),
+    u2:((m2-m1)*v2+2*m1*v1)/(m1+m2)
+  };
+}
+
+function arrowH(x,y,len,color,dark,th=12,hl=20,hw=26){
+  const L=Math.abs(len); if(L<2) return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65), k=Math.max(h/hl,0.45);
+  const w=hw*k, t=th*k;
+  const x2=x+dir*(L-h), tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function ballSVG(x,m,color,dark,label){
+  const r=radiusOf(m);
+  return `<circle cx="${x}" cy="${TRACK.y-r}" r="${r}" fill="${color}" stroke="${OUT}" stroke-width="3.5"/>
+   <ellipse cx="${x-r*0.35}" cy="${TRACK.y-r-r*0.35}" rx="${r*0.28}" ry="${r*0.18}" fill="#fff" opacity=".45"/>
+   <text x="${x}" y="${TRACK.y-r+7}" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">${label}</text>
+   <text x="${x}" y="${TRACK.y-2*r-12}" text-anchor="middle" font-size="13.5" font-weight="700" fill="${dark}"
+     paint-order="stroke" stroke="#fff" stroke-width="4">${fmt(m)} kg</text>`;
+}
+
+/* 운동량 막대 패널 */
+function momentumPanel(){
+  if(!st.bars) return '';
+  const px=26;                 // 1 kg·m/s = 26px
+  const cx=500, y0=64, rowH=44;
+  const {m1,v1,m2,v2}=st;
+  const o=outcome();
+  const after=st.collided;
+  const p1b=m1*v1, p2b=m2*v2, p1a=m1*o.u1, p2a=m2*o.u2;
+  const tot=p1b+p2b;
+
+  function row(y,p1,p2,dim){
+    let s='';
+    const op=dim?0.25:1;
+    /* A 화살표: 중심선에서 왼쪽 절반, B는 이어서? 교과서식: 각각 별도 행에 표시 */
+    s+=`<g opacity="${op}">`;
+    s+=arrowH(cx-170, y, p1*px, '#2f6fd0','#1c4c96',11,18,22);
+    s+=`<text x="${cx-170+(p1>=0?-8:8)}" y="${y+5}" text-anchor="${p1>=0?'end':'start'}" font-size="13.5" font-weight="700" fill="#1c4c96">${fmt(p1)}</text>`;
+    s+=arrowH(cx+150, y, p2*px, '#d93a2b','#a52a1e',11,18,22);
+    s+=`<text x="${cx+150+(p2>=0?-8:8)}" y="${y+5}" text-anchor="${p2>=0?'end':'start'}" font-size="13.5" font-weight="700" fill="#a52a1e">${fmt(p2)}</text>`;
+    /* 합 */
+    const sumX=cx+430;
+    s+=arrowH(sumX, y, (p1+p2)*px*0.85, '#e8562a','#b83c17',11,18,22);
+    if(Math.abs(p1+p2)<0.01)
+      s+=`<text x="${sumX}" y="${y+5}" font-size="13.5" font-weight="800" fill="#b83c17">0</text>`;
+    s+=`</g>`;
+    return s;
+  }
+
+  let out=`<rect x="30" y="20" width="940" height="150" rx="12" fill="#fbf8f1" stroke="#e0d6c2"/>
+   <text x="52" y="46" font-size="14.5" font-weight="800" fill="#5f574a">운동량 (kg·m/s)</text>
+   <text x="${cx-170}" y="46" font-size="13" font-weight="700" fill="#1c4c96">A : <tspan font-family="Times New Roman,serif" font-style="italic">m</tspan><tspan font-size="10" dy="3">1</tspan><tspan dy="-3" font-family="Times New Roman,serif" font-style="italic">v</tspan><tspan font-size="10" dy="3">1</tspan></text>
+   <text x="${cx+150}" y="46" font-size="13" font-weight="700" fill="#a52a1e">B : <tspan font-family="Times New Roman,serif" font-style="italic">m</tspan><tspan font-size="10" dy="3">2</tspan><tspan dy="-3" font-family="Times New Roman,serif" font-style="italic">v</tspan><tspan font-size="10" dy="3">2</tspan></text>
+   <text x="${cx+430}" y="46" font-size="13" font-weight="700" fill="#b83c17">합</text>
+   <rect x="52" y="${y0-14}" width="72" height="24" rx="12" fill="#e4efdd" stroke="#9dbb8a"/>
+   <text x="88" y="${y0+3}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4a7038">충돌 전</text>
+   <rect x="52" y="${y0+rowH-14}" width="72" height="24" rx="12" fill="${after?'#e4efdd':'#efe9db'}" stroke="${after?'#9dbb8a':'#cfc4ae'}"/>
+   <text x="88" y="${y0+rowH+3}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${after?'#4a7038':'#a89b86'}">충돌 후</text>`;
+  /* 기준선 */
+  out+=`<line x1="${cx-170}" y1="${y0-16}" x2="${cx-170}" y2="${y0+rowH+16}" stroke="#cfc4ae" stroke-dasharray="3 4"/>
+        <line x1="${cx+150}" y1="${y0-16}" x2="${cx+150}" y2="${y0+rowH+16}" stroke="#cfc4ae" stroke-dasharray="3 4"/>
+        <line x1="${cx+430}" y1="${y0-16}" x2="${cx+430}" y2="${y0+rowH+16}" stroke="#cfc4ae" stroke-dasharray="3 4"/>`;
+  out+=row(y0, p1b, p2b, false);
+  out+=row(y0+rowH, p1a, p2a, !after);
+  /* 합이 같다 강조 */
+  out+=`<text x="${cx+430}" y="${y0+rowH+38}" text-anchor="middle" font-size="13" font-weight="800"
+     fill="${after?'#b83c17':'#a89b86'}">${after?'합이 그대로! = '+fmt(tot)+' kg·m/s':'충돌 후에도 합은? (예상해 보자)'}</text>`;
+  return out;
+}
+
+function render(){
+  const r1=radiusOf(st.m1), r2=radiusOf(st.m2);
+  const X1=TRACK.x0+st.x1*PXM, X2=TRACK.x0+st.x2*PXM;
+  const o=outcome();
+  const cv1=st.collided?st.u1:st.v1, cv2=st.collided?st.u2:st.v2;
+
+  let out=momentumPanel();
+
+  /* 트랙 */
+  out+=`<line x1="20" y1="${TRACK.y}" x2="980" y2="${TRACK.y}" stroke="#c9bda6" stroke-width="3" stroke-linecap="round"/>
+        <line x1="20" y1="${TRACK.y+6}" x2="980" y2="${TRACK.y+6}" stroke="#e6dcc8" stroke-width="2" stroke-linecap="round"/>`;
+
+  /* 합체 상태면 붙여서 그림 */
+  out+=ballSVG(X1,st.m1,'#5b8fd9','#1c4c96','A');
+  out+=ballSVG(X2,st.m2,'#e0655a','#a52a1e','B');
+
+  /* 속도 화살표 */
+  const yA=TRACK.y-2*radiusOf(st.m1)-42, yB=TRACK.y-2*radiusOf(st.m2)-42;
+  if(Math.abs(cv1)>0.02){
+    out+=arrowH(X1, yA, cv1*30,'#d93a2b','#a52a1e');
+    if(st.vals) out+=`<text x="${X1+Math.sign(cv1)*(Math.abs(cv1)*30+10)}" y="${yA+5}"
+      text-anchor="${cv1>0?'start':'end'}" font-size="14" font-weight="700" fill="#a52a1e"
+      paint-order="stroke" stroke="#fff" stroke-width="4">${fmt(cv1)} m/s</text>`;
+  }
+  if(Math.abs(cv2)>0.02){
+    out+=arrowH(X2, yB, cv2*30,'#d93a2b','#a52a1e');
+    if(st.vals) out+=`<text x="${X2+Math.sign(cv2)*(Math.abs(cv2)*30+10)}" y="${yB+5}"
+      text-anchor="${cv2>0?'start':'end'}" font-size="14" font-weight="700" fill="#a52a1e"
+      paint-order="stroke" stroke="#fff" stroke-width="4">${fmt(cv2)} m/s</text>`;
+  }
+
+  /* 충돌 플래시 */
+  if(st.flash>0){
+    const fx=(X1+X2)/2, fy=TRACK.y-Math.max(r1,r2);
+    out+=`<g opacity="${st.flash}">
+      ${[0,45,90,135].map(a=>`<line x1="${fx}" y1="${fy}" x2="${fx+Math.cos(a*Math.PI/180)*34}" y2="${fy-Math.sin(a*Math.PI/180)*34}"
+         stroke="#f2b01e" stroke-width="5" stroke-linecap="round"/>
+        <line x1="${fx}" y1="${fy}" x2="${fx-Math.cos(a*Math.PI/180)*34}" y2="${fy+Math.sin(a*Math.PI/180)*34}"
+         stroke="#f2b01e" stroke-width="5" stroke-linecap="round"/>`).join('')}
+      </g>`;
+  }
+
+  /* 상태 라벨 */
+  const phase=!st.playing&&!st.collided&&st.x1===1.6?'':
+    st.collided?'충돌 후':'충돌 전';
+  if(phase)
+    out+=`<rect x="460" y="${TRACK.y+26}" width="80" height="27" rx="13" fill="#e4efdd" stroke="#9dbb8a"/>
+     <text x="500" y="${TRACK.y+45}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4a7038">${phase}</text>`;
+
+  stage.innerHTML=out;
+
+  /* 패널 값 */
+  $('vM1').textContent=fmt(st.m1)+' kg'; $('vV1').textContent=fmt(st.v1)+' m/s';
+  $('vM2').textContent=fmt(st.m2)+' kg'; $('vV2').textContent=fmt(st.v2)+' m/s';
+
+  /* 계산식 */
+  const pB=st.m1*st.v1+st.m2*st.v2;
+  let eq,stx;
+  if(st.mode==='stick'){
+    eq=`${fmt(st.m1)}×${fmt(st.v1)} + ${fmt(st.m2)}×(${fmt(st.v2)}) = (${fmt(st.m1)}+${fmt(st.m2)})×<span class="sym">v</span>`;
+    stx=`충돌 후 공통 속도 <span class="sym">v</span> = <b>${fmt(o.u1,2)} m/s</b><br>운동량의 합 = <b>${fmt(pB,2)} kg·m/s</b> (충돌 전후 같음)`;
+  }else{
+    eq=`<span class="sym">m</span><sub>1</sub><span class="sym">v</span><sub>1</sub>+<span class="sym">m</span><sub>2</sub><span class="sym">v</span><sub>2</sub> = <span class="sym">m</span><sub>1</sub><span class="sym">v</span><sub>1</sub>&prime;+<span class="sym">m</span><sub>2</sub><span class="sym">v</span><sub>2</sub>&prime; = ${fmt(pB,2)}`;
+    stx=`충돌 후: A는 <b>${fmt(o.u1,2)} m/s</b>, B는 <b>${fmt(o.u2,2)} m/s</b><br>
+      ${fmt(st.m1)}×(${fmt(o.u1,2)}) + ${fmt(st.m2)}×(${fmt(o.u2,2)}) = <b>${fmt(st.m1*o.u1+st.m2*o.u2,2)} kg·m/s</b> ✓`;
+  }
+  $('calc').innerHTML=`<div class="eq">${eq}</div><div class="st">${stx}</div>`;
+
+  /* 라이브 */
+  const closing=st.v1-st.v2;
+  $('live').innerHTML = st.collided
+    ? `충돌 완료! 운동량의 합 <b>${fmt(pB,2)} kg·m/s</b> 는 변하지 않았다.`
+    : closing<=0
+      ? `⚠ A가 B를 따라잡지 못해 <b>충돌하지 않는다</b>. 속도를 조절해 보자.`
+      : `«충돌시키기»를 누르면 A와 B가 충돌한다. 충돌 후 운동량의 합을 예상해 보자.`;
+
+  $('caption').innerHTML = st.mode==='stick'
+    ? `<b>(가)</b> 충돌 후 한 덩어리가 되어도 두 물체의 <b>운동량의 합</b>은 변하지 않는다.
+       <span class="fig">m</span><sub>1</sub><span class="fig">v</span><sub>1</sub>+<span class="fig">m</span><sub>2</sub><span class="fig">v</span><sub>2</sub>
+       = (<span class="fig">m</span><sub>1</sub>+<span class="fig">m</span><sub>2</sub>)<span class="fig">v</span>`
+    : `<b>(나)</b> 충돌 후 두 물체가 각각 튕겨 나가도 <b>운동량의 합</b>은 충돌 전과 같다.
+       외부에서 작용하는 알짜힘이 0이면 계의 전체 운동량은 항상 보존된다.`;
+}
+
+/* ═════ 애니메이션 ═════ */
+let last=0;
+function loop(ts){
+  if(!st.playing){last=0;return;}
+  if(!last)last=ts;
+  const dt=Math.min(0.04,(ts-last)/1000); last=ts;
+
+  const v1=st.collided?st.u1:st.v1, v2=st.collided?st.u2:st.v2;
+  st.x1+=v1*dt; st.x2+=v2*dt;
+  if(st.flash>0) st.flash=Math.max(0,st.flash-dt*2.5);
+
+  /* 충돌 판정 */
+  const rm1=radiusOf(st.m1)/PXM, rm2=radiusOf(st.m2)/PXM;
+  if(!st.collided && st.x2-st.x1<=rm1+rm2 && v1>v2){
+    const o=outcome();
+    st.u1=o.u1; st.u2=o.u2; st.collided=true; st.flash=1;
+    /* 겹침 보정 */
+    const overlap=rm1+rm2-(st.x2-st.x1);
+    st.x1-=overlap/2; st.x2+=overlap/2;
+    if(st.mode==='stick'){ const mid=(st.x1+st.x2)/2; st.x1=mid-rm1; st.x2=mid+rm2; }
+  }
+  /* 끝 도달 */
+  if(st.x1<rm1||st.x2>TRACK.len-rm2*0.5||st.x1>TRACK.len||st.x2<0){
+    st.playing=false; st.done=true; $('play').textContent='▶ 충돌시키기';
+  }
+  /* 충돌 후 한참 지나면 정지 */
+  if(st.collided && Math.abs(st.u1)<0.02 && Math.abs(st.u2)<0.02 && st.flash===0){
+    st.playing=false; st.done=true; $('play').textContent='▶ 충돌시키기';
+  }
+  render();
+  if(st.playing)requestAnimationFrame(loop);
+}
+function stop(){st.playing=false;last=0;$('play').textContent='▶ 충돌시키기';}
+function resetMotion(){
+  stop(); st.collided=false; st.done=false; st.flash=0;
+  st.x1=1.6; st.x2=5.6; render();
+}
+
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); st.mode=t.dataset.mode; resetMotion();
+  };
+});
+$('sM1').oninput=e=>{st.m1=+e.target.value;resetMotion();};
+$('sV1').oninput=e=>{st.v1=+e.target.value;resetMotion();};
+$('sM2').oninput=e=>{st.m2=+e.target.value;resetMotion();};
+$('sV2').oninput=e=>{st.v2=+e.target.value;resetMotion();};
+$('cBars').onchange=e=>{st.bars=e.target.checked;render();};
+$('cVal').onchange=e=>{st.vals=e.target.checked;render();};
+$('play').onclick=()=>{
+  if(st.playing){stop();render();return;}
+  if(st.done||st.collided)resetMotion();
+  if(st.v1-st.v2<=0){render();return;}
+  st.playing=true;$('play').textContent='⏸ 멈춤';
+  requestAnimationFrame(loop);
+};
+$('reset').onclick=resetMotion;
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const [mode,m1,v1,m2,v2]=b.dataset.p.split(',');
+    st.mode=mode; st.m1=+m1; st.v1=+v1; st.m2=+m2; st.v2=+v2;
+    $('sM1').value=m1;$('sV1').value=v1;$('sM2').value=m2;$('sV2').value=v2;
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.mode===mode));
+    resetMotion();
+  };
+});
+resetMotion();
+</script>
+</body>
+</html>

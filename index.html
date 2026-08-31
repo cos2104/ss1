@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>물리학 탐구 시뮬레이션 모음</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:26px 18px 70px;}
+  .wrap{max-width:1200px;margin:0 auto}
+
+  header.hd{margin-bottom:10px}
+  header.hd h1{font-size:31px;margin:0 0 6px;letter-spacing:-.02em;
+    border-left:8px solid var(--orange); padding-left:14px;}
+  header.hd p{margin:0 0 0 22px;color:var(--muted);font-size:14.5px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+
+  /* 교과서 구분 */
+  .book{margin-top:38px}
+  .book > h2{font-size:22px;margin:0 0 3px;letter-spacing:-.02em;display:flex;align-items:center;gap:11px}
+  .book > h2 .bk{display:inline-flex;align-items:center;justify-content:center;
+    padding:3px 12px;border-radius:9px;color:#fff;font-size:14px;font-weight:800;flex:none}
+  .book.b1 .bk{background:#c9451f}
+  .book.b2 .bk{background:#1c6e5f}
+  .book.b3 .bk{background:#4c4c96}
+  .book > p.sub{margin:0 0 4px 4px;font-size:13px;color:var(--muted)}
+
+  .unit{margin-top:20px}
+  .unit > h3{font-size:15.5px;margin:0 0 10px;color:#6b6152;letter-spacing:-.01em;
+    padding-bottom:6px;border-bottom:2px solid #ece3d0;display:flex;align-items:baseline;gap:8px}
+  .unit > h3 .rm{color:var(--accent);font-weight:800}
+  .unit > h3 .cnt{margin-left:auto;font-size:12px;color:#a89b86;font-weight:400}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:13px}
+  a.simcard{display:block;text-decoration:none;color:inherit;
+    background:var(--card);border:1px solid var(--line);border-radius:13px;
+    box-shadow:0 2px 0 #efe8d9;padding:13px 15px 30px;transition:.15s;position:relative}
+  a.simcard:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(90,70,40,.13);border-color:#d8c8a8}
+  .simcard .tt{font-size:15px;font-weight:800;letter-spacing:-.02em;margin:0 0 3px;
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .simcard .pg{font-size:11.5px;color:#a3906f;margin-bottom:6px}
+  .simcard .ds{font-size:12.7px;color:#6b6152;line-height:1.55}
+  .badge{font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 7px;flex:none}
+  .badge.new{background:#fdece5;color:var(--accent);border:1px solid #f0cdb9}
+  .badge.old{background:#eef2e6;color:#5f7a3c;border:1px solid #d5dfc2}
+  .simcard .go{position:absolute;right:13px;bottom:9px;font-size:12px;color:#c9b58e}
+  .simcard:hover .go{color:var(--accent)}
+
+  .note{margin-top:42px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9;padding:20px 24px}
+  .note h2{font-size:17px;margin:0 0 10px}
+  .note h2::before{content:"안내";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .note p{font-size:14px;color:#5a5245;margin:8px 0}
+  .note ul{margin:6px 0 4px;padding-left:20px}
+  .note li{font-size:13.5px;color:#5a5245;margin:4px 0}
+  .note b{color:var(--accent)}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2px 26px}
+  .foot{margin-top:30px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>물리학 탐구 시뮬레이션 모음</h1>
+    <p>교과서의 그림 자료를 학생이 직접 조작할 수 있게 만든 디지털 학습 자료 <b>41종</b>
+      <span class="tag">비상교육 고등학교 교과서 3종 연계</span>
+      <span class="tag">카드를 누르면 열립니다</span></p>
+  </header>
+
+  <!-- ═══════════════ 물리학 ═══════════════ -->
+  <section class="book b1">
+    <h2><span class="bk">물리학</span></h2>
+    <p class="sub">공통 심화 과목 · 힘과 에너지 / 전기와 자기 / 빛과 물질</p>
+
+    <div class="unit">
+      <h3><span class="rm">Ⅰ</span> 힘과 에너지 <span class="cnt">9종</span></h3>
+      <div class="grid">
+        <a class="simcard" href="두힘의 합성과 알짜힘.html">
+          <div class="tt">두 힘의 합성과 알짜힘 <span class="badge old">기존</span></div>
+          <div class="pg">16쪽 · 그림 Ⅰ-1</div>
+          <div class="ds">같은 방향·반대 방향으로 미는 두 힘을 조절하며 알짜힘과 힘의 평형을 탐구</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="문의 돌림힘.html">
+          <div class="tt">돌림힘 <span class="badge new">새로 제작</span></div>
+          <div class="pg">17~18쪽 · 그림 Ⅰ-2~5</div>
+          <div class="ds">문을 미는 거리·힘·각도로 τ = rF sinθ 를 탐구하고, 지레의 평형까지</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="돌림힘 평형.html">
+          <div class="tt">역학적 평형과 안정성 <span class="badge new">새로 제작</span></div>
+          <div class="pg">19~21쪽 · 그림 Ⅰ-10</div>
+          <div class="ds">선반의 힘·돌림힘 평형(수치 가리기 가능)과 무게 중심으로 보는 구조물의 안정성</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="힘, 질량, 가속도 관계.html">
+          <div class="tt">힘·질량·가속도의 관계 <span class="badge new">새로 제작</span></div>
+          <div class="pg">24~25쪽 · 핵심 탐구</div>
+          <div class="ds">v–t, a–F, a–m 세 그래프에 측정점을 쌓아 a = F/m 을 실험으로 확인</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="등가속도 운동 분석.html">
+          <div class="tt">등가속도 운동 분석 <span class="badge new">신규</span></div>
+          <div class="pg">22~29쪽 · 핵심 탐구</div>
+          <div class="ds">빗면 수레의 0.2초 간격 위치·속도 그래프와 자동차 제동·안전거리</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="작용 반작용.html">
+          <div class="tt">작용 반작용 법칙 <span class="badge new">신규</span></div>
+          <div class="pg">30~31쪽 · 그림 Ⅰ-18</div>
+          <div class="ds">서로 미는 두 학생 — 왜 두 힘이 상쇄되지 않고 가벼운 쪽이 더 빨리 밀릴까</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="운동량 보존 법칙.html">
+          <div class="tt">운동량 보존 법칙 <span class="badge new">신규</span></div>
+          <div class="pg">32~35쪽 · 그림 Ⅰ-21</div>
+          <div class="ds">두 물체의 충돌(합체·탄성)을 운동량 막대와 함께 — 컬링의 속도 교환도</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="역학적 에너지 보존.html">
+          <div class="tt">역학적 에너지 보존 <span class="badge new">신규</span></div>
+          <div class="pg">42~47쪽 · 그림 Ⅰ-29</div>
+          <div class="ds">낙하하는 사과와 롤러코스터의 위치↔운동 에너지 전환을 막대그래프로</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="열기관과 열효율.html">
+          <div class="tt">열기관과 열효율 <span class="badge new">신규</span></div>
+          <div class="pg">54~57쪽 · 그림 Ⅰ-39</div>
+          <div class="ds">고열원→열기관→저열원 에너지 흐름 — 영구 기관이 불가능한 까닭</div>
+          <div class="go">열기 →</div></a>
+      </div>
+    </div>
+
+    <div class="unit">
+      <h3><span class="rm">Ⅱ</span> 전기와 자기 <span class="cnt">6종</span></h3>
+      <div class="grid">
+        <a class="simcard" href="전기력과 전기장.html">
+          <div class="tt">전기력과 전기장 <span class="badge new">신규</span></div>
+          <div class="pg">72~75쪽 · 그림 Ⅱ-2</div>
+          <div class="ds">쿨롱 법칙과 전기력선 — 시험 전하를 드래그하며 힘의 방향 확인</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="저항의 직렬 병렬연결.html">
+          <div class="tt">저항의 직렬·병렬연결 <span class="badge new">신규</span></div>
+          <div class="pg">77~81쪽</div>
+          <div class="ds">전하 알갱이의 흐름으로 보는 직렬(전류 같음)·병렬(전압 같음) 회로</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="축전기의 충전과 방전.html">
+          <div class="tt">축전기의 충전과 방전 <span class="badge new">신규</span></div>
+          <div class="pg">82~85쪽 · 그림 Ⅱ-10</div>
+          <div class="ds">RC 회로의 충·방전 곡선과 시간 상수 τ = RC, 극판에 쌓이는 전하</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="물질의 자성.html">
+          <div class="tt">물질의 자성과 자기 구역 <span class="badge new">신규</span></div>
+          <div class="pg">92~97쪽 · 그림 Ⅱ-14</div>
+          <div class="ds">강자성·상자성·반자성체의 자기 구역 변화와 잔류 자화(히스테리시스)</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="전류에 의한 자기장.html">
+          <div class="tt">전류에 의한 자기장 <span class="badge new">신규</span></div>
+          <div class="pg">98~99쪽 · 그림 Ⅱ-20~22</div>
+          <div class="ds">직선·원형 도선과 솔레노이드의 자기력선, 나침반, 오른손 규칙</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="전자기 유도.html">
+          <div class="tt">전자기 유도 <span class="badge new">신규</span></div>
+          <div class="pg">104~107쪽 · 그림 Ⅱ-26</div>
+          <div class="ds">자석을 코일에 넣고 빼며 검류계·자기 선속 그래프로 유도 전류 관찰</div>
+          <div class="go">열기 →</div></a>
+      </div>
+    </div>
+
+    <div class="unit">
+      <h3><span class="rm">Ⅲ</span> 빛과 물질 <span class="cnt">9종</span></h3>
+      <div class="grid">
+        <a class="simcard" href="빛의 간섭.html">
+          <div class="tt">빛의 간섭 (이중 슬릿) <span class="badge new">신규</span></div>
+          <div class="pg">124~129쪽 · 그림 Ⅲ-3~5</div>
+          <div class="ds">파장·슬릿 간격에 따른 간섭무늬와 P점을 드래그하며 보는 경로차</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="전반사와 광섬유.html">
+          <div class="tt">전반사와 광섬유 <span class="badge new">신규</span></div>
+          <div class="pg">물리학 130~135쪽 · 전자기 78~79쪽</div>
+          <div class="ds">스넬 법칙과 임계각 — 밀에서 소로 갈 때만 전반사가 일어난다. 광섬유 원리까지</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="볼록 렌즈의 상.html">
+          <div class="tt">볼록 렌즈에 의한 상 <span class="badge new">신규</span></div>
+          <div class="pg">130~135쪽 · 그림 Ⅲ-11~12</div>
+          <div class="ds">물체를 드래그하며 광선 추적 — 카메라·프로젝터·돋보기의 원리</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="광전 효과.html">
+          <div class="tt">광전 효과 <span class="badge new">신규</span></div>
+          <div class="pg">136쪽 · 그림 Ⅲ-15</div>
+          <div class="ds">진동수·세기·금속을 바꾸며 광전자 방출 조건과 E<sub>k</sub>–f 그래프 탐구</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="보어 원자 모형과 수소 스펙트럼.html">
+          <div class="tt">보어 원자 모형과 스펙트럼 <span class="badge new">신규</span></div>
+          <div class="pg">148~153쪽 · 그림 Ⅲ-26~27</div>
+          <div class="ds">전자를 궤도 사이로 전이시키며 광자 방출·흡수와 수소 선 스펙트럼</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="pn 접합 다이오드.html">
+          <div class="tt">p-n 접합 다이오드 <span class="badge new">신규</span></div>
+          <div class="pg">154~159쪽 · 그림 Ⅲ-33~36</div>
+          <div class="ds">순방향·역방향에서 공핍층 두께가 달라지는 과정과 전압-전류 곡선</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="에너지띠와 반도체.html">
+          <div class="tt">에너지띠와 도체·부도체·반도체 <span class="badge new">신규</span></div>
+          <div class="pg">154~157쪽 · 그림 Ⅲ-30~34</div>
+          <div class="ds">띠 간격이 결정하는 전기 전도성과 도핑으로 새 준위를 만드는 과정</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="시간 팽창과 빛 시계.html">
+          <div class="tt">시간 팽창과 빛 시계 <span class="badge new">신규</span></div>
+          <div class="pg">160~165쪽 · 그림 Ⅲ-41</div>
+          <div class="ds">기차 안·밖 관찰자의 빛 시계 비교 — 광속 불변이 만드는 시간 팽창</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="길이 수축과 동시성.html">
+          <div class="tt">길이 수축과 동시성 <span class="badge new">신규</span></div>
+          <div class="pg">163~165쪽 · 그림 Ⅲ-42</div>
+          <div class="ds">달리는 기차는 짧아 보인다 — «동시»라는 말조차 관찰자마다 다르다</div>
+          <div class="go">열기 →</div></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ 역학과 에너지 ═══════════════ -->
+  <section class="book b2">
+    <h2><span class="bk">역학과 에너지</span></h2>
+    <p class="sub">진로 선택 과목 · 시공간과 운동 / 열과 에너지 / 탄성파와 소리</p>
+    <div class="unit">
+      <h3><span class="rm">＊</span> 전 단원 <span class="cnt">9종</span></h3>
+      <div class="grid">
+        <a class="simcard" href="포물선 운동.html">
+          <div class="tt">포물선 운동 <span class="badge new">신규</span></div>
+          <div class="pg">18~21쪽 · 그림 Ⅰ-9</div>
+          <div class="ds">속도를 수평·연직 성분으로 분해 — 45°에서 사거리가 최대인 까닭</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="등속 원운동과 구심력.html">
+          <div class="tt">등속 원운동과 구심력 <span class="badge new">신규</span></div>
+          <div class="pg">22~25쪽 · 그림 Ⅰ-12~16</div>
+          <div class="ds">속도는 접선·구심력은 중심 방향 — 줄을 놓으면 어느 쪽으로 날아갈까</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="케플러 법칙과 인공위성.html">
+          <div class="tt">케플러 법칙과 인공위성 <span class="badge new">신규</span></div>
+          <div class="pg">26~31쪽 · 그림 Ⅰ-17~21</div>
+          <div class="ds">타원 궤도의 면적 속도 일정, T²∝a³, 정지 궤도와 탈출 속도 계산</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="열역학 과정과 PV 그래프.html">
+          <div class="tt">열역학 과정과 P-V 그래프 <span class="badge new">신규</span></div>
+          <div class="pg">64~67쪽 · 그림 Ⅱ-13~14</div>
+          <div class="ds">등압·등적·등온·단열 네 과정과 ΔU = Q − W 를 막대로 시각화</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="이상 기체 법칙.html">
+          <div class="tt">이상 기체 법칙과 분자 운동 <span class="badge new">신규</span></div>
+          <div class="pg">58~63쪽 · 그림 Ⅱ-11</div>
+          <div class="ds">보일·샤를·게이뤼삭 세 법칙이 모두 PV = nRT 하나에서 나옴을 확인</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="엔트로피와 열의 방향.html">
+          <div class="tt">엔트로피와 열의 방향 <span class="badge new">신규</span></div>
+          <div class="pg">72~77쪽 · 그림 Ⅱ-21~23</div>
+          <div class="ds">기체는 왜 저절로 퍼지기만 할까 — 경우의 수로 보는 비가역 과정</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="단진동.html">
+          <div class="tt">단진동 <span class="badge new">신규</span></div>
+          <div class="pg">88~91쪽 · 그림 Ⅲ-1~5</div>
+          <div class="ds">용수철 진자의 복원력과 에너지 전환 — 주기가 진폭과 무관한 까닭</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="도플러 효과.html">
+          <div class="tt">도플러 효과 <span class="badge new">신규</span></div>
+          <div class="pg">98~103쪽 · 그림 Ⅲ-11~13</div>
+          <div class="ds">움직이는 음원의 파면이 앞은 촘촘, 뒤는 성겨지는 모습과 충격파</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="정상파와 악기.html">
+          <div class="tt">정상파와 악기 <span class="badge new">신규</span></div>
+          <div class="pg">108~113쪽 · 그림 Ⅲ-20~24</div>
+          <div class="ds">현·열린 관·막힌 관의 정상파와 마디·배 — 막힌 관에 홀수 배진동만 있는 까닭</div>
+          <div class="go">열기 →</div></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ 전자기와 양자 ═══════════════ -->
+  <section class="book b3">
+    <h2><span class="bk">전자기와 양자</span></h2>
+    <p class="sub">진로 선택 과목 · 전자기적 상호작용 / 빛과 정보 통신 / 양자와 미시 세계</p>
+    <div class="unit">
+      <h3><span class="rm">＊</span> 전 단원 <span class="cnt">8종</span></h3>
+      <div class="grid">
+        <a class="simcard" href="등전위면과 전기장.html">
+          <div class="tt">등전위면과 전기장 <span class="badge new">신규</span></div>
+          <div class="pg">12~15쪽 · 그림 Ⅰ-2~4</div>
+          <div class="ds">전기력선과 등전위면이 언제나 수직임을 확인 — 등전위면 위의 일은 0</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="트랜지스터의 증폭 작용.html">
+          <div class="tt">트랜지스터의 증폭 작용 <span class="badge new">신규</span></div>
+          <div class="pg">38~43쪽 · 그림 Ⅰ-37~40</div>
+          <div class="ds">작은 베이스 전류가 큰 컬렉터 전류를 «조절»한다 — 증폭과 스위칭</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="로런츠 힘과 사이클로트론.html">
+          <div class="tt">로런츠 힘과 사이클로트론 <span class="badge new">신규</span></div>
+          <div class="pg">24~27쪽 · 그림 Ⅰ-15~19</div>
+          <div class="ds">자기장 속 대전 입자의 원운동 — 주기가 속력과 무관한 까닭과 가속 원리</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="렌즈의 수차와 광학 기기.html">
+          <div class="tt">렌즈의 수차와 광학 기기 <span class="badge new">신규</span></div>
+          <div class="pg">62~65쪽 · 그림 Ⅱ-11~13</div>
+          <div class="ds">구면 수차·색수차로 상이 흐려지는 까닭과 망원경·현미경의 광선 추적</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="편광.html">
+          <div class="tt">빛의 편광 <span class="badge new">신규</span></div>
+          <div class="pg">66~71쪽 · 그림 Ⅱ-14~16</div>
+          <div class="ds">말뤼스 법칙 I = I₀cos²θ — 교차된 편광판 사이에 한 장을 더 끼우면?</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="전자의 이중 슬릿 실험.html">
+          <div class="tt">전자의 이중 슬릿 실험 <span class="badge new">신규</span></div>
+          <div class="pg">92~97쪽 · 그림 Ⅲ-2~3</div>
+          <div class="ds">전자를 한 개씩 쏘아 간섭무늬가 쌓이는 과정 — 관측하면 무늬가 사라진다</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="양자 중첩과 얽힘.html">
+          <div class="tt">양자 중첩과 얽힘 <span class="badge new">신규</span></div>
+          <div class="pg">98~101쪽 · 그림 Ⅲ-5~9</div>
+          <div class="ds">측정 전 중첩과 측정 순간의 결정, 얽힌 두 입자와 양자 암호</div>
+          <div class="go">열기 →</div></a>
+        <a class="simcard" href="터널 효과.html">
+          <div class="tt">터널 효과 <span class="badge new">신규</span></div>
+          <div class="pg">102~105쪽 · 그림 Ⅲ-13~14</div>
+          <div class="ds">장벽 안에서 지수적으로 줄어드는 파동 함수와 주사 터널링 현미경(STM)</div>
+          <div class="go">열기 →</div></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ 안내 ═══════════════ -->
+  <section class="note">
+    <h2>사용 안내와 제작 원칙</h2>
+    <p><b>모두 파일 하나로 완결됩니다.</b> 인터넷 연결이나 별도 프로그램 없이 브라우저로 열기만 하면 작동하므로,
+      USB에 담아 가거나 학급 홈페이지에 그대로 올려 쓸 수 있습니다.</p>
+    <div class="cols">
+      <ul>
+        <li><b>조작</b> — 슬라이더·버튼·드래그로 변수를 바꾸면 화면과 수치가 즉시 반응합니다.</li>
+        <li><b>계산</b> — 화면의 모든 수치는 실제 물리 공식으로 계산한 값입니다(어림값 없음).</li>
+        <li><b>탐구 문항</b> — 시뮬레이션마다 5문항이 있고, 3번은 <b>오개념 교정</b> 문항입니다. 답은 접혀 있어 발문용으로 바로 쓸 수 있습니다.</li>
+      </ul>
+      <ul>
+        <li><b>그림체</b> — 교과서 삽화풍(외곽선 + 단색)으로 통일했고, 힘은 파랑·알짜힘은 주황·속도는 빨강 등 기호 색을 전권에서 일관되게 씁니다.</li>
+        <li><b>검증</b> — 전 파일 구문 검사와 화면 캡처 검토를 거쳤고, 자기장·회로·렌즈·궤도 등은 수치를 이론값과 대조했습니다.</li>
+        <li><b>수업 활용</b> — 발문 → 예상 → 조작 → 확인 순서로 쓰면 좋습니다. 조작 전에 결과를 예상하게 하는 것이 핵심입니다.</li>
+      </ul>
+    </div>
+    <p style="font-size:12.5px;color:#8a7c68;margin-top:14px">
+      아직 만들지 않은 그림 자료 후보: 정전기 유도와 유전 분극, 변압기와 상호 유도, 레이저의 원리(유도 방출),
+      불확정성 원리, 소리의 간섭과 소음 제거, 횡파와 종파, 관성력과 등가 원리, 핵융합과 별의 스펙트럼.</p>
+  </section>
+
+  <div class="foot">물리학 탐구 시뮬레이션 모음 · 41종 · 수업용 디지털 자료</div>
+</div>
+</body>
+</html>

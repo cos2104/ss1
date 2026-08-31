@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>작용 반작용 법칙</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>작용 반작용 법칙</h1>
+    <p>한 물체가 다른 물체에 힘을 작용하면, 그 물체도 반대 방향으로 같은 크기의 힘을 되돌려 준다.
+       <span class="tag">교과서 30~31쪽 · 그림 Ⅰ-18</span><span class="tag">마찰·공기 저항 무시</span><span class="tag">미는 동안의 이동은 무시</span></p>
+  </header>
+
+  <div class="layout">
+
+    <!-- ─────────── 무대 ─────────── -->
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="a">(가) 두 사람이 서로 밀기</button>
+        <button class="tab" data-mode="b">(나) 작용 반작용의 실생활 예</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <!-- ─────────── 조작 패널 ─────────── -->
+    <div class="card panel">
+
+      <div id="panelA">
+        <h2>두 학생과 미는 힘</h2>
+        <div class="ctl m">
+          <div class="top"><span>학생 A의 질량 <span class="sym">m</span><sub>A</sub></span>
+            <span class="val" id="vMA">40 kg</span></div>
+          <input type="range" id="sMA" min="20" max="80" step="1" value="40">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>학생 B의 질량 <span class="sym">m</span><sub>B</sub></span>
+            <span class="val" id="vMB">60 kg</span></div>
+          <input type="range" id="sMB" min="20" max="80" step="1" value="60">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>미는 힘 <span class="sym">F</span></span>
+            <span class="val" id="vF">150 N</span></div>
+          <input type="range" id="sF" min="50" max="300" step="10" value="150">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>미는 시간 Δ<span class="sym">t</span></span>
+            <span class="val" id="vT">0.30 s</span></div>
+          <input type="range" id="sT" min="0.1" max="0.5" step="0.05" value="0.3">
+        </div>
+
+        <h2>계산</h2>
+        <div class="calc" id="calcA"></div>
+
+        <div class="btnrow">
+          <button class="b pri" id="playA">▶ 서로 밀기</button>
+          <button class="b" id="resetA">↺ 처음으로</button>
+        </div>
+        <div class="live" id="liveA"></div>
+
+        <label class="chk"><input type="checkbox" id="cForce" checked> 작용·반작용 힘 화살표 보기</label>
+        <label class="chk"><input type="checkbox" id="cVel" checked> 속도 화살표 보기</label>
+        <label class="chk"><input type="checkbox" id="cMom" checked> 운동량 막대 보기</label>
+
+        <h2>상황 불러오기</h2>
+        <div class="presets">
+          <button class="preset" data-p="50,50,150,0.3">질량이 <b>같을 때</b> (50 kg, 50 kg)</button>
+          <button class="preset" data-p="20,80,200,0.3">A가 <b>훨씬 가벼울 때</b> (20 kg, 80 kg)</button>
+          <button class="preset" data-p="30,60,150,0.4">A가 <b>절반 질량</b> (30 kg, 60 kg)</button>
+          <button class="preset" data-p="40,60,300,0.1"><b>세게 · 짧게</b> (300 N, 0.1 s)</button>
+          <button class="preset" data-p="40,60,60,0.5"><b>약하게 · 길게</b> (60 N, 0.5 s)</button>
+        </div>
+      </div>
+
+      <div id="panelB" style="display:none">
+        <h2>상황 고르기</h2>
+        <div class="seg" id="segs">
+          <button class="segbtn on" data-ex="swim">🏊 수영 선수 — 물을 뒤로 민다</button>
+          <button class="segbtn" data-ex="rocket">🚀 로켓 — 가스를 아래로 뿜는다</button>
+          <button class="segbtn" data-ex="drone">🛸 드론 — 공기를 아래로 민다</button>
+          <button class="segbtn" data-ex="walk">🚶 걷기 — 발이 땅을 뒤로 민다</button>
+        </div>
+
+        <h2>작용의 크기</h2>
+        <div class="ctl">
+          <div class="top"><span id="lbFB">미는 힘 <span class="sym">F</span></span>
+            <span class="val" id="vFB">200 N</span></div>
+          <input type="range" id="sFB" min="50" max="400" step="10" value="200">
+        </div>
+
+        <h2>계산</h2>
+        <div class="calc" id="calcB"></div>
+
+        <div class="btnrow">
+          <button class="b pri" id="playB">▶ 움직여 보기</button>
+          <button class="b" id="resetB">↺ 처음으로</button>
+        </div>
+        <div class="live" id="liveB"></div>
+
+        <label class="chk"><input type="checkbox" id="cLab" checked> 작용·반작용 설명 글 보기</label>
+        <label class="chk"><input type="checkbox" id="cW" checked> 무게(중력) 화살표 함께 보기</label>
+      </div>
+
+    </div>
+
+  <!-- ─────────── 탐구 활동 ─────────── -->
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        <span class="sym">m</span><sub>A</sub> = 20 kg, <span class="sym">m</span><sub>B</sub> = 80 kg 인 두 학생이
+        <span class="sym">F</span> = 200 N 으로 서로 밀었다. 두 학생이 <b>받는 힘</b>과 <b>가속도</b>를 비교해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">받는 힘은 크기가 <b>200 N 으로 같고 방향만 반대</b>이다(작용 반작용).
+          그러나 <span class="sym">a</span> = <span class="sym">F</span>/<span class="sym">m</span> 이므로
+          <span class="sym">a</span><sub>A</sub> = 200/20 = <b>10 m/s²</b>,
+          <span class="sym">a</span><sub>B</sub> = 200/80 = <b>2.5 m/s²</b> 로 A가 <b>4배</b> 크다.
+          힘이 같아도 질량이 작을수록 더 크게 튕겨 나간다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        <span class="sym">m</span><sub>A</sub> = 30 kg, <span class="sym">m</span><sub>B</sub> = 60 kg 인 두 학생이
+        150 N 으로 0.4 s 동안 밀었다. 손을 뗀 뒤 두 사람의 속력과 운동량은?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">두 사람이 받은 충격량의 크기는 <span class="sym">F</span>Δ<span class="sym">t</span>
+          = 150 × 0.4 = <b>60 N·s</b> 로 같다.
+          <span class="sym">v</span><sub>A</sub> = 60/30 = <b>2.0 m/s</b>,
+          <span class="sym">v</span><sub>B</sub> = 60/60 = <b>1.0 m/s</b>.
+          운동량의 크기는 둘 다 <b>60 kg·m/s</b> 이고 방향이 반대이므로
+          운동량의 합은 <b>0</b> 으로 처음과 같다(운동량 보존).</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        작용과 반작용은 크기가 같고 방향이 반대이다. 그런데 왜 두 힘이 <b>상쇄되어</b>
+        아무 일도 일어나지 않는 것이 아닐까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">두 힘의 <b>작용점이 서로 다른 물체</b>이기 때문이다.
+          <span class="sym">F</span><sub>AB</sub>는 <b>B에만</b>, <span class="sym">F</span><sub>BA</sub>는 <b>A에만</b> 작용한다.
+          알짜힘은 <b>한 물체에 작용하는 힘끼리만</b> 더해서 구하므로 이 둘은 서로 더할 수 없다.
+          크기가 같고 방향이 반대인 두 힘이 <b>같은 물체</b>에 작용할 때가 <b>힘의 평형</b>이고,
+          <b>서로 다른 두 물체</b>에 작용할 때가 <b>작용 반작용</b>이다. 이 점이 둘을 가르는 기준이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        로켓은 밀 수 있는 공기가 전혀 없는 <b>우주 공간</b>에서도 나아간다. 그 까닭은 무엇일까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">로켓은 공기를 밀어서 나아가는 것이 아니라,
+          <b>자기가 싣고 간 연료가 탄 가스를 뒤로 밀어내는 작용</b>을 한다.
+          그러면 가스가 로켓을 앞으로 미는 <b>반작용</b>이 생겨 로켓이 나아간다.
+          (나) 탭에서 로켓의 추력을 키우면 알짜힘
+          <span class="sym">F</span> − <span class="sym">m</span><span class="sym">g</span> 가 커져
+          더 빨리 올라가는 것을 확인할 수 있다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        미는 힘 <span class="sym">F</span> 를 2배로 키우면 두 사람의 운동량은 어떻게 달라질까?
+        그래도 운동량의 <b>합</b>은 0일까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">각자가 받는 충격량 <span class="sym">F</span>Δ<span class="sym">t</span> 가 2배가 되므로
+          두 사람의 운동량 크기도 <b>각각 2배</b>가 된다.
+          예를 들어 150 N → 300 N (Δ<span class="sym">t</span> = 0.3 s)이면 45 kg·m/s → <b>90 kg·m/s</b> 이다.
+          그러나 두 운동량은 언제나 크기가 같고 방향이 반대이므로 <b>합은 여전히 0</b> 이다.
+          두 사람을 하나의 계로 보면 밖에서 작용한 힘이 없어 <b>운동량이 보존</b>된다.</div>
+      </details>
+    </div>
+  </div>
+  </div><!-- /layout -->
+
+  <div class="foot">작용 반작용 법칙 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   공통 상수 · 도우미
+   ══════════════════════════════════════════════════════════ */
+const OUT   = '#463a2b';
+const ACT   = '#e8562a', ACT_D = '#b83c17';   // 작용 — 빨강(주황) 계열
+const REA   = '#2f6fd0', REA_D = '#1c4c96';   // 반작용 — 파랑 계열
+const VEL   = '#d93a2b', VEL_D = '#a52a1e';   // 속도 — 빨강
+const GRAY  = '#8b8071', GRAY_D = '#5f574a';  // 무게
+const G     = 9.8;
+
+const $   = id=>document.getElementById(id);
+const stage = $('stage');
+const fmt = (x,d=1)=>{const v=(+x).toFixed(d);return v==='-0.0'||v==='-0.00'?(0).toFixed(d):v;};
+
+/* 수평 화살표 (len<0 이면 왼쪽) */
+function arrowH(x,y,len,color,dark,th=14,hl=24,hw=30){
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+/* 임의 각도 화살표 (angleDeg: SVG 기준, 0=오른쪽, 90=아래, -90=위) */
+function arrowA(x,y,len,angleDeg,color,dark,th=14,hl=24,hw=30){
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+/* 물리 기호 라벨 */
+function lbl(x,y,main,sub,color,size,anchor){
+  const s=size||24;
+  return `<text x="${x}" y="${y}" fill="${color}" text-anchor="${anchor||'middle'}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+/* 한글 라벨 */
+function ktext(x,y,s,color,size,anchor,halo){
+  return `<text x="${x}" y="${y}" fill="${color}" text-anchor="${anchor||'start'}"
+    font-family="Pretendard, Malgun Gothic, sans-serif" font-size="${size||15}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="${halo===0?0:4.5}" stroke-linejoin="round">${s}</text>`;
+}
+/* 굵은 선분(외곽선 + 안쪽 색) — 팔·다리 */
+function limb(d,color,w){
+  return `<path d="${d}" fill="none" stroke="${OUT}" stroke-width="${w+5}"
+            stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="${d}" fill="none" stroke="${color}" stroke-width="${w}"
+            stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   사람 그리기 — 교과서 삽화풍 (앞을 향해 미는 자세, 오른쪽을 봄)
+   로컬 좌표: 신발 아래 y=268, 손 x≈135, 머리 위 y≈24
+   ══════════════════════════════════════════════════════════ */
+function person(o){
+  const {shirt, shirtDk, pants, pantsDk, hair, hairDk, skin, shoe, ponytail} = o;
+  const r = o.reach || 0;
+  const fe = [102 + r*0.5, 100], fh = [130 + r, 103];
+  const be = [ 94 + r*0.5, 108], bh = [126 + r, 113];
+  return `
+  ${limb('M 32,162 L 4,206 L -22,252', pantsDk, 20)}
+  <ellipse cx="-28" cy="258" rx="21" ry="10" fill="${shoe}" stroke="${OUT}" stroke-width="3.5"/>
+  ${limb(`M 62,100 L ${be[0]},${be[1]}`, shirtDk, 16)}
+  ${limb(`M ${be[0]},${be[1]} L ${bh[0]},${bh[1]}`, skin, 13)}
+  <circle cx="${bh[0]+5}" cy="${bh[1]+1}" r="11.5" fill="${skin}" stroke="${OUT}" stroke-width="3.5"/>
+  ${ponytail ? `<ellipse cx="44" cy="74" rx="19" ry="25" transform="rotate(-18 44 74)"
+        fill="${hair}" stroke="${OUT}" stroke-width="3.5"/>
+      <ellipse cx="58" cy="52" rx="8" ry="6" transform="rotate(-25 58 52)"
+        fill="${hairDk}" stroke="${OUT}" stroke-width="3"/>` : ''}
+  ${limb('M 38,164 L 68,96', shirt, 44)}
+  <path d="M 20,148 L 60,166" stroke="${OUT}" stroke-width="3" fill="none" opacity=".3"/>
+  ${limb('M 44,164 L 72,206 L 82,252', pants, 21)}
+  <ellipse cx="90" cy="258" rx="21" ry="10" fill="${shoe}" stroke="${OUT}" stroke-width="3.5"/>
+  <circle cx="78" cy="56" r="28" fill="${skin}" stroke="${OUT}" stroke-width="3.5"/>
+  <path d="${ponytail
+      ? 'M 50,64 Q 46,23 78,23 Q 110,23 107,60 Q 102,37 82,37 Q 60,37 55,69 Z'
+      : 'M 51,62 Q 49,24 78,24 Q 109,24 107,57 Q 100,43 80,43 Q 59,43 56,64 Z'}"
+    fill="${hair}" stroke="${OUT}" stroke-width="3.5" stroke-linejoin="round"/>
+  <circle cx="85" cy="70" r="5" fill="#f0a08e" opacity=".55"/>
+  <ellipse cx="85" cy="58" rx="3.2" ry="4.6" fill="${OUT}"/>
+  <ellipse cx="98" cy="56" rx="3.2" ry="4.6" fill="${OUT}"/>
+  <path d="M 78,48 L 90,46" stroke="${OUT}" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 94,45 L 103,45" stroke="${OUT}" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 88,71 Q 94,78 101,70" stroke="${OUT}" stroke-width="3"
+     fill="none" stroke-linecap="round"/>
+  ${limb(`M 70,94 L ${fe[0]},${fe[1]}`, shirt, 16)}
+  ${limb(`M ${fe[0]},${fe[1]} L ${fh[0]},${fh[1]}`, skin, 13)}
+  <circle cx="${fh[0]+5}" cy="${fh[1]+1}" r="12" fill="${skin}" stroke="${OUT}" stroke-width="3.5"/>`;
+}
+/* 스케이트보드 (사람 로컬 좌표) */
+const BOARD = `
+  <rect x="-62" y="270" width="190" height="11" rx="5.5" fill="#e0cfae" stroke="${OUT}" stroke-width="3"/>
+  <circle cx="-38" cy="289" r="9.5" fill="#8b8071" stroke="${OUT}" stroke-width="3"/>
+  <circle cx="104" cy="289" r="9.5" fill="#8b8071" stroke="${OUT}" stroke-width="3"/>`;
+
+const C_A = { shirt:'#e8563f', shirtDk:'#c8412d', pants:'#3f4450', pantsDk:'#31353f',
+              hair:'#7a4f30', hairDk:'#5e3b22', skin:'#f8d5b6', shoe:'#fdf7ec', ponytail:true };
+const C_B = { shirt:'#6fc0b6', shirtDk:'#4da79c', pants:'#4b5b70', pantsDk:'#3a485a',
+              hair:'#3b2b23', hairDk:'#2a1e18', skin:'#f8d5b6', shoe:'#ffffff', ponytail:true };
+
+/* ══════════════════════════════════════════════════════════
+   상태
+   ══════════════════════════════════════════════════════════ */
+const S    = 0.74;              // 사람 축소 비율
+const GY   = 340;               // 얼음판 y
+const CX   = 500;               // 손이 맞닿는 x
+const HAND = 100;               // 사람 원점 → 손 (축소 후 px)
+const TY   = GY - 297*S;        // 사람 그룹 y 이동
+const PX_M = 120;               // 1 m = 120 px (밀려난 거리)
+const PX_N = 0.75;              // 1 N = 0.75 px (힘 화살표)
+const PX_V = 20;                // 1 m/s = 20 px (속도 화살표)
+const PX_P = 1.2;               // 1 kg·m/s = 1.2 px (운동량 막대)
+const MAXD = 330;               // 최대 밀려난 거리(px)
+
+const st = {
+  mode:'a',
+  mA:40, mB:60, F:150, T:0.3,
+  showF:true, showV:true, showP:true,
+  playing:false, t:0, vA:0, vB:0, dA:0, dB:0, done:false,
+  ex:'swim', FB:200, showLab:true, showW:true,
+  bT:0, bV:0, bD:0, bPlaying:false, bDone:false
+};
+
+/* ══════════════════════════════════════════════════════════
+   (가) 두 사람이 서로 밀기
+   ══════════════════════════════════════════════════════════ */
+const A_NORMAL = person(C_A);
+const B_NORMAL = person(C_B);
+
+/* 밀고 난 뒤의 속도 — 미는 동안의 이동은 무시한다.
+   각자 같은 크기의 힘 F 를 Δt 동안 받으므로 충격량 FΔt 도 같다.
+   v = FΔt/m  이므로 가벼운 쪽이 더 빠르다. */
+function velA(){ return st.F*st.T/st.mA; }
+function velB(){ return st.F*st.T/st.mB; }
+
+function skater(x, flip, art){
+  /* flip=-1 이면 좌우를 뒤집어 서로 마주 보게 한다 */
+  return `<g transform="translate(${x.toFixed(1)},${TY}) scale(${flip*S},${S})">${BOARD}${art}</g>`;
+}
+
+function momentumBars(pA,pB){
+  const x0=690, y0=54, W=210, rowH=30;
+  const mid=x0+W/2;
+  const sc=Math.min(PX_P, (W/2-16)/Math.max(1,Math.abs(pA)));
+  function row(y,p,color,dark,name){
+    const w=Math.abs(p)*sc;
+    let s='';
+    if(w>1.5) s+=arrowH(mid, y, p*sc, color, dark, 11, 17, 22);
+    s+=ktext(mid + (p>0? w+8 : -w-8), y+5, `${fmt(p,0)}`, dark, 12.5, p>0?'start':'end');
+    s+=ktext(x0-10, y+5, name, '#5f574a', 12.5, 'end');
+    return s;
+  }
+  let out=`<rect x="${x0-58}" y="${y0-30}" width="${W+80}" height="${rowH*3+34}" rx="11" fill="#fbf8f1" stroke="#e0d6c2"/>`;
+  out+=ktext(x0-58+12, y0-11, '운동량 (kg·m/s)', '#5f574a', 13);
+  out+=`<line x1="${mid}" y1="${y0-4}" x2="${mid}" y2="${y0+rowH*2+16}" stroke="#cfc4ae" stroke-dasharray="3 4"/>`;
+  out+=row(y0+14, pA, '#5b8fd9', '#1c4c96', 'A');
+  out+=row(y0+14+rowH, pB, '#e0655a', '#a52a1e', 'B');
+  const sum=pA+pB;
+  out+=`<line x1="${x0-46}" y1="${y0+14+rowH*1.6}" x2="${x0+W+14}" y2="${y0+14+rowH*1.6}" stroke="#cfc4ae"/>`;
+  out+=ktext(x0-10, y0+18+rowH*2, '합', '#b83c17', 12.5, 'end');
+  out+=ktext(mid, y0+18+rowH*2, Math.abs(sum)<0.01?'0 — 항상 보존된다':fmt(sum,1), '#b83c17', 13, 'middle');
+  return out;
+}
+
+function drawA(){
+  const vA=velA(), vB=velB();
+  const pushing = st.playing && st.t < st.T;
+  const ax = CX - HAND - st.dA*PX_M;
+  const bx = CX + HAND + st.dB*PX_M;
+  let out='';
+
+  /* 얼음판 */
+  out+=`<rect x="40" y="${GY}" width="880" height="26" rx="6" fill="#eaf3f8" stroke="#c9dbe6" stroke-width="2"/>
+   <line x1="40" y1="${GY}" x2="920" y2="${GY}" stroke="#b6cdd9" stroke-width="3" stroke-linecap="round"/>`;
+  for(let x=70;x<910;x+=64)
+    out+=`<line x1="${x}" y1="${GY+13}" x2="${x+26}" y2="${GY+13}" stroke="#d3e5ee" stroke-width="3" stroke-linecap="round"/>`;
+  out+=ktext(52, GY+44, '마찰이 없는 얼음판', '#8a7c68', 12.5, 'start', 0);
+
+  /* 사람 */
+  out+=skater(ax, +1, A_NORMAL);
+  out+=skater(bx, -1, B_NORMAL);
+  out+=ktext(ax+HAND*0.2, TY-14, `A · ${fmt(st.mA,0)} kg`, '#1c4c96', 14.5, 'middle');
+  out+=ktext(bx-HAND*0.2, TY-14, `B · ${fmt(st.mB,0)} kg`, '#a52a1e', 14.5, 'middle');
+
+  /* 작용·반작용 힘 화살표 — 서로 다른 물체에 그린다 */
+  /* 접촉하고 있는 동안(미는 중)에만 작용·반작용 힘이 존재한다 */
+  if(st.showF && st.t <= st.T){
+    const hy = TY + 103*S;                 // 손 높이
+    const L  = st.F*PX_N;
+    /* B가 A에 작용하는 힘 : A 위에, 왼쪽으로 */
+    out+=arrowH(CX-16, hy, -L, '#2f6fd0', '#1c4c96');
+    out+=ktext(CX-16-L-10, hy-16, 'B가 A에 작용하는 힘', '#1c4c96', 13, 'start');
+    out+=lbl(CX-16-L-10, hy+22, 'F', '', '#1c4c96', 20, 'start');
+    /* A가 B에 작용하는 힘 : B 위에, 오른쪽으로 */
+    out+=arrowH(CX+16, hy, L, '#e8562a', '#b83c17');
+    out+=ktext(CX+16+L+10, hy-16, 'A가 B에 작용하는 힘', '#b83c17', 13, 'end');
+    out+=lbl(CX+16+L+10, hy+22, 'F', '', '#b83c17', 20, 'end');
+    out+=ktext(CX, hy-52, `크기가 같고 방향이 반대 (${fmt(st.F,0)} N)`, '#5f574a', 13.5, 'middle');
+  }
+
+  /* 속도 화살표 */
+  if(st.showV && st.t>0){
+    const vy = TY + 150*S;
+    const kA = Math.min(1, st.t/st.T), kB = kA;
+    const cvA = vA*kA, cvB = vB*kB;
+    if(cvA>0.05){
+      const tipA=ax+HAND*0.1-cvA*PX_V;
+      out+=arrowH(ax+HAND*0.1, vy, -cvA*PX_V, '#d93a2b', '#a52a1e', 10, 18, 24);
+      out+=ktext(Math.max(54,tipA-8), vy-12, `${fmt(cvA,2)} m/s`,
+        '#a52a1e', 13, tipA-8<54?'start':'end');
+    }
+    if(cvB>0.05){
+      const tipB=bx-HAND*0.1+cvB*PX_V;
+      out+=arrowH(bx-HAND*0.1, vy, cvB*PX_V, '#d93a2b', '#a52a1e', 10, 18, 24);
+      out+=ktext(Math.min(906,tipB+8), vy-12, `${fmt(cvB,2)} m/s`,
+        '#a52a1e', 13, tipB+8>906?'end':'start');
+    }
+  }
+
+  /* 운동량 막대 */
+  if(st.showP){
+    const k = Math.min(1, st.t/st.T);
+    out+=momentumBars(-st.mA*vA*k, st.mB*vB*k);
+  }
+
+  /* 상태 배지 */
+  const badge = !st.playing && st.t===0 ? '' : (pushing ? '미는 중' : '민 뒤 — 서로 멀어진다');
+  if(badge)
+    out+=`<rect x="${CX-70}" y="26" width="140" height="28" rx="14" fill="#fff5f0" stroke="#e8a58c"/>
+     ${ktext(CX, 45, badge, '#b83c17', 13.5, 'middle', 0)}`;
+  return out;
+}
+
+/* ══════════════════════════════════════════════════════════
+   (나) 작용 반작용의 실생활 예
+   ══════════════════════════════════════════════════════════ */
+const EXAMPLES = {
+  swim:  {name:'수영 선수', act:'선수가 물을 뒤로 민다', re:'물이 선수를 앞으로 민다',
+          actObj:'물', reObj:'선수', dir:'h'},
+  rocket:{name:'로켓', act:'로켓이 가스를 아래로 분출한다', re:'가스가 로켓을 위로 민다',
+          actObj:'가스', reObj:'로켓', dir:'v'},
+  drone: {name:'드론', act:'날개가 공기를 아래로 민다', re:'공기가 드론을 위로 민다',
+          actObj:'공기', reObj:'드론', dir:'v'},
+  walk:  {name:'걷기', act:'발이 땅을 뒤로 민다', re:'땅이 발을 앞으로 민다',
+          actObj:'땅', reObj:'사람', dir:'h'},
+};
+
+function sceneSwim(px){
+  const y=250;
+  let out=`<rect x="60" y="${y+52}" width="840" height="150" fill="#dcecf6"/>
+   <path d="M 60 ${y+52} q 40 -10 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0"
+     fill="none" stroke="#a8cbdd" stroke-width="3"/>`;
+  out+=`<g transform="translate(${px},${y})">
+    <ellipse cx="0" cy="40" rx="76" ry="24" fill="#f2d9b8" stroke="${OUT}" stroke-width="3.5"/>
+    <circle cx="62" cy="22" r="21" fill="#f8d5b6" stroke="${OUT}" stroke-width="3.5"/>
+    <path d="M 52 8 q 14 -16 28 -2 q -8 -4 -28 2 Z" fill="#3b2b23" stroke="${OUT}" stroke-width="2.6"/>
+    <circle cx="70" cy="20" r="2.8" fill="${OUT}"/>
+    ${limb('M -30 32 L -76 6', '#f8d5b6', 12)}
+    ${limb('M 30 34 L 74 52', '#f8d5b6', 12)}
+    <path d="M -76 48 q -26 10 -46 -4 q 22 2 46 4" fill="#cfe6f2" stroke="${OUT}" stroke-width="2.6"/>
+  </g>`;
+  return out;
+}
+function sceneRocket(py){
+  let out=`<rect x="60" y="470" width="840" height="42" fill="#e6dcc8"/>`;
+  out+=`<g transform="translate(500,${py})">
+    <path d="M 0 -96 q 26 44 26 92 l 0 44 l -52 0 l 0 -44 q 0 -48 26 -92 Z"
+      fill="#f2f2f4" stroke="${OUT}" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M -26 24 l -26 34 l 26 -8 Z" fill="#e0655a" stroke="${OUT}" stroke-width="3"/>
+    <path d="M 26 24 l 26 34 l -26 -8 Z" fill="#e0655a" stroke="${OUT}" stroke-width="3"/>
+    <circle cx="0" cy="-30" r="12" fill="#9fc9e8" stroke="${OUT}" stroke-width="3"/>
+    <path d="M -18 40 q 18 46 0 78 q -18 -32 0 -78" fill="#f2a13a" stroke="#c96b1a" stroke-width="2.6"/>
+    <path d="M -9 44 q 9 30 0 52 q -9 -22 0 -52" fill="#f6d354"/>
+  </g>`;
+  return out;
+}
+function sceneDrone(py){
+  let out=`<rect x="60" y="470" width="840" height="42" fill="#e6dcc8"/>`;
+  out+=`<g transform="translate(500,${py})">
+    <rect x="-46" y="-14" width="92" height="34" rx="12" fill="#6c7686" stroke="${OUT}" stroke-width="3.5"/>
+    <line x1="-46" y1="-6" x2="-96" y2="-22" stroke="${OUT}" stroke-width="6" stroke-linecap="round"/>
+    <line x1="46" y1="-6" x2="96" y2="-22" stroke="${OUT}" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="-96" cy="-26" rx="42" ry="7" fill="#9fb7d9" stroke="${OUT}" stroke-width="2.6"/>
+    <ellipse cx="96" cy="-26" rx="42" ry="7" fill="#9fb7d9" stroke="${OUT}" stroke-width="2.6"/>
+    <circle cx="0" cy="14" r="13" fill="#3b2b23" stroke="${OUT}" stroke-width="2.6"/>
+    <circle cx="4" cy="12" r="4" fill="#9fc9e8"/>
+  </g>`;
+  return out;
+}
+function sceneWalk(px){
+  let out=`<rect x="60" y="400" width="840" height="46" fill="#e0cfae" stroke="#c9bda6" stroke-width="3"/>`;
+  for(let x=80;x<900;x+=52)
+    out+=`<line x1="${x}" y1="${412}" x2="${x+24}" y2="${412}" stroke="#cfbb98" stroke-width="3" stroke-linecap="round"/>`;
+  out+=`<g transform="translate(${px},${400-268*0.78}) scale(0.78)">${person(C_B)}</g>`;
+  return out;
+}
+
+function drawB(){
+  const ex=EXAMPLES[st.ex];
+  const L=st.FB*0.42;
+  let out='';
+  let actX,actY,actAng, reX,reY,reAng, moved=st.bD;
+
+  if(st.ex==='swim'){
+    const px=300+moved;
+    out+=sceneSwim(px);
+    /* 작용: 선수가 물을 뒤로(왼쪽) 민다 — 화살표는 '물' 위에 */
+    actX=px-96; actY=302; actAng=180;
+    /* 반작용: 물이 선수를 앞으로(오른쪽) 민다 — 화살표는 '선수' 위에 */
+    reX=px+40; reY=232; reAng=0;
+  }else if(st.ex==='rocket'){
+    const py=380-moved;
+    out+=sceneRocket(py);
+    actX=500; actY=py+128; actAng=90;      /* 가스: 아래로 */
+    reX=500; reY=py-108; reAng=-90;        /* 로켓: 위로 */
+  }else if(st.ex==='drone'){
+    const py=330-moved;
+    out+=sceneDrone(py);
+    actX=500; actY=py+40; actAng=90;       /* 공기: 아래로 */
+    reX=500; reY=py-46; reAng=-90;         /* 드론: 위로 */
+  }else{
+    const px=260+moved;
+    out+=sceneWalk(px);
+    actX=px+70; actY=418; actAng=180;      /* 땅: 뒤로(왼쪽) */
+    reX=px+40; reY=300; reAng=0;           /* 사람: 앞으로(오른쪽) */
+  }
+
+  /* 작용(빨강) — 상대 물체에 작용한다 */
+  out+=arrowA(actX, actY, L, actAng, '#e8562a', '#b83c17');
+  /* 반작용(파랑) — 되돌려 받는 힘 */
+  out+=arrowA(reX, reY, L, reAng, '#2f6fd0', '#1c4c96');
+
+  if(st.showLab){
+    const ao=[Math.cos(actAng*Math.PI/180),Math.sin(actAng*Math.PI/180)];
+    const ro=[Math.cos(reAng*Math.PI/180),Math.sin(reAng*Math.PI/180)];
+    const axl=Math.max(70, Math.min(900, actX+ao[0]*(L+14)));
+    out+=ktext(axl, actY+ao[1]*(L+14)+ (actAng===90?18:-14),
+      `작용 : ${ex.act}`, '#b83c17', 13.5,
+      actAng===180 ? (axl<=70?'start':'end') : 'middle');
+    out+=ktext(reX+ro[0]*(L+14), reY+ro[1]*(L+14)+ (reAng===-90?-10:-14),
+      `반작용 : ${ex.re}`, '#1c4c96', 13.5, reAng===0?'start':'middle');
+  }
+  if(st.showW){
+    out+=`<rect x="620" y="34" width="290" height="74" rx="11" fill="#fbf8f1" stroke="#e0d6c2"/>`;
+    out+=ktext(636, 58, `작용점 : ${ex.actObj}`, '#b83c17', 13);
+    out+=ktext(636, 80, `반작용점 : ${ex.reObj}`, '#1c4c96', 13);
+    out+=ktext(636, 100, '→ 두 힘은 서로 다른 물체에 작용한다', '#5f574a', 12.5);
+  }
+  out+=ktext(70, 44, ex.name, '#5f574a', 17);
+  return out;
+}
+
+/* ══════════════════════════════════════════════════════════
+   렌더
+   ══════════════════════════════════════════════════════════ */
+function render(){
+  $('stage').innerHTML = st.mode==='a' ? drawA() : drawB();
+  $('panelA').style.display = st.mode==='a' ? '' : 'none';
+  $('panelB').style.display = st.mode==='b' ? '' : 'none';
+
+  $('vMA').textContent = `${fmt(st.mA,0)} kg`;
+  $('vMB').textContent = `${fmt(st.mB,0)} kg`;
+  $('vF').textContent  = `${fmt(st.F,0)} N`;
+  $('vT').textContent  = `${fmt(st.T,2)} s`;
+  $('vFB').textContent = `${fmt(st.FB,0)} N`;
+
+  if(st.mode==='a'){
+    const vA=velA(), vB=velB();
+    const aA=st.F/st.mA, aB=st.F/st.mB;
+    $('calcA').innerHTML =
+      `<div class="eq"><span class="sym">F</span><sub>A→B</sub> = −<span class="sym">F</span><sub>B→A</sub> = ${fmt(st.F,0)} N</div>
+       <div class="st">가속도 <span class="sym">a</span> = <span class="sym">F</span>/<span class="sym">m</span> :
+       A는 ${fmt(aA,2)} m/s², B는 ${fmt(aB,2)} m/s²<br>
+       ${fmt(st.T,2)}초 뒤 속력 <span class="sym">v</span> = <span class="sym">F</span>Δ<span class="sym">t</span>/<span class="sym">m</span> :
+       A는 <b>${fmt(vA,2)} m/s</b>, B는 <b>${fmt(vB,2)} m/s</b><br>
+       운동량 크기는 ${fmt(st.mA*vA,1)} kg·m/s 로 <b>서로 같고 방향이 반대</b>이다.</div>`;
+    const k=Math.min(1,st.t/st.T);
+    $('liveA').innerHTML = (st.playing||st.t>0)
+      ? `현재 속력 — A <b>${fmt(vA*k,2)} m/s</b> · B <b>${fmt(vB*k,2)} m/s</b> · 운동량의 합 <b>0</b>`
+      : `«서로 밀기»를 누르면 두 사람이 서로를 민다. ${st.mA===st.mB?'질량이 같으므로 같은 속력으로 멀어진다.':'<b>가벼운 쪽</b>이 더 빠르게 밀려난다.'}`;
+    $('caption').innerHTML =
+      `<b>(가)</b> A가 B를 미는 힘과 B가 A를 미는 힘은 <b>크기가 같고 방향이 반대</b>이다(작용 반작용).
+       두 힘은 <b>서로 다른 물체</b>에 작용하므로 상쇄되지 않고, 각자 <span class="fig">a</span> = <span class="fig">F</span>/<span class="fig">m</span> 로 가속된다.
+       그래서 <b>가벼운 사람이 더 빨리</b> 밀려난다.`;
+  }else{
+    const ex=EXAMPLES[st.ex];
+    $('lbFB').textContent = `${ex.reObj}가 받는 힘`;
+    $('calcB').innerHTML =
+      `<div class="eq">작용 = 반작용 = ${fmt(st.FB,0)} N</div>
+       <div class="st"><span style="color:#b83c17">작용</span> : ${ex.act}<br>
+       <span style="color:#1c4c96">반작용</span> : ${ex.re}<br>
+       두 힘의 크기는 항상 같다.</div>`;
+    $('liveB').innerHTML = st.bPlaying
+      ? `${ex.reObj}가 반작용을 받아 움직이고 있다.`
+      : `«움직여 보기»를 누르면 ${ex.reObj}가 반작용의 방향으로 움직인다.`;
+    $('caption').innerHTML =
+      `<b>(나)</b> ${ex.name} — <b style="color:#b83c17">${ex.act}</b>(작용).
+       그 반작용으로 <b style="color:#1c4c96">${ex.re}</b>. 두 힘은 크기가 같고 방향이 반대이며
+       <b>서로 다른 물체</b>에 작용한다.`;
+  }
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   애니메이션
+   ══════════════════════════════════════════════════════════ */
+let lastA=0;
+function loopA(ts){
+  if(!st.playing){ lastA=0; return; }
+  if(!lastA) lastA=ts;
+  const dt=Math.min(0.04,(ts-lastA)/1000); lastA=ts;
+  if(dt<=0){ requestAnimationFrame(loopA); return; }
+
+  st.t+=dt;
+  const vA=velA(), vB=velB();
+  if(st.t>st.T){                       /* 미는 동안의 이동은 무시 → 민 뒤부터 등속 */
+    st.dA+=vA*dt; st.dB+=vB*dt;
+  }
+  if(st.dA*PX_M>MAXD || st.dB*PX_M>MAXD){
+    st.playing=false; st.done=true; $('playA').textContent='▶ 서로 밀기';
+  }
+  render();
+  if(st.playing) requestAnimationFrame(loopA);
+}
+function stopA(){ st.playing=false; lastA=0; $('playA').textContent='▶ 서로 밀기'; }
+function resetA(){ stopA(); st.t=0; st.dA=0; st.dB=0; st.done=false; render(); }
+
+let lastB=0;
+function loopB(ts){
+  if(!st.bPlaying){ lastB=0; return; }
+  if(!lastB) lastB=ts;
+  const dt=Math.min(0.04,(ts-lastB)/1000); lastB=ts;
+  if(dt<=0){ requestAnimationFrame(loopB); return; }
+
+  st.bT+=dt;
+  st.bV+=(st.FB/60)*dt;               /* 반작용을 받아 점점 빨라진다 */
+  st.bD+=st.bV*dt*8;
+  if(st.bD>300){ st.bD=300; st.bPlaying=false; $('playB').textContent='▶ 움직여 보기'; }
+  render();
+  if(st.bPlaying) requestAnimationFrame(loopB);
+}
+function stopB(){ st.bPlaying=false; lastB=0; $('playB').textContent='▶ 움직여 보기'; }
+function resetB(){ stopB(); st.bT=0; st.bV=0; st.bD=0; st.bDone=false; render(); }
+
+/* ══════════════════════════════════════════════════════════
+   이벤트
+   ══════════════════════════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+    st.mode=t.dataset.mode;
+    stopA(); stopB();
+    render();
+  };
+});
+
+$('sMA').oninput=e=>{ st.mA=+e.target.value; resetA(); };
+$('sMB').oninput=e=>{ st.mB=+e.target.value; resetA(); };
+$('sF').oninput =e=>{ st.F =+e.target.value; resetA(); };
+$('sT').oninput =e=>{ st.T =+e.target.value; resetA(); };
+$('cForce').onchange=e=>{ st.showF=e.target.checked; render(); };
+$('cVel').onchange  =e=>{ st.showV=e.target.checked; render(); };
+$('cMom').onchange  =e=>{ st.showP=e.target.checked; render(); };
+
+$('playA').onclick=()=>{
+  if(st.playing){ stopA(); render(); return; }
+  if(st.done) resetA();
+  st.playing=true; $('playA').textContent='⏸ 멈춤';
+  requestAnimationFrame(loopA);
+};
+$('resetA').onclick=resetA;
+
+$('sFB').oninput=e=>{ st.FB=+e.target.value; resetB(); };
+$('cLab').onchange=e=>{ st.showLab=e.target.checked; render(); };
+$('cW').onchange  =e=>{ st.showW=e.target.checked; render(); };
+$('playB').onclick=()=>{
+  if(st.bPlaying){ stopB(); render(); return; }
+  if(st.bD>=300) resetB();
+  st.bPlaying=true; $('playB').textContent='⏸ 멈춤';
+  requestAnimationFrame(loopB);
+};
+$('resetB').onclick=resetB;
+
+document.querySelectorAll('#segs .segbtn').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#segs .segbtn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    st.ex=b.dataset.ex;
+    resetB();
+  };
+});
+
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const [mA,mB,F,T]=b.dataset.p.split(',').map(Number);
+    st.mA=mA; st.mB=mB; st.F=F; st.T=T;
+    $('sMA').value=mA; $('sMB').value=mB; $('sF').value=F; $('sT').value=T;
+    /* (가) 탭으로 전환 */
+    st.mode='a';
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x.dataset.mode==='a'));
+    resetA();
+  };
+});
+
+render();
+
+</script>
+</body>
+</html>

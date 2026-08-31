@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>볼록 렌즈에 의한 상</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:18px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent)}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>볼록 렌즈에 의한 상</h1>
+    <p>광선 추적법으로 상이 생기는 위치와 크기를 알아보자. 물체(화살표)를 좌우로 드래그할 수 있다.
+       <span class="tag">물리학 Ⅲ-1 · 130~135쪽 연계</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <svg id="stage" viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>조건 조절</h2>
+      <div class="ctl">
+        <div class="top"><span>물체와 렌즈 사이 거리 <span class="sym">a</span></span>
+          <span class="val" id="vA">25.0 cm</span></div>
+        <input type="range" id="sA" min="3" max="44" step="0.5" value="25">
+      </div>
+      <div class="ctl">
+        <div class="top"><span>렌즈의 초점 거리 <span class="sym">f</span></span>
+          <span class="val" id="vF">10.0 cm</span></div>
+        <input type="range" id="sF" min="5" max="14" step="0.5" value="10">
+      </div>
+      <div class="ctl">
+        <div class="top"><span>물체의 크기</span>
+          <span class="val" id="vH">6.0 cm</span></div>
+        <input type="range" id="sH" min="3" max="9" step="0.5" value="6">
+      </div>
+
+      <h2>렌즈 공식</h2>
+      <div class="calc" id="calc"></div>
+
+      <div class="btnrow">
+        <button class="b" id="reset">↺ 초기화</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="c1" checked> 광선① 광축에 나란한 광선</label>
+      <label class="chk"><input type="checkbox" id="c2" checked> 광선② 렌즈 중심을 지나는 광선</label>
+      <label class="chk"><input type="checkbox" id="c3" checked> 광선③ 초점을 지나는 광선</label>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets">
+        <button class="preset" data-p="30,10"><b>a &gt; 2f</b> — 축소된 실상 (카메라)</button>
+        <button class="preset" data-p="20,10"><b>a = 2f</b> — 같은 크기의 실상</button>
+        <button class="preset" data-p="14,10"><b>f &lt; a &lt; 2f</b> — 확대된 실상 (프로젝터)</button>
+        <button class="preset" data-p="10,10"><b>a = f</b> — 상이 생기지 않는다</button>
+        <button class="preset" data-p="6,10"><b>a &lt; f</b> — 확대된 허상 (돋보기)</button>
+      </div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        물체를 렌즈에서 아주 멀리 두면 상은 어디에 생기는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">거의 <b>초점 위치</b>에 생긴다. 1/<span class="sym">a</span>+1/<span class="sym">b</span>=1/<span class="sym">f</span> 에서
+          <span class="sym">a</span>가 매우 크면 1/<span class="sym">a</span> ≈ 0이므로 <span class="sym">b</span> ≈ <span class="sym">f</span>.
+          태양 빛을 볼록 렌즈로 모으면 초점에 밝은 점이 생기는 것과 같은 원리로,
+          이를 이용해 렌즈의 초점 거리를 측정할 수 있다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        물체를 초점 바깥에서 렌즈 쪽으로 서서히 가까이 가져가면 실상의 위치와 크기는 어떻게 변하는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">상은 점점 <b>렌즈에서 멀어지고 커진다</b>. 물체가 초점에 다가갈수록
+          상은 무한히 멀어지며, 초점에 오면 굴절된 광선이 나란해져 상이 생기지 않는다.
+          물체를 드래그하며 확인해 보자.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        실상과 허상의 차이는 무엇인가? 스크린에 비출 수 있는 것은 어느 쪽인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>실상</b>은 굴절된 빛이 실제로 한 점에 모여 생기므로 스크린에 비출 수 있고,
+          거꾸로 선 모양이다. <b>허상</b>은 빛이 실제로 모이지 않고 굴절된 광선을 거꾸로
+          연장한 곳에 있는 것처럼 보이는 상이므로 스크린에 비출 수 없으며, 바로 선 모양이다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        돋보기로 글자를 확대해 보려면 글자를 렌즈의 어디에 두어야 하는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>초점 안쪽</b>(<span class="sym">a</span> &lt; <span class="sym">f</span>)에 두어야 한다.
+          이때 확대된 바로 선 허상이 생겨 크게 보인다. 글자가 초점보다 멀어지면
+          거꾸로 선 상이 보이거나 흐려진다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        렌즈의 아래 절반을 종이로 가리면 상은 어떻게 될까? (반쪽만 보일까?)</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">상의 모양은 그대로이고 <b>밝기만 어두워진다</b>. 물체의 한 점에서 나온 빛은
+          렌즈의 모든 부분을 지나 상의 한 점에 모이므로, 렌즈 일부를 가려도
+          나머지 부분을 지난 빛이 완전한 상을 만든다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">볼록 렌즈에 의한 상 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>x.toFixed(d);
+
+const PX=10;                 // 1 cm = 10 px
+const LX=560, AXY=250;       // 렌즈 위치, 광축 y
+
+const st={a:25, f:10, h:6, r1:true,r2:true,r3:true, dragging:false};
+
+function imageCalc(){
+  const {a,f}=st;
+  const den=1/f-1/a;
+  const b=Math.abs(den)<1e-4 ? Infinity : 1/den;
+  const m=b===Infinity?Infinity:-b/a;
+  return {b,m};
+}
+
+function arrow(x,yBase,yTip,color,dark,dashed=false,label='',w=7){
+  if(Math.abs(yTip-yBase)<3)return '';
+  const dir=yTip<yBase?-1:1;
+  const hl=Math.min(16,Math.abs(yTip-yBase)*0.5);
+  let s=`<line x1="${x}" y1="${yBase}" x2="${x}" y2="${yTip-dir*hl*0.7}"
+    stroke="${color}" stroke-width="${w}" ${dashed?'stroke-dasharray="7 5"':''} stroke-linecap="round"/>
+   <path d="M ${x-9} ${yTip-dir*hl} L ${x} ${yTip} L ${x+9} ${yTip-dir*hl} Z"
+    fill="${color}" stroke="${dark}" stroke-width="1.4"/>`;
+  if(label) s+=`<text x="${x}" y="${yTip-dir*hl-dir*12+(dir<0?0:14)}" text-anchor="middle"
+    font-size="14" font-weight="700" fill="${dark}" paint-order="stroke" stroke="#fff" stroke-width="4">${label}</text>`;
+  return s;
+}
+
+/* 광선: 렌즈 앞 T→P, 뒤는 상점 Q를 이용 */
+function rayPath(T, P, Q, isVirtual){
+  /* 입사 */
+  let s=`<line x1="${T[0]}" y1="${T[1]}" x2="${P[0]}" y2="${P[1]}" stroke="#d93a2b" stroke-width="2.6"/>`;
+  /* 굴절 후: P에서 Q 방향(실상) / Q 반대 방향(허상) */
+  let dx,dy;
+  if(Q===null){ dx=1; dy=0; }   /* 평행 (a=f 특수) — 호출측에서 방향 지정 */
+  else{
+    dx=Q[0]-P[0]; dy=Q[1]-P[1];
+    if(isVirtual){dx=-dx;dy=-dy;}
+    const n=Math.hypot(dx,dy); dx/=n; dy/=n;
+    if(dx<0.02)dx=0.02;
+  }
+  const tEnd=(990-P[0])/dx;
+  s+=`<line x1="${P[0]}" y1="${P[1]}" x2="${P[0]+dx*tEnd}" y2="${P[1]+dy*tEnd}" stroke="#d93a2b" stroke-width="2.6"/>`;
+  /* 화살촉(입사 중간) */
+  const mx=(T[0]+P[0])/2,my=(T[1]+P[1])/2;
+  const ang=Math.atan2(P[1]-T[1],P[0]-T[0])*180/Math.PI;
+  s+=`<g transform="translate(${mx},${my}) rotate(${ang})"><path d="M -4 -6 L 8 0 L -4 6 Z" fill="#d93a2b"/></g>`;
+  /* 허상: 후방 연장 점선 */
+  if(isVirtual&&Q){
+    s+=`<line x1="${P[0]}" y1="${P[1]}" x2="${Q[0]}" y2="${Q[1]}" stroke="#d93a2b" stroke-width="1.8" stroke-dasharray="6 5" opacity=".7"/>`;
+  }
+  return s;
+}
+
+function render(){
+  const {b,m}=imageCalc();
+  const ox=LX-st.a*PX;
+  const hPx=st.h*PX;
+  const T=[ox, AXY-hPx];
+  let out='';
+
+  /* 광축 */
+  out+=`<line x1="30" y1="${AXY}" x2="970" y2="${AXY}" stroke="#8b8071" stroke-width="2"/>
+   <text x="962" y="${AXY+20}" text-anchor="end" font-size="12.5" fill="#8a7c68">광축</text>`;
+
+  /* 렌즈 */
+  out+=`<path d="M ${LX} ${AXY-160} C ${LX+34} ${AXY-90} ${LX+34} ${AXY+90} ${LX} ${AXY+160}
+                 C ${LX-34} ${AXY+90} ${LX-34} ${AXY-90} ${LX} ${AXY-160} Z"
+    fill="#cfe7f5" stroke="#6ba3c9" stroke-width="3" opacity=".9"/>
+   <line x1="${LX}" y1="${AXY-172}" x2="${LX}" y2="${AXY+172}" stroke="#9fb7d9" stroke-width="1.4" stroke-dasharray="5 5"/>
+   <text x="${LX}" y="${AXY-182}" text-anchor="middle" font-size="13.5" fill="#5f574a">볼록 렌즈</text>`;
+
+  /* 초점 표시 */
+  for(const [x,name] of [[LX-st.f*PX,'초점 F'],[LX+st.f*PX,'초점 F′']]){
+    out+=`<circle cx="${x}" cy="${AXY}" r="5" fill="#b83c17"/>
+     <text x="${x}" y="${AXY+24}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b83c17">${name}</text>`;
+  }
+  for(const x of [LX-2*st.f*PX, LX+2*st.f*PX]){
+    if(x>40&&x<960)
+      out+=`<line x1="${x}" y1="${AXY-7}" x2="${x}" y2="${AXY+7}" stroke="#8b8071" stroke-width="2"/>
+       <text x="${x}" y="${AXY+24}" text-anchor="middle" font-size="12" fill="#8a7c68">2f</text>`;
+  }
+
+  /* 상점 계산 */
+  let Q=null, isVirtual=false, noImage=false;
+  if(b===Infinity){ noImage=true; }
+  else if(b>0){ Q=[LX+b*PX, AXY-m*hPx]; }
+  else { Q=[LX+b*PX, AXY-m*hPx]; isVirtual=true; }
+
+  /* 광선 */
+  if(st.r1){
+    const P=[LX, T[1]];
+    if(noImage){
+      /* ①은 F′ 방향으로 */
+      const F2=[LX+st.f*PX, AXY];
+      out+=rayPath(T,P,F2,false);
+    }else out+=rayPath(T,P,Q,isVirtual);
+  }
+  if(st.r2){
+    const P=[LX, AXY + (AXY-T[1])*0/1];
+    /* 중심 통과: 직진 — P는 렌즈 중심 */
+    const C=[LX, AXY];
+    /* 입사선: T→C, 이후 같은 방향 직진 */
+    let dx=C[0]-T[0], dy=C[1]-T[1];
+    const n=Math.hypot(dx,dy);dx/=n;dy/=n;
+    const tEnd=(990-C[0])/dx;
+    out+=`<line x1="${T[0]}" y1="${T[1]}" x2="${C[0]}" y2="${C[1]}" stroke="#d93a2b" stroke-width="2.6"/>
+     <line x1="${C[0]}" y1="${C[1]}" x2="${C[0]+dx*tEnd}" y2="${C[1]+dy*tEnd}" stroke="#d93a2b" stroke-width="2.6"/>`;
+    const mx=(T[0]+C[0])/2,my=(T[1]+C[1])/2;
+    const ang=Math.atan2(dy,dx)*180/Math.PI;
+    out+=`<g transform="translate(${mx},${my}) rotate(${ang})"><path d="M -4 -6 L 8 0 L -4 6 Z" fill="#d93a2b"/></g>`;
+    if(isVirtual&&Q)
+      out+=`<line x1="${C[0]}" y1="${C[1]}" x2="${Q[0]}" y2="${Q[1]}" stroke="#d93a2b" stroke-width="1.8" stroke-dasharray="6 5" opacity=".7"/>`;
+  }
+  if(st.r3){
+    /* T → F 방향으로 렌즈 도달 → 이후 광축과 나란 */
+    const F=[LX-st.f*PX, AXY];
+    let dx=F[0]-T[0], dy=F[1]-T[1];
+    /* a<f 이면 F가 물체 뒤 → 연장 방향 주의: 렌즈 쪽(+x)으로 가야 함 */
+    if(dx<=0.01){dx=0.01;}
+    const t=(LX-T[0])/dx;
+    const P=[LX, T[1]+dy*t];
+    if(Math.abs(P[1]-AXY)<170){
+      out+=`<line x1="${T[0]}" y1="${T[1]}" x2="${P[0]}" y2="${P[1]}" stroke="#d93a2b" stroke-width="2.6"/>
+       <line x1="${P[0]}" y1="${P[1]}" x2="990" y2="${P[1]}" stroke="#d93a2b" stroke-width="2.6"/>`;
+      const mx=(T[0]+P[0])/2,my=(T[1]+P[1])/2;
+      const ang=Math.atan2(P[1]-T[1],P[0]-T[0])*180/Math.PI;
+      out+=`<g transform="translate(${mx},${my}) rotate(${ang})"><path d="M -4 -6 L 8 0 L -4 6 Z" fill="#d93a2b"/></g>`;
+      if(isVirtual&&Q)
+        out+=`<line x1="${P[0]}" y1="${P[1]}" x2="${Q[0]}" y2="${Q[1]}" stroke="#d93a2b" stroke-width="1.8" stroke-dasharray="6 5" opacity=".7"/>`;
+    }
+  }
+
+  /* 물체 */
+  out+=`<g style="cursor:grab">${arrow(ox,AXY,AXY-hPx,'#8a7c68','#5f574a',false,'물체',8)}</g>`;
+
+  /* 상 */
+  if(noImage){
+    out+=`<text x="${LX+140}" y="90" font-size="16" font-weight="800" fill="#b83c17"
+      paint-order="stroke" stroke="#fff" stroke-width="5">굴절된 광선이 나란하다 → 상이 생기지 않는다</text>`;
+  }else if(Q&&Q[0]>40&&Q[0]<985){
+    const label=isVirtual?'허상':'실상';
+    out+=arrow(Q[0],AXY,Q[1], isVirtual?'#f0975f':'#e8562a', '#b83c17', isVirtual, label,8);
+  }else if(Q){
+    out+=`<text x="880" y="90" text-anchor="end" font-size="14.5" font-weight="700" fill="#b83c17"
+      paint-order="stroke" stroke="#fff" stroke-width="4">상이 화면 밖 멀리에 생긴다 →</text>`;
+  }
+
+  stage.innerHTML=out;
+
+  /* 패널 */
+  $('vA').textContent=fmt(st.a)+' cm';
+  $('vF').textContent=fmt(st.f)+' cm';
+  $('vH').textContent=fmt(st.h)+' cm';
+
+  let caseTxt, useTxt;
+  if(st.a>2*st.f+0.01){caseTxt='a > 2f : <b>축소된 거꾸로 선 실상</b>';useTxt='카메라·눈이 이 원리로 상을 맺는다.';}
+  else if(Math.abs(st.a-2*st.f)<=0.01){caseTxt='a = 2f : <b>같은 크기의 거꾸로 선 실상</b>';useTxt='물체와 같은 크기의 상이 2f 위치에 생긴다.';}
+  else if(st.a>st.f+0.01){caseTxt='f < a < 2f : <b>확대된 거꾸로 선 실상</b>';useTxt='빔 프로젝터가 이 원리로 확대된 상을 스크린에 만든다.';}
+  else if(Math.abs(st.a-st.f)<=0.01){caseTxt='a = f : <b>상이 생기지 않음</b>';useTxt='초점에서 나온 빛은 굴절 후 나란하게 진행한다.';}
+  else {caseTxt='a < f : <b>확대된 바로 선 허상</b>';useTxt='돋보기로 크게 보이는 상이 바로 이 허상이다.';}
+
+  const {b:bb,m:mm}=imageCalc();
+  $('calc').innerHTML= bb===Infinity
+    ? `<div class="eq">1/${fmt(st.a)} + 1/<span class="sym">b</span> = 1/${fmt(st.f)}</div>
+       <div class="st"><span class="sym">b</span> → ∞ : 상이 생기지 않는다</div>`
+    : `<div class="eq">1/<span class="sym">a</span> + 1/<span class="sym">b</span> = 1/<span class="sym">f</span></div>
+       <div class="st">상거리 <span class="sym">b</span> = <b>${fmt(Math.abs(bb))} cm</b> (${bb>0?'렌즈 뒤, 실상':'렌즈 앞, 허상'})<br>
+       배율 = ${fmt(Math.abs(mm),2)}배 ${Math.abs(mm)>1?'(확대)':Math.abs(mm)<1?'(축소)':''} ·
+       ${mm<0?'거꾸로 선 상':'바로 선 상'}</div>`;
+  $('live').innerHTML=`${caseTxt}<br><span style="font-size:12.5px">${useTxt}</span>`;
+  $('caption').innerHTML=`물체의 한 점에서 나온 광선은 ① 광축에 나란하게 들어가 굴절 후 <b>초점을 지나고</b>,
+    ② 렌즈 <b>중심을 지나면 직진</b>하며, ③ <b>초점을 지나 들어가면</b> 굴절 후 광축과 나란하게 진행한다.
+    이 광선들이 만나는 곳에 상이 생긴다.`;
+}
+
+/* 드래그 */
+function svgPt(ev){
+  const pt=stage.createSVGPoint();
+  pt.x=ev.clientX;pt.y=ev.clientY;
+  return pt.matrixTransform(stage.getScreenCTM().inverse());
+}
+stage.addEventListener('pointerdown',ev=>{
+  const p=svgPt(ev);
+  const ox=LX-st.a*PX;
+  if(Math.abs(p.x-ox)<40&&p.y>AXY-st.h*PX-30&&p.y<AXY+16){
+    st.dragging=true;
+    stage.setPointerCapture(ev.pointerId);
+  }
+});
+stage.addEventListener('pointermove',ev=>{
+  if(!st.dragging)return;
+  const p=svgPt(ev);
+  st.a=Math.max(3,Math.min(44,(LX-p.x)/PX));
+  st.a=Math.round(st.a*2)/2;
+  $('sA').value=st.a;
+  render();
+});
+stage.addEventListener('pointerup',()=>{st.dragging=false;});
+
+$('sA').oninput=e=>{st.a=+e.target.value;render();};
+$('sF').oninput=e=>{st.f=+e.target.value;render();};
+$('sH').oninput=e=>{st.h=+e.target.value;render();};
+$('c1').onchange=e=>{st.r1=e.target.checked;render();};
+$('c2').onchange=e=>{st.r2=e.target.checked;render();};
+$('c3').onchange=e=>{st.r3=e.target.checked;render();};
+$('reset').onclick=()=>{
+  st.a=25;st.f=10;st.h=6;
+  $('sA').value=25;$('sF').value=10;$('sH').value=6;
+  render();
+};
+document.querySelectorAll('.preset').forEach(bt=>{
+  bt.onclick=()=>{
+    const [a,f]=bt.dataset.p.split(',').map(Number);
+    st.a=a;st.f=f;$('sA').value=a;$('sF').value=f;
+    render();
+  };
+});
+render();
+</script>
+</body>
+</html>

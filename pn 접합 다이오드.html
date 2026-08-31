@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>p-n 접합 다이오드</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>p-n 접합 다이오드</h1>
+    <p>연결 방향에 따라 공핍층의 두께가 달라지고, 그 결과 전류가 흐르거나 흐르지 않는다.
+       <span class="tag">물리학 154~159쪽 · 그림 Ⅲ-35, Ⅲ-36</span><span class="tag">실리콘 · 300 K</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="fwd">(가) 순방향 연결</button>
+        <button class="tab" data-mode="rev">(나) 역방향 연결</button>
+        <button class="tab" data-mode="zero">(다) 전압 0</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 665" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0"   stop-color="#ffe27a" stop-opacity="0.95"/>
+            <stop offset="0.55" stop-color="#ffd75a" stop-opacity="0.45"/>
+            <stop offset="1"   stop-color="#ffd75a" stop-opacity="0"/>
+          </radialGradient>
+          <clipPath id="gclip"><rect x="558" y="376" width="426" height="250"/></clipPath>
+        </defs>
+        <g id="scene" font-family="Pretendard, Malgun Gothic, sans-serif"></g>
+      </svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>조작</h2>
+      <div class="ctl">
+        <div class="top"><span>전원 전압 <span class="sym">V</span></span>
+          <span class="val" id="vV">0.70 V</span></div>
+        <input type="range" id="sV" min="0" max="2" step="0.05" value="0.7">
+      </div>
+      <div class="seg" id="seg">
+        <button class="segbtn on" data-mode="fwd">(가) 순방향 — p에 (+), n에 (−)</button>
+        <button class="segbtn" data-mode="rev">(나) 역방향 — p에 (−), n에 (+)</button>
+        <button class="segbtn" data-mode="zero">(다) 전압을 걸지 않음</button>
+      </div>
+
+      <h2>공핍층 두께</h2>
+      <div class="calc" id="calcW"></div>
+
+      <h2>다이오드에 흐르는 전류</h2>
+      <div class="calc" id="calcI"></div>
+
+      <div class="btnrow">
+        <button class="b pri" id="play">⏸ 멈춤</button>
+        <button class="b" id="reset">↺ 처음으로</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="cIon" checked> 고정 이온 보기</label>
+      <label class="chk"><input type="checkbox" id="cE" checked> 공핍층의 내부 전기장 보기</label>
+      <label class="chk"><input type="checkbox" id="cLoad"> 특성 곡선에 부하선 보기</label>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets">
+        <button class="preset" data-p="fwd,0.4">순방향 <b>0.4 V</b> · 문턱 아래</button>
+        <button class="preset" data-p="fwd,0.7">순방향 <b>0.7 V</b> · 문턱 부근</button>
+        <button class="preset" data-p="fwd,1.5">순방향 <b>1.5 V</b> · 전구가 밝다</button>
+        <button class="preset" data-p="rev,1.5">역방향 <b>1.5 V</b> · 전류 차단</button>
+        <button class="preset" data-p="zero,0">전압 <b>0 V</b> · 평형 상태</button>
+      </div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        순방향으로 전압을 0.4 V → 0.7 V → 1.5 V 로 올려 보자.
+        전류는 전압에 <b>비례</b>해서 커지는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">비례하지 않는다. 계산 패널을 읽으면 0.4 V에서 약 <b>0.4 µA</b>,
+          0.7 V에서 약 <b>0.69 mA</b>, 1.5 V에서 약 <b>7.9 mA</b>이다.
+          전압이 약 3.8배 커지는 동안 전류는 약 2만 배로 커진다.
+          다이오드의 전류는 <span class="sym">I</span> = <span class="sym">I</span><sub>S</sub>(e<sup>V/nV<sub>T</sub></sup> − 1)
+          꼴의 <b>지수 함수</b>여서, 문턱 전압(약 0.7 V) 근처에서 급격히 커진다. 옴의 법칙을 따르지 않는다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        전압 0 V일 때와 역방향 2.0 V일 때의 <b>공핍층 두께</b>를 비교해 보자.
+        두꺼워지면 전류는 어떻게 되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">전압 0 V에서 공핍층은 <b>0.426 µm</b>, 역방향 2.0 V에서는 <b>0.836 µm</b>로
+          약 <b>2배</b> 두꺼워진다(<span class="sym">W</span> ∝ √(<span class="sym">V</span><sub>bi</sub> − <span class="sym">V</span>) 이므로
+          √(2.7/0.7) ≈ 1.96배). 공핍층이 두꺼워지면 전위 장벽이 높아져 양공과 전자가
+          접합면을 넘어가지 못하므로 전류는 <b>약 1 pA</b>(거의 0)에 머문다.
+          이때 전구는 켜지지 않는다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        <b>[오개념 교정]</b> 「다이오드 안에는 전류를 막는 <b>벽이 고정</b>되어 있어서,
+        한쪽으로만 전류가 흐른다.」 이 설명은 옳은가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">옳지 않다. 공핍층은 고정된 벽이 아니라 <b>걸어 준 전압의 방향에 따라 두께가 변하는 층</b>이다.
+          순방향(p에 +, n에 −)으로 걸면 공핍층이 얇아져(1.5 V에서 <b>0.06 µm</b>) 전자와 양공이 접합면을 넘어가
+          재결합하면서 전류가 흐르고, 역방향으로 걸면 두꺼워져(1.5 V에서 <b>0.75 µm</b>) 전하 운반자가 접합면에서
+          더 멀어지므로 전류가 거의 흐르지 않는다. 즉 <b>다이오드가 한쪽으로만 전류를 흘리는 까닭은
+          공핍층의 두께가 전압의 방향에 따라 달라지기 때문</b>이다.
+          다이오드를 그대로 두고 <b>전지의 방향만</b> 바꾸어도 결과가 달라진다는 점을 확인해 보자.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        가정에서 쓰는 어댑터는 교류 220 V를 직류로 바꾼다.
+        다이오드는 이 과정에서 어떤 일을 하는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">교류는 전압의 방향이 1초에 60번 바뀐다. 다이오드를 넣으면 순방향인 반주기 동안만
+          전류가 흐르고 역방향인 반주기에는 전류가 차단되므로, 한쪽 방향의 전류만 남는다.
+          이렇게 <b>한 방향으로만 전류를 흐르게 하는 작용을 정류 작용</b>이라고 한다.
+          또 순방향으로 전류가 흐를 때 전자가 양공과 재결합하면서 빛을 내도록 만든 것이 <b>발광 다이오드(LED)</b>이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        순방향 전압을 0.7 V에서 2.0 V까지 올려도, 다이오드 <b>양단의 전압</b>은
+        0.63 V → 0.72 V로 거의 변하지 않는다. 왜 그럴까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">전류가 전압의 지수 함수이므로, 다이오드 전압이 조금만 올라가도 전류가 폭발적으로 커진다.
+          늘어난 전압은 거의 전부 <b>직렬로 연결된 전구(100 Ω)</b>에 걸린다.
+          실제로 전원 2.0 V일 때 전류는 12.8 mA이고 전구에 걸리는 전압은 12.8 mA × 100 Ω ≈ <b>1.28 V</b>,
+          다이오드에는 나머지 <b>0.72 V</b>만 걸린다. 「부하선 보기」를 켜면 특성 곡선과 부하선이 만나는 점이
+          동작점이며, 전원 전압을 올려도 그 교점이 곡선의 거의 수직인 부분을 따라 위로만 이동함을 확인할 수 있다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">p-n 접합 다이오드 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+
+/* ═══════════ 물리 상수 ═══════════ */
+const EPS0=8.854e-12, EPSR=11.7, QE=1.602e-19;
+const NA=1e22, ND=1e22;                       /* m^-3 (1e16 cm^-3) */
+const VBI=0.75;                               /* 접촉 전위차 (V) */
+const KW=(2*EPSR*EPS0/QE)*(1/NA+1/ND);        /* W = sqrt(KW*(VBI-V)) */
+const IS=1e-12, NIDE=1.2, VT=0.02585, RL=100; /* 포화 전류, 이상 계수, 열전압, 전구 저항 */
+const IMAX=0.0128;                            /* 전원 2 V 순방향일 때의 전류(밝기 기준) */
+
+/* ═══════════ 화면 좌표 ═══════════ */
+const BX0=100, BX1=880, BY0=62, BY1=262, JX=490;
+const PXM=1.97e8;                             /* m → px */
+const IONY=[110,152,194], CARY=[131,173,215];
+const IONX=[]; for(let k=0;k<13;k++) IONX.push(136+60*k);
+const CPATH=[[250,580],[90,580],[90,400],[410,400],[410,580],[250,580]];
+const GX0=560, GX1=980, VLO=-2.1, VHI=1.0;
+const GY0=620, GY1=380, ILO=-1, IHI=15.4;
+const gx=v=>GX0+(v-VLO)*(GX1-GX0)/(VHI-VLO);
+const gy=i=>GY0-(i-ILO)*(GY0-GY1)/(IHI-ILO);
+
+/* ═══════════ 상태 ═══════════ */
+const st={mode:'fwd', v:0.70, playing:true, ph:0, cph:0,
+          ions:true, efield:true, load:false};
+
+/* ═══════════ 헬퍼 ═══════════ */
+function arrowH(x,y,len,color,dark,th=13,hl=22,hw=27){
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function lbl(x,y,main,sub,color,size){
+  const s=size||22;
+  return `<text x="${x}" y="${y}" fill="${color}" text-anchor="middle"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+function txt(x,y,s,o){
+  o=o||{};
+  return `<text x="${x}" y="${y}" fill="${o.fill||'#3a3226'}" font-size="${o.size||15}"
+    text-anchor="${o.anchor||'start'}" font-weight="${o.w||400}"
+    ${o.halo?'paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"':''}
+    >${s}</text>`;
+}
+
+/* ═══════════ 전하 기호 ═══════════ */
+function hole(x,y,op){
+  return `<circle cx="${x.toFixed(1)}" cy="${y}" r="10" fill="#fff" stroke="#d0483c"
+    stroke-width="3" opacity="${op===undefined?1:op}"/>`;
+}
+function elec(x,y,op){
+  const o=op===undefined?1:op;
+  return `<circle cx="${x.toFixed(1)}" cy="${y}" r="10" fill="#3f86d8" stroke="#1c4c96"
+      stroke-width="2.4" opacity="${o}"/>
+    <text x="${x.toFixed(1)}" y="${y+4}" text-anchor="middle" fill="#fff" opacity="${o}"
+      font-family="Times New Roman, serif" font-size="12">e<tspan font-size="9" dy="-4">−</tspan></text>`;
+}
+function ion(x,y,pos,strong){
+  const col=pos?'#e0655a':'#5b8fd9';
+  const fill=strong?(pos?'#fdeceb':'#eaf1fb'):'#f6f3ec';
+  const line=strong?col:'#c3bbaa';
+  return `<circle cx="${x}" cy="${y}" r="11" fill="${fill}" stroke="${line}"
+      stroke-width="${strong?2.4:1.6}" stroke-dasharray="3.2 3"/>
+    <text x="${x}" y="${y+6}" text-anchor="middle" fill="${strong?col:'#a79c88'}"
+      font-size="17" font-weight="700">${pos?'+':'−'}</text>`;
+}
+function spark(x,y,r,op){
+  let d='';
+  for(let k=0;k<6;k++){
+    const a=k*Math.PI/3;
+    d+=`M ${(x+Math.cos(a)*r*0.34).toFixed(1)} ${(y+Math.sin(a)*r*0.34).toFixed(1)}
+        L ${(x+Math.cos(a)*r).toFixed(1)} ${(y+Math.sin(a)*r).toFixed(1)} `;
+  }
+  return `<path d="${d}" stroke="#f0a12e" stroke-width="2.8" stroke-linecap="round"
+    fill="none" opacity="${op.toFixed(2)}"/>`;
+}
+
+/* ═══════════ 물리 계산 ═══════════ */
+function bias(){ return st.mode==='fwd'? st.v : st.mode==='rev'? -st.v : 0; }
+
+/* 회로 방정식  I = IS(e^(Vd/nVT) − 1) ,  Vd = Vb − I·R  를 이분법으로 푼다 */
+function solveDiode(Vb){
+  const f=vd=> IS*(Math.exp(vd/(NIDE*VT))-1) - (Vb-vd)/RL;
+  let lo=Vb-12, hi=Vb+1;
+  for(let i=0;i<180;i++){ const m=(lo+hi)/2; if(f(m)>0) hi=m; else lo=m; }
+  const vd=(lo+hi)/2;
+  return {vd:vd, I:(Vb-vd)/RL};
+}
+/* 공핍층 두께 (m) : W = sqrt( 2ε(Vbi−V)/q · (1/NA+1/ND) ) */
+function depW(vd){ return Math.sqrt(KW*Math.max(VBI-vd, 0.015)); }
+
+function fmtI(I){
+  const a=Math.abs(I);
+  if(a<1e-9)  return (I*1e12).toFixed(1)+' pA';
+  if(a<1e-6)  return (I*1e9 ).toFixed(1)+' nA';
+  if(a<1e-4)  return (I*1e6 ).toFixed(1)+' µA';
+  return (I*1e3).toFixed(2)+' mA';
+}
+/* 10의 거듭제곱 표기 */
+function sci(x){
+  if(!isFinite(x)) return '∞';
+  if(x===0) return '0';
+  const e=Math.floor(Math.log10(Math.abs(x)));
+  if(e>=-1 && e<=3) return (+x.toPrecision(3)).toString();
+  const m=x/Math.pow(10,e);
+  return m.toFixed(2)+' × 10<sup>'+e+'</sup>';
+}
+
+/* ═══════════ 무대 그리기 ═══════════ */
+function drawJunction(vd,I,Wpx){
+  const dpL=JX-Wpx/2, dpR=JX+Wpx/2;
+  const fwd=st.mode==='fwd', rev=st.mode==='rev';
+  const drive=Math.min(1,Math.max(0,I)/IMAX);
+  let o='';
+
+  /* 반도체 몸통 */
+  o+=`<rect x="${BX0}" y="${BY0}" width="${JX-BX0}" height="${BY1-BY0}" fill="#cfe7f6"/>`;
+  o+=`<rect x="${JX}" y="${BY0}" width="${BX1-JX}" height="${BY1-BY0}" fill="#e4eec4"/>`;
+  o+=`<rect x="${dpL.toFixed(1)}" y="${BY0}" width="${Wpx.toFixed(1)}" height="${BY1-BY0}"
+        fill="#dbd7ce"/>`;
+  o+=`<line x1="${JX}" y1="${BY0}" x2="${JX}" y2="${BY1}" stroke="#8b8071"
+        stroke-width="2" stroke-dasharray="6 5"/>`;
+  o+=`<line x1="${dpL.toFixed(1)}" y1="${BY0}" x2="${dpL.toFixed(1)}" y2="${BY1}"
+        stroke="#9a9184" stroke-width="2"/>`;
+  o+=`<line x1="${dpR.toFixed(1)}" y1="${BY0}" x2="${dpR.toFixed(1)}" y2="${BY1}"
+        stroke="#9a9184" stroke-width="2"/>`;
+
+  /* 고정 이온 */
+  if(st.ions){
+    for(const y of IONY) for(const x of IONX){
+      const pos=x>JX, inside=(x>=dpL&&x<=dpR);
+      o+=ion(x,y,pos,inside);
+    }
+  }
+
+  /* 이동 전하 */
+  const XPL=BX0+14, XPR=BX1-14;
+  const spanP=Math.max(30,dpL-XPL), spanN=Math.max(30,XPR-dpR);
+  for(let r=0;r<CARY.length;r++){
+    for(let k=0;k<5;k++){
+      let u=(k/5+r*0.13+st.ph)%1; if(u<0)u+=1;
+      o+=hole(XPL+u*spanP, CARY[r]);
+      let w=(k/5+r*0.21+st.ph)%1; if(w<0)w+=1;
+      o+=elec(XPR-w*spanN, CARY[r]);
+    }
+  }
+
+  /* 순방향: 접합면을 넘어간 전하와 재결합 */
+  if(fwd && I>5e-5){
+    const op=0.35+0.5*drive;
+    for(let r=0;r<CARY.length;r++){
+      o+=elec(dpL-21, CARY[r], op*0.8);
+      o+=hole(dpR+21, CARY[r], op*0.8);
+      o+=spark(JX, CARY[r], 14, Math.min(1,0.45+0.55*drive));
+    }
+    o+=txt(JX, 248, '재결합하여 소멸', {anchor:'middle', size:14, fill:'#b8791d', halo:true, w:700});
+  }
+
+  /* 이동 방향 화살표 */
+  if(fwd){
+    o+=arrowH(268, 88, 62, '#eda093', '#c0483c', 9, 15, 19);
+    o+=txt(254, 94, '양공', {anchor:'end', size:15, fill:'#b0392e', w:700, halo:true});
+    o+=arrowH(712, 88, -62, '#8fb8e8', '#2f6fd0', 9, 15, 19);
+    o+=txt(726, 94, '전자', {anchor:'start', size:15, fill:'#1c4c96', w:700, halo:true});
+  }else if(rev){
+    o+=arrowH(330, 88, -62, '#eda093', '#c0483c', 9, 15, 19);
+    o+=txt(344, 94, '양공', {anchor:'start', size:15, fill:'#b0392e', w:700, halo:true});
+    o+=arrowH(650, 88, 62, '#8fb8e8', '#2f6fd0', 9, 15, 19);
+    o+=txt(636, 94, '전자', {anchor:'end', size:15, fill:'#1c4c96', w:700, halo:true});
+  }else{
+    o+=txt(250, 94, '확산과 이동이 균형', {anchor:'middle', size:15, fill:'#6b6152', halo:true});
+    o+=txt(730, 94, '알짜 전류 0', {anchor:'middle', size:15, fill:'#6b6152', halo:true});
+  }
+
+  /* 내부 전기장 (n형의 +이온 → p형의 −이온, 즉 왼쪽 방향) */
+  if(st.efield && Wpx>=46){
+    const len=Math.min(Wpx*0.7,104), tail=JX+len/2;
+    o+=arrowH(tail, 88, -len, '#4ec3ba', '#1d7a74', 11, 18, 22);
+    o+=lbl(tail+15, 95, 'E', '', '#1d7a74', 21);
+  }
+
+  /* 외곽선 · 도선 · 단자 */
+  o+=`<rect x="${BX0}" y="${BY0}" width="${BX1-BX0}" height="${BY1-BY0}"
+        fill="none" stroke="${OUT}" stroke-width="3.2"/>`;
+  const my=(BY0+BY1)/2;
+  const dim=st.mode==='zero'?0.32:1;
+  o+=`<g opacity="${dim}">
+      <line x1="${BX0}" y1="${my}" x2="46" y2="${my}" stroke="#8b8071" stroke-width="5" stroke-linecap="round"/>
+      <line x1="${BX1}" y1="${my}" x2="934" y2="${my}" stroke="#8b8071" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="40" cy="${my}" r="8" fill="#fff" stroke="${OUT}" stroke-width="3"/>
+      <circle cx="940" cy="${my}" r="8" fill="#fff" stroke="${OUT}" stroke-width="3"/></g>`;
+  if(st.mode!=='zero'){
+    const lp=fwd?'(+)':'(−)', rp=fwd?'(−)':'(+)';
+    o+=txt(40, my-20, lp, {anchor:'middle', size:20, w:700, fill:fwd?'#d0483c':'#2f6fd0'});
+    o+=txt(940, my-20, rp, {anchor:'middle', size:20, w:700, fill:fwd?'#2f6fd0':'#d0483c'});
+  }else{
+    o+=txt(40, my-20, '0 V', {anchor:'middle', size:16, w:700, fill:'#a89b86'});
+    o+=txt(940, my-20, '0 V', {anchor:'middle', size:16, w:700, fill:'#a89b86'});
+  }
+
+  /* 머리 라벨 */
+  o+=txt(250, 46, 'p형 반도체', {anchor:'middle', size:17, w:700, fill:'#1f5e86'});
+  o+=txt(730, 46, 'n형 반도체', {anchor:'middle', size:17, w:700, fill:'#5f7a1f'});
+  o+=txt(JX, 46, '공핍층 W = '+(depW(vd)*1e6).toFixed(3)+' µm',
+        {anchor:'middle', size:16, w:700, fill:'#6b6152'});
+  o+=`<line x1="${JX}" y1="52" x2="${JX}" y2="${BY0-2}" stroke="#9a9184" stroke-width="1.6"/>`;
+  return o;
+}
+
+function drawLegend(){
+  let o='';
+  const y=290, ty=296;
+  o+=hole(118,y);        o+=txt(136,ty,'양공(+, 이동)',{size:15});
+  o+=elec(255,y);        o+=txt(273,ty,'전자(−, 이동)',{size:15});
+  o+=ion(392,y,false,true);  o+=txt(410,ty,'억셉터 이온(−, 고정)',{size:15});
+  o+=ion(580,y,true,true);   o+=txt(598,ty,'도너 이온(+, 고정)',{size:15});
+  o+=`<rect x="740" y="279" width="26" height="22" fill="#dbd7ce" stroke="#9a9184" stroke-width="1.6"/>`;
+  o+=txt(774,ty,'공핍층',{size:15});
+  return o;
+}
+
+function ptAt(s){
+  let d=s%1000; if(d<0)d+=1000;
+  for(let i=0;i<CPATH.length-1;i++){
+    const a=CPATH[i], b=CPATH[i+1];
+    const L=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]);
+    if(d<=L){ const t=L?d/L:0; return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]; }
+    d-=L;
+  }
+  return CPATH[CPATH.length-1];
+}
+
+function drawCircuit(I,br){
+  const fwd=st.mode==='fwd', on=I>5e-5;
+  let o='';
+  /* 도선 (직각) */
+  o+=`<g stroke="#8b8071" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 90 580 L 90 400 L 410 400"/>
+      <path d="M 410 400 L 410 463"/>
+      <path d="M 410 517 L 410 580 L 256 580"/>
+      <path d="M 90 580 L 244 580"/></g>`;
+
+  /* 전지 : 긴 선(+) · 짧은 선(−) */
+  const plusX = (st.mode==='rev')?256:244, minusX=(st.mode==='rev')?244:256;
+  o+=`<line x1="${plusX}" y1="562" x2="${plusX}" y2="598" stroke="${OUT}" stroke-width="4.5" stroke-linecap="round"/>`;
+  o+=`<line x1="${minusX}" y1="570" x2="${minusX}" y2="590" stroke="${OUT}" stroke-width="7" stroke-linecap="round"/>`;
+  if(st.mode!=='zero'){
+    o+=txt(plusX+(plusX<250?-14:14), 556, '+',
+          {anchor:plusX<250?'end':'start', size:20, w:700, fill:'#d0483c'});
+    o+=txt(minusX+(minusX<250?-14:14), 556, '−',
+          {anchor:minusX<250?'end':'start', size:20, w:700, fill:'#2f6fd0'});
+  }
+
+  /* 다이오드 기호 : 삼각형 + 막대 (p → n 방향이 오른쪽) */
+  const dg=on?'#e8562a':'#463a2b';
+  if(on) o+=`<circle cx="264" cy="400" r="34" fill="#ffefe6" opacity="${(0.35+0.5*br).toFixed(2)}"/>`;
+  o+=`<path d="M 236 382 L 236 418 L 272 400 Z" fill="${dg}" stroke="${OUT}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  o+=`<line x1="273" y1="381" x2="273" y2="419" stroke="${dg}" stroke-width="6" stroke-linecap="round"/>`;
+  o+=txt(214, 396, 'p', {anchor:'end', size:16, w:700, fill:'#1f5e86'});
+  o+=txt(292, 396, 'n', {anchor:'start', size:16, w:700, fill:'#5f7a1f'});
+  o+=txt(254, 372, '다이오드', {anchor:'middle', size:15, w:700, fill:'#6b6152'});
+
+  /* 전구 */
+  if(br>0.02) o+=`<circle cx="410" cy="490" r="52" fill="url(#gGlow)" opacity="${(0.9*br).toFixed(2)}"/>`;
+  o+=`<circle cx="410" cy="490" r="27" fill="${br>0.03?'#fff0b8':'#f4f1ea'}" stroke="${OUT}" stroke-width="3.2"/>`;
+  o+=`<path d="M 391 471 L 429 509 M 429 471 L 391 509" stroke="${OUT}" stroke-width="3" stroke-linecap="round"/>`;
+  if(br>0.15){
+    let rays='';
+    for(let k=0;k<8;k++){
+      const a=k*Math.PI/4+0.39;
+      rays+=`M ${(410+Math.cos(a)*34).toFixed(1)} ${(490+Math.sin(a)*34).toFixed(1)}
+             L ${(410+Math.cos(a)*(34+10*br)).toFixed(1)} ${(490+Math.sin(a)*(34+10*br)).toFixed(1)} `;
+    }
+    o+=`<path d="${rays}" stroke="#eaa62c" stroke-width="3.4" stroke-linecap="round"
+          fill="none" opacity="${(0.9*br).toFixed(2)}"/>`;
+  }
+  o+=txt(452, 484, '전구', {size:15, fill:'#6b6152', w:700});
+  o+=txt(452, 505, '100 Ω', {size:15, fill:'#6b6152'});
+
+  /* 전류 알갱이 · 방향 */
+  if(on){
+    let dots='';
+    for(let k=0;k<12;k++){
+      const p=ptAt(st.cph+k*1000/12);
+      if(p[1]>560 && p[0]>232 && p[0]<268) continue;
+      dots+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6"
+              fill="#e8562a" stroke="#b83c17" stroke-width="1.6"/>`;
+    }
+    o+=dots;
+    o+=arrowH(322, 400, 46, '#e8562a', '#b83c17', 10, 16, 21);
+    o+=txt(345, 386, '전류', {anchor:'middle', size:14, w:700, fill:'#b83c17', halo:true});
+  }else if(st.mode==='rev'){
+    o+=`<circle cx="340" cy="400" r="17" fill="#fff" stroke="#b0271d" stroke-width="3"/>`;
+    o+=`<path d="M 331 391 L 349 409 M 349 391 L 331 409" stroke="#b0271d" stroke-width="3.4" stroke-linecap="round"/>`;
+    o+=txt(340, 374, '전류 차단', {anchor:'middle', size:14, w:700, fill:'#b0271d', halo:true});
+  }
+
+  /* 분기점 없음(단순 직렬) — 라벨 */
+  o+=txt(250, 622, '전원 V = '+(st.mode==='zero'?'0.00':(st.mode==='rev'?'−':'')+st.v.toFixed(2))+' V',
+        {anchor:'middle', size:15, w:700, fill:'#3a3226'});
+  o+=txt(250, 646, '전류 I = '+fmtI(I), {anchor:'middle', size:15, w:700, fill:'#b83c17'});
+  return o;
+}
+
+function drawGraph(vd,I){
+  let o='';
+  /* 축 */
+  o+=`<line x1="552" y1="${gy(0).toFixed(1)}" x2="988" y2="${gy(0).toFixed(1)}"
+        stroke="#8b8071" stroke-width="2.4"/>`;
+  o+=`<line x1="${gx(0).toFixed(1)}" y1="372" x2="${gx(0).toFixed(1)}" y2="632"
+        stroke="#8b8071" stroke-width="2.4"/>`;
+  for(const v of [-2,-1,0.5,1.0]){
+    o+=`<line x1="${gx(v).toFixed(1)}" y1="${gy(0).toFixed(1)}" x2="${gx(v).toFixed(1)}"
+          y2="${(gy(0)+6).toFixed(1)}" stroke="#8b8071" stroke-width="2"/>`;
+    o+=txt(gx(v), gy(0)+24, v.toFixed(1), {anchor:'middle', size:13, fill:'#8b8071'});
+  }
+  o+=txt(gx(0)-7, gy(0)+24, '0', {anchor:'end', size:13, fill:'#8b8071'});
+  for(const i of [5,10,15]){
+    o+=`<line x1="${(gx(0)-6).toFixed(1)}" y1="${gy(i).toFixed(1)}" x2="${gx(0).toFixed(1)}"
+          y2="${gy(i).toFixed(1)}" stroke="#8b8071" stroke-width="2"/>`;
+    o+=txt(gx(0)-11, gy(i)+5, ''+i, {anchor:'end', size:13, fill:'#8b8071'});
+  }
+  o+=txt(gx(0)-9, 373, 'I (mA)', {anchor:'end', size:14, fill:'#6b6152', w:700});
+  o+=txt(984, 646, '다이오드 전압 V (V)', {anchor:'end', size:14, fill:'#6b6152', w:700});
+
+  /* 문턱 전압 */
+  o+=`<line x1="${gx(0.7).toFixed(1)}" y1="${gy(0).toFixed(1)}" x2="${gx(0.7).toFixed(1)}"
+        y2="392" stroke="#c9bda6" stroke-width="1.8" stroke-dasharray="5 5"/>`;
+  o+=txt(gx(0.7)-8, 390, '문턱 0.7 V', {anchor:'end', size:13, fill:'#a08f72', halo:true});
+
+  /* 특성 곡선 */
+  let d=`M ${gx(VLO).toFixed(1)} ${gy(0).toFixed(1)} L ${gx(0).toFixed(1)} ${gy(0).toFixed(1)}`;
+  for(let k=1;k<=240;k++){
+    const ima=IHI*k/240;
+    const v=NIDE*VT*Math.log(ima/1000/IS+1);
+    d+=` L ${gx(v).toFixed(1)} ${gy(ima).toFixed(1)}`;
+  }
+  o+=`<g clip-path="url(#gclip)"><path d="${d}" fill="none" stroke="#c9451f" stroke-width="3.4"
+        stroke-linejoin="round" stroke-linecap="round"/></g>`;
+
+  /* 부하선 */
+  if(st.load){
+    const Vb=bias();
+    const p1=[gx(VLO), gy((Vb-VLO)*1000/RL)], p2=[gx(VHI), gy((Vb-VHI)*1000/RL)];
+    o+=`<g clip-path="url(#gclip)"><line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}"
+          x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="#2f6fd0" stroke-width="2.6"
+          stroke-dasharray="8 6"/></g>`;
+    o+=txt(566, 400, '부하선  I = (V전원 − V) / 100 Ω', {size:13, fill:'#1c4c96', w:700});
+  }
+
+  /* 영역 이름 */
+  o+=txt(660, gy(0)-13, '역방향 — 전류 거의 0', {anchor:'middle', size:14, fill:'#8b8071', halo:true});
+  o+=txt(962, 556, '순방향', {anchor:'middle', size:14, fill:'#8b8071', halo:true});
+
+  /* 동작점 */
+  const px=Math.max(GX0-2,Math.min(GX1+2,gx(vd))), py=Math.max(374,Math.min(626,gy(I*1000)));
+  o+=`<line x1="${gx(0).toFixed(1)}" y1="${py.toFixed(1)}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}"
+        stroke="#e8562a" stroke-width="1.6" stroke-dasharray="4 4" opacity=".8"/>`;
+  o+=`<line x1="${px.toFixed(1)}" y1="${gy(0).toFixed(1)}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}"
+        stroke="#e8562a" stroke-width="1.6" stroke-dasharray="4 4" opacity=".8"/>`;
+  o+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8" fill="#e8562a" stroke="#b83c17" stroke-width="2.4"/>`;
+  const ta=(px>820)?'end':'start', tx=px+(ta==='end'?-14:14);
+  o+=txt(tx, py-(vd<0.05?30:14),
+        '동작점 ('+vd.toFixed(2).replace('-','−')+' V, '+(I*1000).toFixed(2).replace('-','−')+' mA)',
+        {anchor:ta, size:13.5, w:700, fill:'#b83c17', halo:true});
+  return o;
+}
+
+/* ═══════════ 전체 렌더 ═══════════ */
+function render(){
+  const Vb=bias();
+  const sol=solveDiode(Vb);
+  const I=sol.I, vd=sol.vd;
+  const Wm=depW(vd), Wum=Wm*1e6;
+  const Wpx=Wm*PXM;
+  const br=Math.min(1,Math.sqrt(Math.max(0,I)/IMAX));
+
+  let o='';
+  o+=drawJunction(vd,I,Wpx);
+  o+=drawLegend();
+  o+=`<line x1="30" y1="318" x2="970" y2="318" stroke="#e0d6c2" stroke-width="2" stroke-dasharray="7 6"/>`;
+  o+=`<line x1="520" y1="336" x2="520" y2="650" stroke="#efe8d9" stroke-width="2" stroke-dasharray="6 6"/>`;
+  o+=txt(90, 346, '회로도', {size:16, w:700, fill:'#8b8071'});
+  o+=txt(556, 346, '전압 – 전류 특성 곡선', {size:16, w:700, fill:'#8b8071'});
+  o+=drawCircuit(I,br);
+  o+=drawGraph(vd,I);
+  $('scene').innerHTML=o;
+
+  /* 패널 숫자 */
+  $('vV').textContent = (st.mode==='zero'?0:st.v).toFixed(2)+' V';
+  $('sV').disabled = (st.mode==='zero');
+
+  const W0=Math.sqrt(KW*VBI)*1e6;
+  const pinned = (VBI-vd) <= 0.0151;
+  $('calcW').className='calc'+(st.mode==='rev'?' bad':(st.mode==='fwd'&&st.v>0?' good':''));
+  $('calcW').innerHTML=
+    `<div class="eq">W = W<sub>0</sub> √( (V<sub>bi</sub> − V) / V<sub>bi</sub> )</div>
+     <div class="st">V<sub>bi</sub> = ${VBI.toFixed(2)} V, W<sub>0</sub> = ${W0.toFixed(3)} µm<br>
+     접합에 걸린 전압 V = ${vd>=0?'+':'−'}${Math.abs(vd).toFixed(3)} V<br>
+     W = ${W0.toFixed(3)} × √(${(VBI-vd).toFixed(3)}/${VBI.toFixed(2)}) = <b>${Wum.toFixed(3)} µm</b><br>
+     ${st.mode==='fwd'? (pinned?'문턱 부근 — 공핍층이 거의 사라졌다':'전압 0일 때보다 <b>얇아진다</b>')
+       : st.mode==='rev' ? '전압 0일 때보다 <b>두꺼워진다</b>' : '평형 상태의 두께'}</div>`;
+
+  const cond = I>1e-4;
+  $('calcI').className='calc'+(cond?' good':(st.mode==='rev'?' bad':''));
+  $('calcI').innerHTML=
+    `<div class="eq">I = I<sub>S</sub> ( e<sup>V/nV<sub>T</sub></sup> − 1 )</div>
+     <div class="st">I<sub>S</sub> = 1.0 pA, n = 1.2, V<sub>T</sub> = 25.9 mV<br>
+     V = ${vd>=0?'+':'−'}${Math.abs(vd).toFixed(3)} V →
+     e<sup>V/nV<sub>T</sub></sup> = ${sci(Math.exp(vd/(NIDE*VT)))}<br>
+     I = <b>${fmtI(I)}</b><br>
+     전구에 걸리는 전압 = I × 100 Ω = <b>${(I*RL).toFixed(3)} V</b></div>`;
+
+  $('live').innerHTML =
+    `공핍층 <b>${Wum.toFixed(3)} µm</b> · 전류 <b>${fmtI(I)}</b> · 전구 <b>${
+      br>0.35?'밝음':br>0.08?'희미함':'꺼짐'}</b>`;
+
+  $('caption').innerHTML =
+    st.mode==='fwd'
+    ? `<b>(가) 순방향 연결</b> — p형에 (+), n형에 (−)를 걸면 공핍층이 <b>얇아져</b>
+       (${Wum.toFixed(3)} <span class="fig">µ</span>m) 전자와 양공이 접합면을 넘어와 재결합하고,
+       전지가 전하를 계속 공급하므로 전류 <span class="fig">I</span> = ${fmtI(I)} 가 흐른다.
+       공핍층 안의 초록색 화살표는 n형의 (+)이온에서 p형의 (−)이온으로 향하는 <b>내부 전기장</b>이다.`
+    : st.mode==='rev'
+    ? `<b>(나) 역방향 연결</b> — p형에 (−), n형에 (+)를 걸면 양공과 전자가 접합면에서 멀어져
+       공핍층이 <b>두꺼워지고</b>(${Wum.toFixed(3)} <span class="fig">µ</span>m) 전위 장벽이 높아진다.
+       전류는 <span class="fig">I</span> = ${fmtI(I)} 로 거의 0이고 전구는 켜지지 않는다.`
+    : `<b>(다) 전압 0</b> — 접합면에서 확산으로 넘어간 전하가 소멸하여 p형 쪽에는 (−)이온층이,
+       n형 쪽에는 (+)이온층이 남는다. 이 층이 <b>공핍층</b>(${Wum.toFixed(3)} <span class="fig">µ</span>m)이며,
+       여기에 생긴 내부 전기장이 더 이상의 확산을 막아 알짜 전류는 0이다.`;
+}
+
+/* ═══════════ 애니메이션 ═══════════ */
+let last=0;
+function loop(ts){
+  if(!st.playing){ last=0; return; }
+  if(!last) last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){ requestAnimationFrame(loop); return; }
+
+  const sol=solveDiode(bias());
+  const I=sol.I, drive=Math.min(1,Math.max(0,I)/IMAX);
+  if(st.mode==='fwd' && I>5e-5){
+    st.ph += dt*(0.05+0.45*drive);
+    st.cph += dt*(40+460*drive);
+  }else if(st.mode==='rev'){
+    st.ph -= dt*0.07;
+  }
+  st.ph=((st.ph%1)+1)%1;
+  st.cph=st.cph%1000;
+  render();
+  if(st.playing) requestAnimationFrame(loop);
+}
+function start(){ if(!st.playing){ st.playing=true; $('play').textContent='⏸ 멈춤'; last=0; requestAnimationFrame(loop);} }
+function stop(){ st.playing=false; last=0; $('play').textContent='▶ 전하 이동 보기'; }
+
+/* ═══════════ 이벤트 ═══════════ */
+function setMode(m){
+  st.mode=m;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x.dataset.mode===m));
+  document.querySelectorAll('.segbtn').forEach(x=>x.classList.toggle('on', x.dataset.mode===m));
+  render();
+}
+document.querySelectorAll('.tab').forEach(t=>{ t.onclick=()=>setMode(t.dataset.mode); });
+document.querySelectorAll('.segbtn').forEach(t=>{ t.onclick=()=>setMode(t.dataset.mode); });
+$('sV').oninput=e=>{ st.v=+e.target.value; render(); };
+$('cIon').onchange=e=>{ st.ions=e.target.checked; render(); };
+$('cE').onchange=e=>{ st.efield=e.target.checked; render(); };
+$('cLoad').onchange=e=>{ st.load=e.target.checked; render(); };
+$('play').onclick=()=>{ if(st.playing) stop(); else start(); };
+$('reset').onclick=()=>{
+  st.mode='fwd'; st.v=0.70; st.ph=0; st.cph=0;
+  st.ions=true; st.efield=true; st.load=false;
+  $('sV').value=0.7; $('cIon').checked=true; $('cE').checked=true; $('cLoad').checked=false;
+  setMode('fwd'); start();
+};
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const p=b.dataset.p.split(',');
+    st.v=+p[1]; $('sV').value=st.v;
+    st.ph=0; st.cph=0;
+    setMode(p[0]);
+  };
+});
+
+render();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

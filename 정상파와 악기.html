@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정상파와 악기</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>정상파와 악기</h1>
+    <p>줄과 관에 갇힌 파동은 특정한 진동수에서만 정상파를 만든다. 마디와 배가 어디에 생기는지 살펴보자.
+       <span class="tag">교과서 108~113쪽 연계</span><span class="tag">공기 중 음속 340 m/s</span><span class="tag">진동은 실제보다 느리게 재생</span></p>
+  </header>
+
+  <div class="layout">
+
+    <!-- ─────────── 무대 ─────────── -->
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="string">현 (양 끝 고정)</button>
+        <button class="tab" data-mode="open">양쪽이 열린 관</button>
+        <button class="tab" data-mode="closed">한쪽이 막힌 관</button>
+      </div>
+
+      <svg id="stage" viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg"></svg>
+
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <!-- ─────────── 조작 패널 ─────────── -->
+    <div class="card panel">
+      <h2>조작</h2>
+
+      <div class="ctl">
+        <div class="top"><span>배진동 차수 <span class="sym">n</span></span>
+          <span class="val" id="vN">1</span></div>
+        <input type="range" id="sN" min="1" max="5" step="1" value="1">
+      </div>
+
+      <div class="ctl m">
+        <div class="top"><span>길이 <span class="sym">l</span></span>
+          <span class="val" id="vL">0.65 m</span></div>
+        <input type="range" id="sL" min="0.30" max="1.20" step="0.01" value="0.65">
+      </div>
+
+      <div class="ctl">
+        <div class="top"><span id="vLab">파동의 속력 <span class="sym">v</span></span>
+          <span class="val" id="vV">143 m/s</span></div>
+        <input type="range" id="sV" min="40" max="500" step="1" value="143">
+      </div>
+
+      <div class="live" id="hint"></div>
+
+      <h2>계산</h2>
+      <div class="calc" id="calc"></div>
+
+      <div class="btnrow">
+        <button class="b pri" id="play">▶ 진동 시작</button>
+        <button class="b" id="reset">↺ 처음으로</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="cNA" checked> 마디·배 표시</label>
+      <label class="chk"><input type="checkbox" id="cEnv" checked> 잔상(여러 순간의 모습) 보기</label>
+      <label class="chk"><input type="checkbox" id="cMol" checked> 공기 분자의 소밀 보기 (관)</label>
+
+      <h2>악기 불러오기</h2>
+      <div class="presets">
+        <button class="preset" data-p="string,1,0.65,143">기타 5번 줄 · <b>110.0 Hz</b> (라)</button>
+        <button class="preset" data-p="string,2,0.65,143">기타 하모닉스 <span class="sym">n</span>=2 · <b>220.0 Hz</b></button>
+        <button class="preset" data-p="open,1,0.32,340">소프라노 리코더 · <b>531.3 Hz</b></button>
+        <button class="preset" data-p="closed,1,0.58,340">클라리넷 기본음 · <b>146.6 Hz</b></button>
+        <button class="preset" data-p="closed,3,0.58,340">클라리넷 3배 진동 · <b>439.7 Hz</b></button>
+      </div>
+    </div>
+
+  <!-- ─────────── 탐구 활동 ─────────── -->
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        길이 <span class="sym">l</span> = 0.65 m, 파동의 속력 <span class="sym">v</span> = 143 m/s 인 기타 줄의
+        <b>기본 진동수</b>는 얼마인가? 줄 한가운데를 살짝 짚어 <span class="sym">n</span> = 2 로 만들면?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">양 끝이 고정된 줄이므로 양 끝이 마디이고
+          <span class="sym">λ</span><sub>1</sub> = 2<span class="sym">l</span> = 1.30 m 이다.
+          <span class="sym">f</span><sub>1</sub> = <span class="sym">v</span>/<span class="sym">λ</span><sub>1</sub>
+          = 143 ÷ 1.30 = <b>110.0 Hz</b>.
+          <span class="sym">n</span> = 2 이면 <span class="sym">λ</span><sub>2</sub> = <span class="sym">l</span> = 0.65 m 이므로
+          <span class="sym">f</span><sub>2</sub> = 143 ÷ 0.65 = <b>220.0 Hz</b> 로 정확히 2배, 즉 한 옥타브 높은 소리다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        길이가 똑같이 0.58 m 인 <b>양쪽이 열린 관</b>과 <b>한쪽이 막힌 관</b>의 기본 진동수를 비교해 보자.
+        (<span class="sym">v</span> = 340 m/s)</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">양쪽이 열린 관은 양 끝이 배이므로
+          <span class="sym">λ</span><sub>1</sub> = 2<span class="sym">l</span> = 1.16 m,
+          <span class="sym">f</span><sub>1</sub> = 340 ÷ 1.16 = <b>293.1 Hz</b>.
+          한쪽이 막힌 관은 <span class="sym">λ</span><sub>1</sub> = 4<span class="sym">l</span> = 2.32 m,
+          <span class="sym">f</span><sub>1</sub> = 340 ÷ 2.32 = <b>146.6 Hz</b>.
+          같은 길이라도 막힌 관의 진동수가 <b>정확히 절반</b>이다. 즉 한 옥타브 낮은 소리가 난다.
+          그래서 클라리넷은 비슷한 길이의 플루트보다 낮은 소리를 낸다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        <b>[자주 하는 착각]</b> 한쪽이 막힌 관에서는 왜 <span class="sym">n</span> = 2 인 2배 진동
+        (<span class="sym">f</span><sub>2</sub> = 2<span class="sym">f</span><sub>1</sub>)이 생기지 않을까?
+        «어떤 진동수든 관 안에 들어가기만 하면 된다»고 생각하기 쉽다.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">정상파는 <b>경계 조건</b>을 만족해야만 존재한다. 막힌 쪽은 공기가 벽에 막혀 움직일 수 없으므로 반드시
+          <b>마디</b>, 열린 쪽은 자유롭게 움직이므로 반드시 <b>배</b>가 되어야 한다.
+          마디에서 배까지의 거리는 <span class="sym">λ</span>/4 이고, 그다음 배까지는
+          <span class="sym">λ</span>/2 씩 늘어난다. 따라서 관의 길이는
+          <span class="sym">l</span> = <span class="sym">λ</span>/4 의 <b>홀수 배</b>여야 하고
+          (<span class="sym">l</span> = <span class="sym">λ</span>/4, 3<span class="sym">λ</span>/4, 5<span class="sym">λ</span>/4 …),
+          진동수는 <span class="sym">f</span><sub><span class="sym">n</span></sub> =
+          <span class="sym">nv</span>/4<span class="sym">l</span> (<span class="sym">n</span> = 1, 3, 5 …)만 가능하다.
+          <span class="sym">n</span> = 2 를 넣으면 <span class="sym">l</span> = <span class="sym">λ</span>/2 가 되어
+          <b>막힌 끝이 배</b>가 되어 버린다 — 벽 위에서 공기가 최대로 진동해야 한다는 뜻이므로 불가능하다.
+          시뮬레이션에서 «한쪽이 막힌 관»을 고른 뒤 <span class="sym">n</span> = 2 로 옮겨 보면 막힌 끝에 ✕ 표시가 뜬다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        빨대를 잘라 만든 피리는 <b>짧게 자를수록 높은 소리</b>가 난다. 왜 그럴까?
+        길이 슬라이더를 0.30 m 와 1.20 m 로 옮겨 확인해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">관 안에서 만들어지는 정상파의 파장은 관의 길이에 비례한다
+          (<span class="sym">λ</span><sub>1</sub> = 2<span class="sym">l</span> 또는 4<span class="sym">l</span>).
+          음속 <span class="sym">v</span> = 340 m/s 는 관의 길이와 무관하게 일정하므로
+          <span class="sym">f</span> = <span class="sym">v</span>/<span class="sym">λ</span> 에서
+          <b>길이가 짧아지면 파장이 짧아지고 진동수는 커진다</b>.
+          양쪽이 열린 관이라면 1.20 m 일 때 141.7 Hz, 0.30 m 일 때 566.7 Hz 로 4배가 된다.
+          팬플루트에서 관의 길이가 차례로 짧아지는 것, 리코더의 구멍을 막아 «관의 유효 길이»를 바꾸는 것이 모두 같은 원리다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        추운 겨울 아침, 오케스트라에서 <b>관악기만</b> 음이 낮게 나오는 일이 생긴다.
+        기온이 0 °C 에서 30 °C 로 오르면 관악기의 음은 어떻게 될까? 현악기는?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">공기 중 음속은 <span class="sym">v</span> ≈ 331 + 0.6<span class="sym">T</span> (m/s) 로
+          0 °C 에서 331 m/s, 30 °C 에서 349 m/s 이다. 관의 길이 <span class="sym">l</span> 은 거의 그대로이므로
+          <span class="sym">f</span> = <span class="sym">nv</span>/2<span class="sym">l</span> 에서
+          진동수는 349/331 = 1.054 배, 즉 <b>약 5.4 % 높아진다</b>(반음의 약 0.9배).
+          예를 들어 293.1 Hz 였던 음은 309.0 Hz 가 된다.
+          반면 현악기의 <span class="sym">v</span> 는 줄의 장력과 선밀도로 정해지므로 기온이 올라도 거의 변하지 않는다.
+          그래서 연주 전에 관악기와 현악기의 음을 다시 맞추는 것이다.</div>
+      </details>
+    </div>
+  </div>
+  </div><!-- /layout -->
+
+  <div class="foot">정상파와 악기 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>{const v=x.toFixed(d);return v==='-0.0'?'0.0':v;};
+
+/* 수평 화살표 (len<0 이면 왼쪽) */
+function arrowH(x,y,len,color,dark,th=13,hl=22,hw=27){
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+/* 임의 각도 화살표 (angleDeg: SVG 기준, 0=오른쪽, 90=아래) */
+function arrowA(x,y,len,angleDeg,color,dark,th=12,hl=20,hw=25){
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+/* 물리 기호 라벨 (흰 테두리로 배경과 분리) */
+function lbl(x,y,main,sub,color,size){
+  const s=size||22;
+  return `<text x="${x}" y="${y}" fill="${color}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+/* 한글 라벨 */
+function kor(x,y,txt,color,size,anchor){
+  return `<text x="${x}" y="${y}" fill="${color}" text-anchor="${anchor||'middle'}"
+    font-family="Pretendard, Malgun Gothic, sans-serif" font-size="${size||14}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${txt}</text>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   상태
+   ══════════════════════════════════════════════════════════ */
+const XL=150, PPM=640;            // 왼쪽 끝 x, 1 m = 640 px
+const WAVE='#d23c72', WAVE_L='#f3bed0', WAVE_D='#a82655';
+const TEAL='#3a8ba8', TEAL_D='#1d5f78';
+const NODE_C='#1c4c96', ANTI_C='#b83c17';
+
+const MODE={
+  string:{badge:'현악기 (양 끝 고정)', tint:'#fdf1f4', tintS:'#f0d3de'},
+  open  :{badge:'양쪽이 열린 관악기',  tint:'#f5f0fa', tintS:'#ddd2ec'},
+  closed:{badge:'한쪽이 막힌 관악기',  tint:'#eef3fa', tintS:'#d1def0'}
+};
+
+const st={mode:'string', n:1, L:0.65, v:143, vStr:143,
+          showNA:true, showEnv:true, showMol:true,
+          playing:false, t:0};
+
+const isPipe=()=>st.mode!=='string';
+const invalid=()=>st.mode==='closed' && st.n%2===0;
+
+/* 파형 모양 (u = 0~1, 왼쪽 끝에서 오른쪽 끝까지) */
+function shape(u){
+  if(st.mode==='string') return Math.sin(st.n*Math.PI*u);
+  if(st.mode==='open')   return Math.cos(st.n*Math.PI*u);
+  return Math.cos(st.n*Math.PI*u/2);          // 한쪽 막힌 관: 왼쪽 열림(배), 오른쪽 막힘(마디)
+}
+function nodesU(){
+  const n=st.n,a=[];
+  if(st.mode==='string'){ for(let k=0;k<=n;k++) a.push(k/n); }
+  else if(st.mode==='open'){ for(let m=0;m<n;m++) a.push((2*m+1)/(2*n)); }
+  else { for(let m=0;2*m+1<=n;m++) a.push((2*m+1)/n); }
+  return a;
+}
+function antiU(){
+  const n=st.n,a=[];
+  if(st.mode==='string'){ for(let m=0;m<n;m++) a.push((2*m+1)/(2*n)); }
+  else if(st.mode==='open'){ for(let k=0;k<=n;k++) a.push(k/n); }
+  else { for(let m=0;2*m<=n;m++) a.push(2*m/n); }
+  return a;
+}
+function lambda(){ return (st.mode==='closed'? 4*st.L : 2*st.L)/st.n; }
+function freq(){ return st.v/lambda(); }
+
+/* ══════════════════════════════════════════════════════════
+   보조 도형
+   ══════════════════════════════════════════════════════════ */
+function dimLine(x1,x2,y,tick){
+  const c='#5a5245', t=tick||9;
+  return `<g stroke="${c}" stroke-width="1.6">
+    <line x1="${x1}" y1="${y-t}" x2="${x1}" y2="${y+t}"/>
+    <line x1="${x2}" y1="${y-t}" x2="${x2}" y2="${y+t}"/>
+    <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/></g>
+    <path d="M ${x1} ${y} l 11 -4.5 l 0 9 Z" fill="${c}"/>
+    <path d="M ${x2} ${y} l -11 -4.5 l 0 9 Z" fill="${c}"/>`;
+}
+function measure(x1,x2,y,color){
+  return `<g stroke="${color}" stroke-width="1.8">
+    <line x1="${x1}" y1="${y-7}" x2="${x1}" y2="${y+7}"/>
+    <line x1="${x2}" y1="${y-7}" x2="${x2}" y2="${y+7}"/>
+    <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/></g>
+    <path d="M ${x1} ${y} l 9 -4 l 0 8 Z" fill="${color}"/>
+    <path d="M ${x2} ${y} l -9 -4 l 0 8 Z" fill="${color}"/>`;
+}
+function badge(x,y,txt,fill,stroke,tc){
+  const w=txt.length*15+26;
+  return `<rect x="${x}" y="${y}" width="${w}" height="27" rx="13.5"
+      fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+    <text x="${x+w/2}" y="${y+19}" text-anchor="middle" fill="${tc}"
+      font-family="Pretendard, Malgun Gothic, sans-serif" font-size="14.5" font-weight="700">${txt}</text>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   그리기
+   ══════════════════════════════════════════════════════════ */
+const SEG=280;
+function curve(y0,A,amp){
+  const W=st.L*PPM;
+  let d='';
+  for(let i=0;i<=SEG;i++){
+    const u=i/SEG, x=XL+u*W, y=y0-A*amp*shape(u);
+    d+=(i?' L ':'M ')+x.toFixed(1)+' '+y.toFixed(1);
+  }
+  return d;
+}
+
+function render(){
+  const W=st.L*PPM, XR=XL+W, M=MODE[st.mode];
+  const bad=invalid();
+  const phase=Math.cos(2*Math.PI*visFreq()*st.t);
+  const y0 = isPipe()? 192 : 215;
+  const A  = isPipe()? 44  : 74;
+  const lam=lambda(), lamPx=lam*PPM, f=freq();
+  let o='';
+
+  /* ── 배경 판 ── */
+  o+=`<rect x="100" y="58" width="852" height="304" rx="18"
+        fill="${M.tint}" stroke="${M.tintS}" stroke-width="2"/>`;
+  o+=badge(116,38,M.badge,'#ffffff',M.tintS,'#8a5f70');
+  o+=kor(938,78, st.n===1?'기본 진동 (n = 1)':(st.n+'배 진동 (n = '+st.n+')'),'#8a7c68',14,'end');
+  o+=`<circle cx="682" cy="74" r="5.5" fill="${NODE_C}" stroke="#fff" stroke-width="1.5"/>`
+    +kor(694,79,'마디','#8a7c68',13,'start')
+    +`<circle cx="756" cy="74" r="4.5" fill="${ANTI_C}" stroke="#fff" stroke-width="1.4"/>`
+    +kor(768,79,'배','#8a7c68',13,'start');
+
+  /* ── 길이 치수선 ── */
+  o+=dimLine(XL,XR,94);
+  o+=`<text x="${(XL+XR)/2}" y="86" text-anchor="middle" fill="#3a3226"
+      font-family="Pretendard, Malgun Gothic, sans-serif" font-size="15" font-weight="700"
+      paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"><tspan
+      font-family="Times New Roman, serif" font-style="italic" font-size="21">l</tspan> = ${st.L.toFixed(2)} m</text>`;
+
+  /* ── 최대 길이(1.20 m) 안내용 점선 ── */
+  const XMAX=XL+1.2*PPM;
+  if(XMAX-XR>34){
+    const G='#cbbdaa';
+    if(st.mode==='string'){
+      o+=`<rect x="${XMAX-5}" y="140" width="10" height="150" rx="2" fill="none"
+            stroke="${G}" stroke-width="1.6" stroke-dasharray="6 5"/>
+          <line x1="${XR+6}" y1="215" x2="${XMAX-8}" y2="215"
+            stroke="${G}" stroke-width="1.4" stroke-dasharray="6 5"/>`;
+    }else{
+      o+=`<line x1="${XR+2}" y1="133.5" x2="${XMAX}" y2="133.5"
+            stroke="${G}" stroke-width="1.6" stroke-dasharray="6 5"/>
+          <line x1="${XR+2}" y1="290.5" x2="${XMAX}" y2="290.5"
+            stroke="${G}" stroke-width="1.6" stroke-dasharray="6 5"/>
+          <line x1="${XMAX}" y1="133.5" x2="${XMAX}" y2="290.5"
+            stroke="${G}" stroke-width="1.6" stroke-dasharray="6 5"/>`;
+    }
+    if(XMAX-XR>300)
+      o+=kor((XR+XMAX)/2,205,'← 길이 슬라이더로 여기까지 늘릴 수 있다','#b3a693',13);
+  }
+
+  /* ── 악기 몸체 ── */
+  if(st.mode==='string'){
+    o+=`<rect x="${XL-5}" y="140" width="10" height="150" rx="2"
+          fill="${TEAL}" stroke="${TEAL_D}" stroke-width="2"/>
+        <rect x="${XR-5}" y="140" width="10" height="150" rx="2"
+          fill="${TEAL}" stroke="${TEAL_D}" stroke-width="2"/>`;
+  }else{
+    const wallR = st.mode==='closed' ? 11 : 0;
+    o+=`<rect x="${XL}" y="128" width="${W+wallR}" height="11"
+          fill="${TEAL}" stroke="${TEAL_D}" stroke-width="1.8"/>
+        <rect x="${XL}" y="285" width="${W+wallR}" height="11"
+          fill="${TEAL}" stroke="${TEAL_D}" stroke-width="1.8"/>`;
+    if(wallR) o+=`<rect x="${XR}" y="128" width="11" height="168"
+          fill="${TEAL}" stroke="${TEAL_D}" stroke-width="1.8"/>`;
+    o+=`<rect x="${XL}" y="139" width="${W}" height="146" fill="#ffffff" opacity=".55"/>`;
+  }
+
+  /* ── 축 ── */
+  o+=`<line x1="${XL}" y1="${y0}" x2="${XR}" y2="${y0}"
+        stroke="#b6a894" stroke-width="1.2" stroke-dasharray="4 5"/>`;
+
+  /* ── 공기 분자 ── */
+  if(isPipe() && st.showMol && !bad){
+    const N=Math.max(10,Math.round(W/11));
+    const D=Math.min(12.5,lamPx*0.10);
+    const rows=[250,260,270];
+    let g='';
+    for(let i=0;i<N;i++){
+      const u=(i+0.5)/N, x0=XL+u*W;
+      const x=x0+D*shape(u)*phase;
+      if(x<XL+1||x>XR-1) continue;
+      for(const ry of rows)
+        g+=`<circle cx="${x.toFixed(1)}" cy="${ry}" r="2.9" fill="#5f7590" opacity=".8"/>`;
+    }
+    o+=g;
+  }
+
+  /* ── 잔상 + 포락선 ── */
+  const cAmp = bad? 0.85 : 1;
+  if(st.showEnv){
+    let g='';
+    for(let k=1;k<=5;k++){
+      const a=Math.cos(k*Math.PI/6);
+      g+=`<path d="${curve(y0,A,a*cAmp)}" fill="none" stroke="${bad?'#c9bcd0':WAVE_L}"
+            stroke-width="2" opacity=".65"/>`;
+      g+=`<path d="${curve(y0,A,-a*cAmp)}" fill="none" stroke="${bad?'#c9bcd0':WAVE_L}"
+            stroke-width="2" opacity=".65"/>`;
+    }
+    o+=g;
+  }
+  o+=`<path d="${curve(y0,A,cAmp)}" fill="none" stroke="#6b6152" stroke-width="1.6"
+        stroke-dasharray="5 5" opacity=".75"/>`;
+  o+=`<path d="${curve(y0,A,-cAmp)}" fill="none" stroke="#6b6152" stroke-width="1.6"
+        stroke-dasharray="5 5" opacity=".75"/>`;
+
+  /* ── 현재 파형 ── */
+  o+=`<path d="${curve(y0,A,phase*cAmp)}" fill="none"
+        stroke="${bad?'#b3a4bd':WAVE_L}" stroke-width="8" stroke-linecap="round" opacity=".65"/>`;
+  o+=`<path d="${curve(y0,A,phase*cAmp)}" fill="none"
+        stroke="${bad?'#8d7f97':WAVE}" stroke-width="3.6" stroke-linecap="round"/>`;
+
+  /* ── 마디·배 ── */
+  if(st.showNA && !bad){
+    const nu=nodesU(), au=antiU();
+    const spacing = nu.length>1 ? (nu[1]-nu[0])*W : W;
+    const showWord = spacing>46;
+    const nLabY = isPipe()? y0+26 : y0+40;
+    for(const u of nu){
+      const x=XL+u*W;
+      o+=`<line x1="${x}" y1="${y0-A-4}" x2="${x}" y2="${y0+A+4}"
+            stroke="${NODE_C}" stroke-width="1.2" stroke-dasharray="3 4" opacity=".45"/>`;
+      o+=`<circle cx="${x}" cy="${y0}" r="5.5" fill="${NODE_C}" stroke="#fff" stroke-width="1.6"/>`;
+      /* 양 끝의 마디는 지지대·관벽을 피해 안쪽으로 조금 옮겨 적는다 */
+      const off = (u<0.001? 25 : (u>0.999? -25 : 0));
+      if(showWord) o+=kor(x+off,nLabY,'마디',NODE_C,13.5);
+    }
+    for(const u of au){
+      const x=XL+u*W;
+      o+=`<line x1="${x}" y1="${y0-A-4}" x2="${x}" y2="${y0+A+4}"
+            stroke="${ANTI_C}" stroke-width="1.2" stroke-dasharray="3 4" opacity=".5"/>`;
+      o+=`<circle cx="${x}" cy="${y0}" r="4.5" fill="${ANTI_C}" stroke="#fff" stroke-width="1.5"/>`;
+      o+=kor(x, isPipe()?124:y0-A-12, '배', ANTI_C, 15.5);
+    }
+  }
+
+  /* ── 파장 눈금 ── */
+  if(!bad){
+    const nu=nodesU(), au=antiU();
+    let mx1,mx2,txt,col;
+    if(st.mode==='closed'){ mx1=XL; mx2=XL+nu[0]*W; txt='λ/4'; col=ANTI_C; }
+    else if(st.mode==='open'){ mx1=XL+au[0]*W; mx2=XL+au[1]*W; txt='λ/2'; col=ANTI_C; }
+    else { mx1=XL+nu[0]*W; mx2=XL+nu[1]*W; txt='λ/2'; col=NODE_C; }
+    const my=isPipe()?322:320;
+    o+=measure(mx1,mx2,my,col);
+    o+=`<text x="${(mx1+mx2)/2}" y="${my-11}" text-anchor="middle" fill="${col}"
+          font-family="Times New Roman, serif" font-size="19" font-weight="700"
+          paint-order="stroke" stroke="#fff" stroke-width="4">
+          <tspan font-style="italic">λ</tspan>${txt.slice(1)} = ${fmt(lam/(st.mode==='closed'?4:2),2)} m</text>`;
+  }else{
+    const cx=XR-20;
+    o+=`<circle cx="${cx}" cy="${y0}" r="26" fill="#fff" opacity=".8"/>
+        <g stroke="#d93a2b" stroke-width="6" stroke-linecap="round">
+        <line x1="${cx-16}" y1="${y0-16}" x2="${cx+16}" y2="${y0+16}"/>
+        <line x1="${cx+16}" y1="${y0-16}" x2="${cx-16}" y2="${y0+16}"/></g>`;
+    o+=kor(Math.max(300,Math.min(760,(XL+XR)/2)),322,
+        '막힌 끝이 «배»가 된다 → 존재할 수 없는 정상파','#a52a1e',15.5);
+  }
+
+  /* ── 길이 비교 눈금자 ── */
+  o+=meterRuler();
+
+  /* ── 음높이 눈금 ── */
+  o+=pitchBand(f,bad);
+
+  stage.innerHTML=o;
+  updatePanel(f,lam,bad);
+}
+
+/* 길이 비교 눈금자 (0 ~ 1.2 m) */
+function meterRuler(){
+  const y=336, x0=XL, x1=XL+1.2*PPM;
+  let o=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#c8bda8" stroke-width="1.4"/>`;
+  for(let k=0;k<=12;k++){
+    const x=x0+k*0.1*PPM, big=(k%5===0);
+    o+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+(big?8:4)}"
+          stroke="#c8bda8" stroke-width="${big?1.6:1}"/>`;
+    if(big) o+=`<text x="${x}" y="${y+21}" text-anchor="middle" fill="#a89b86"
+          font-family="Pretendard, Malgun Gothic, sans-serif" font-size="11.5">${(k*0.1).toFixed(1)}</text>`;
+  }
+  o+=`<text x="${x1+9}" y="${y+21}" fill="#a89b86"
+        font-family="Pretendard, Malgun Gothic, sans-serif" font-size="11.5">m</text>`;
+  o+=`<line x1="${x0}" y1="${y}" x2="${x0+st.L*PPM}" y2="${y}"
+        stroke="#9a8a6d" stroke-width="3.6" opacity=".9" stroke-linecap="round"/>`;
+  return o;
+}
+
+/* 로그 음높이 눈금 (15 Hz ~ 5000 Hz) */
+const F0=15, F1=5000, BX0=150, BX1=940;
+const fx=f=>BX0+(Math.log10(Math.max(F0,Math.min(F1,f)))-Math.log10(F0))
+             /(Math.log10(F1)-Math.log10(F0))*(BX1-BX0);
+function pitchBand(f,bad){
+  const Y=412;
+  let o=`<line x1="${BX0}" y1="${Y}" x2="${BX1}" y2="${Y}" stroke="#b6a894" stroke-width="2"/>`;
+  for(const t of [20,50,100,200,500,1000,2000,5000]){
+    const x=fx(t);
+    o+=`<line x1="${x}" y1="${Y}" x2="${x}" y2="${Y+7}" stroke="#b6a894" stroke-width="1.6"/>`;
+    o+=`<text x="${x}" y="${Y+22}" text-anchor="middle" fill="#8a7c68"
+        font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12">${t>=1000?(t/1000)+'k':t}</text>`;
+  }
+  o+=`<text x="${BX1+20}" y="${Y+22}" fill="#8a7c68"
+      font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12">Hz</text>`;
+
+  /* 다른 배진동 자리 */
+  const ns = st.mode==='closed'? [1,3,5] : [1,2,3,4,5];
+  for(const k of ns){
+    const fk=st.v/((st.mode==='closed'?4*st.L:2*st.L)/k);
+    const x=fx(fk);
+    o+=`<line x1="${x}" y1="${Y-11}" x2="${x}" y2="${Y}" stroke="#c8bda8" stroke-width="2"/>`;
+  }
+  /* 현재 진동수 표시 */
+  if(!bad){
+    const x=fx(f);
+    o+=`<path d="M ${x} ${Y-2} l -9 -16 l 18 0 Z" fill="${'#e8562a'}" stroke="#b83c17" stroke-width="1.6"/>`;
+    const cx=Math.max(230,Math.min(880,x));
+    o+=`<text x="${cx}" y="${Y-26}" text-anchor="middle" fill="#b83c17"
+        font-family="Times New Roman, serif" font-size="19" font-weight="700"
+        paint-order="stroke" stroke="#fff" stroke-width="4">
+        <tspan font-style="italic">f</tspan><tspan font-size="12" dy="5">${st.n}</tspan><tspan dy="-5"> = ${fmt(f,1)} Hz</tspan></text>`;
+  }else{
+    o+=kor(545,Y-26,'존재하지 않는 진동수','#a52a1e',15);
+  }
+  o+=kor(BX0,Y+46,'← 낮은 소리 (길고 굵은 줄 · 긴 관)','#a89b86',13,'start');
+  o+=kor(BX1,Y+46,'짧은 줄 · 짧은 관 → 높은 소리','#a89b86',13,'end');
+  return o;
+}
+
+/* 애니메이션 속도: 실제 진동수에 비례하되 눈으로 볼 수 있게 축소 */
+function visFreq(){
+  return Math.max(0.30,Math.min(2.2,freq()/220));
+}
+
+/* ══════════════════════════════════════════════════════════
+   패널
+   ══════════════════════════════════════════════════════════ */
+function updatePanel(f,lam,bad){
+  $('vN').textContent=st.n;
+  $('vL').textContent=st.L.toFixed(2)+' m';
+  $('vV').textContent=st.v+' m/s';
+  $('vLab').innerHTML = isPipe()
+    ? '공기 중 음속 <span class="sym">v</span>'
+    : '줄에서 파동의 속력 <span class="sym">v</span>';
+  $('sV').disabled=isPipe();
+
+  /* 힌트 */
+  $('hint').innerHTML = st.mode==='closed'
+    ? (bad ? '한쪽이 막힌 관에서는 <b>홀수 배진동만</b> 생긴다. <span class="sym">n</span> = '+st.n+' 은 조건을 만족하지 못한다.'
+           : '한쪽이 막힌 관: <span class="sym">n</span> = <b>1, 3, 5</b> 만 가능하다. 짝수로 옮겨 보자.')
+    : (isPipe() ? '관악기에서 속력은 공기 중 음속 <b>340 m/s</b> 로 고정된다.'
+                : '줄을 팽팽히 조이면 <span class="sym">v</span> 가 커진다. 슬라이더로 바꿔 보자.');
+
+  /* 계산식 */
+  const c=$('calc');
+  const D = st.mode==='closed' ? 4 : 2;
+  if(bad){
+    c.className='calc bad';
+    c.innerHTML=`<div class="eq"><span class="sym">n</span> = ${st.n} → 정상파 없음</div>
+      <div class="st">막힌 쪽은 <b>마디</b>, 열린 쪽은 <b>배</b>여야 한다.<br>
+        <span class="sym">l</span> = <span class="sym">λ</span>/4 의 <b>홀수 배</b>일 때만 조건이 맞으므로
+        <span class="sym">n</span> = 1, 3, 5 … 만 가능하다.</div>`;
+  }else{
+    c.className='calc';
+    c.innerHTML=`<div class="eq"><span class="sym">λ</span><sub>${st.n}</sub> =
+        ${D}<span class="sym">l</span>/<span class="sym">n</span> &nbsp;,&nbsp;
+        <span class="sym">f</span><sub>${st.n}</sub> = <span class="sym">v</span>/<span class="sym">λ</span><sub>${st.n}</sub></div>
+      <div class="st">
+        <span class="sym">λ</span> = ${D} × ${st.L.toFixed(2)} ÷ ${st.n} = <b>${fmt(lam,3)} m</b><br>
+        <span class="sym">f</span> = ${st.v} ÷ ${fmt(lam,3)} = <b>${fmt(f,1)} Hz</b><br>
+        <span style="color:#8a7c68">= ${st.n} × ${st.v} ÷ (${D} × ${st.L.toFixed(2)})</span></div>`;
+  }
+
+  /* 실시간 정보 */
+  if(bad){
+    $('live').innerHTML='막힌 끝에 <b>✕</b> 가 표시된 곳을 보자. 벽 위에서 공기가 최대로 진동할 수는 없다.';
+  }else{
+    const nn=nodesU().length, na=antiU().length;
+    const gap = st.mode==='closed'
+      ? `열린 끝 ~ 첫 마디 = <span class="sym">λ</span>/4 = <b>${fmt(lambda()/4,3)} m</b>`
+      : `이웃한 마디 사이 = <span class="sym">λ</span>/2 = <b>${fmt(lambda()/2,3)} m</b>`;
+    $('live').innerHTML=`마디 <b>${nn}</b>개 · 배 <b>${na}</b>개<br>${gap}`;
+  }
+
+  /* 캡션 */
+  const capText={
+    string:`양 끝이 고정된 줄에서는 <b>양 끝이 반드시 마디</b>가 되므로
+      <span class="fig">l</span> 이 <span class="fig">λ</span>/2 의 정수 배일 때만 정상파가 생긴다.
+      그래서 <span class="fig">f</span><sub>n</sub> = <span class="fig">nv</span>/2<span class="fig">l</span>
+      (<span class="fig">n</span> = 1, 2, 3 …) 이다.
+      기타에서 프렛을 눌러 <b>줄을 짧게</b> 하거나 줄감개로 <b>팽팽하게 조이면</b>
+      <span class="fig">f</span> 가 커져 높은 소리가 난다.`,
+    open:`리코더·플루트처럼 <b>양쪽이 열린 관</b>은 열린 양 끝이 모두 <b>배</b>가 된다.
+      마디는 관 안쪽에만 생기고 <span class="fig">f</span><sub>n</sub> =
+      <span class="fig">nv</span>/2<span class="fig">l</span> (<span class="fig">n</span> = 1, 2, 3 …) 이다.
+      빨대 피리를 <b>짧게 자를수록</b> <span class="fig">λ</span> 가 짧아져 더 높은 소리가 난다.
+      아래 점은 공기 분자다 — 배에서 가장 많이 흔들리고, 마디에서는 제자리이지만 소밀이 가장 심하다.`,
+    closed:`클라리넷처럼 <b>한쪽이 막힌 관</b>은 막힌 쪽이 <b>마디</b>, 열린 쪽이 <b>배</b>다.
+      마디에서 배까지는 <span class="fig">λ</span>/4 이므로 <span class="fig">l</span> 이
+      <span class="fig">λ</span>/4 의 <b>홀수 배</b>일 때만 정상파가 생기고,
+      <span class="fig">f</span><sub>n</sub> = <span class="fig">nv</span>/4<span class="fig">l</span>
+      (<span class="fig">n</span> = 1, 3, 5 …) 이다.
+      같은 길이의 열린 관보다 <b>한 옥타브 낮은</b> 소리가 나고, <b>홀수 배음</b>만 섞여 독특한 음색이 난다.`
+  };
+  $('caption').innerHTML=capText[st.mode];
+}
+
+/* ══════════════════════════════════════════════════════════
+   애니메이션
+   ══════════════════════════════════════════════════════════ */
+let last=0;
+function loop(ts){
+  if(!st.playing){last=0;return;}
+  if(!last)last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){ requestAnimationFrame(loop); return; }
+  st.t+=dt;
+  render();
+  if(st.playing)requestAnimationFrame(loop);
+}
+function stop(){ st.playing=false; last=0; $('play').textContent='▶ 진동 시작'; }
+function start(){ if(st.playing)return; st.playing=true;
+  $('play').textContent='⏸ 멈춤'; requestAnimationFrame(loop); }
+
+/* ══════════════════════════════════════════════════════════
+   이벤트
+   ══════════════════════════════════════════════════════════ */
+function setMode(m){
+  if(st.mode===m) return;
+  if(!isPipe()) st.vStr=st.v;
+  st.mode=m;
+  st.v = isPipe()? 340 : st.vStr;
+  $('sV').value=st.v;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.mode===m));
+  render();
+}
+document.querySelectorAll('.tab').forEach(t=>{ t.onclick=()=>setMode(t.dataset.mode); });
+
+$('sN').oninput=e=>{ st.n=+e.target.value; render(); };
+$('sL').oninput=e=>{ st.L=+e.target.value; render(); };
+$('sV').oninput=e=>{ st.v=+e.target.value; if(!isPipe())st.vStr=st.v; render(); };
+$('cNA').onchange =e=>{ st.showNA =e.target.checked; render(); };
+$('cEnv').onchange=e=>{ st.showEnv=e.target.checked; render(); };
+$('cMol').onchange=e=>{ st.showMol=e.target.checked; render(); };
+
+$('play').onclick=()=>{ st.playing? stop() : start(); };
+$('reset').onclick=()=>{ stop(); st.t=0; render(); };
+
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const p=b.dataset.p.split(',');
+    st.mode=p[0]; st.n=+p[1]; st.L=+p[2]; st.v=+p[3];
+    if(!isPipe()) st.vStr=st.v;
+    $('sN').value=st.n; $('sL').value=st.L; $('sV').value=st.v;
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.mode===st.mode));
+    st.t=0; render();
+  };
+});
+
+render();
+</script>
+</body>
+</html>

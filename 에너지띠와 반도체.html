@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>에너지띠와 도체·부도체·반도체</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>에너지띠와 도체·부도체·반도체</h1>
+    <p>띠 간격의 크기가 물질의 전기 전도성을 결정한다. 온도를 올려 전자가 전도띠로 전이하는 과정과, 도핑으로 새 준위를 만드는 과정을 확인해 보자.
+       <span class="tag">물리학 154~157쪽</span><span class="tag">그림 Ⅲ-30 ~ Ⅲ-34</span><span class="tag">띠 간격은 실제 값</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="a">(가) 도체·반도체·부도체의 에너지띠</button>
+        <button class="tab" data-mode="b">(나) 순수 반도체와 도핑</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 528" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+
+      <div id="grpA">
+        <h2>온도 조절</h2>
+        <div class="ctl">
+          <div class="top"><span>온도 <span class="sym">T</span></span>
+            <span class="val" id="vT">300 K</span></div>
+          <input type="range" id="sT" min="0" max="600" step="10" value="300">
+        </div>
+      </div>
+
+      <div id="grpB" style="display:none">
+        <h2>반도체 종류</h2>
+        <div class="seg" id="seg">
+          <button class="segbtn on" data-d="i">① 순수 반도체 (규소 Si)</button>
+          <button class="segbtn" data-d="n">② n형 — 인(P) 도핑</button>
+          <button class="segbtn" data-d="p">③ p형 — 붕소(B) 도핑</button>
+        </div>
+
+        <h2>조작</h2>
+        <div class="ctl" id="ctlN">
+          <div class="top"><span>도핑 농도 <span id="ndSym" class="sym">N</span></span>
+            <span class="val" id="vN">1.0×10²² m⁻³</span></div>
+          <input type="range" id="sN" min="20" max="24" step="0.5" value="22">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>걸어 준 전압 <span class="sym">V</span></span>
+            <span class="val" id="vV">2.0 V</span></div>
+          <input type="range" id="sV" min="0" max="5" step="0.5" value="2">
+        </div>
+      </div>
+
+      <h2>계산</h2>
+      <div class="calc" id="calc"></div>
+      <div class="calc" id="calc2"></div>
+
+      <div class="btnrow">
+        <button class="b pri" id="play">▶ 시작</button>
+        <button class="b" id="reset">↺ 처음으로</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="c1" checked> 띠 간격·수치 라벨 보기</label>
+      <label class="chk"><input type="checkbox" id="c2" checked> 전자·양공 표시</label>
+      <label class="chk" id="lb3"><input type="checkbox" id="c3" checked> 전도도 막대에 300 K 기준 표시</label>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets" id="preA">
+        <button class="preset" data-p="a,50">극저온 <b>50 K</b> · 반도체도 부도체처럼 굳는다</button>
+        <button class="preset" data-p="a,300">상온 <b>300 K</b> · 교과서 기준 상태</button>
+        <button class="preset" data-p="a,450">가열 <b>450 K</b> · 전이가 눈에 띈다</button>
+        <button class="preset" data-p="a,600">고온 <b>600 K</b> · 반도체 σ 급증, 도체 σ 감소</button>
+      </div>
+      <div class="presets" id="preB" style="display:none">
+        <button class="preset" data-p="b,i,22,2">① <b>순수 규소</b> · 2 V</button>
+        <button class="preset" data-p="b,n,22,2">② <b>n형</b> 10²² m⁻³ · 자유 전자</button>
+        <button class="preset" data-p="b,p,22,2">③ <b>p형</b> 10²² m⁻³ · 양공</button>
+        <button class="preset" data-p="b,n,24,2">② <b>n형 고농도</b> 10²⁴ m⁻³</button>
+        <button class="preset" data-p="b,p,22,0">③ p형 · <b>전압 0 V</b>(이동 없음)</button>
+      </div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        온도를 50 K → 600 K 로 올려 보자. 규소(반도체)와 구리(도체)의 전기 전도도
+        <span class="sym">σ</span>는 각각 어떻게 달라지는가? 그 이유는 무엇인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">규소는 <b>커진다</b>. 전도띠로 전이하는 전자 수가
+          <span class="sym">n</span><sub>i</sub> ∝ e<sup>−<span class="sym">E</span><sub>g</sub>/2<span class="sym">k</span><sub>B</sub><span class="sym">T</span></sup>
+          로 «지수 함수적»으로 늘어나기 때문이다. 300 K 에서 약 2.9×10⁻⁴ S/m 이던 것이
+          600 K 에서는 약 10⁴ 배 이상 커진다.
+          구리는 반대로 <b>작아진다</b>. 자유 전자 수(약 8.5×10²⁸ m⁻³)는 온도와 거의 무관한데,
+          온도가 오르면 원자의 열진동이 심해져 전자가 더 자주 산란되기 때문이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        같은 300 K 에서 규소(<span class="sym">E</span><sub>g</sub> = 1.12 eV)와
+        다이아몬드(<span class="sym">E</span><sub>g</sub> = 5.50 eV)의 전이 확률
+        e<sup>−<span class="sym">E</span><sub>g</sub>/2<span class="sym">k</span><sub>B</sub><span class="sym">T</span></sup>는
+        얼마나 차이 나는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">300 K 에서 <span class="sym">k</span><sub>B</sub><span class="sym">T</span> = 0.0259 eV 이다.
+          규소는 e<sup>−1.12/0.0517</sup> ≈ <b>3.9×10⁻¹⁰</b>, 다이아몬드는 e<sup>−5.50/0.0517</sup> ≈ <b>6×10⁻⁴⁷</b> 으로
+          약 <b>10³⁷ 배</b> 차이가 난다. 띠 간격이 5배쯤 커졌을 뿐인데 전이 확률은
+          «지수»에 들어 있으므로 상상하기 어려울 만큼 작아진다.
+          이것이 부도체에서 전류가 사실상 흐르지 않는 이유다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        n형 반도체는 (−)전하를, p형 반도체는 (+)전하를 띠고 있는 것일까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>아니다. 둘 다 전기적으로 중성이다.</b>
+          인(P) 원자는 원자핵의 (+)전하 15개와 전자 15개를 «함께» 가져오므로,
+          공유 결합에 참여하지 못한 전자 1개가 남더라도 그 전자를 붙잡고 있는 인 원자핵의
+          (+)전하가 바로 옆에 있다. 붕소(B)도 마찬가지로 중성 원자를 넣은 것이므로
+          결정 전체의 전하량 합은 여전히 <b>0</b>이다.
+          n형·p형이라는 이름은 «전하를 나르는 주된 운반자»가 전자(negative)인지
+          양공(positive)인지를 가리킬 뿐, 물질이 대전되어 있다는 뜻이 아니다.
+          반도체 조각을 검전기에 대어도 아무 반응이 없다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        온도계 대신 쓰이는 «서미스터»는 온도가 오르면 저항이 «작아지는» 부품이다.
+        금속 도선과 반대로 행동하는 이 부품은 어떤 물질로 만들었을까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>반도체</b>(산화물 반도체)로 만든다. 시뮬레이션에서 확인했듯 반도체는
+          온도가 오르면 전도띠로 전이하는 전자와 양공이 지수 함수적으로 늘어나 <span class="sym">σ</span>가 커지고,
+          저항 <span class="sym">R</span> = 1/(<span class="sym">σ</span>) 꼴로 «작아진다».
+          이 큰 변화율 덕분에 작은 온도 변화도 저항 변화로 민감하게 읽어 낼 수 있어
+          체온계·에어컨·배터리 보호 회로 등에 쓰인다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        (나) 탭에서 도핑 농도를 10²⁰ → 10²⁴ m⁻³ 로 바꾸어 보자.
+        도핑을 하면 왜 «띠 간격은 그대로인데» 전기 전도도가 그렇게 커지는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">도핑은 띠 간격 «사이»에 새로운 에너지 준위를 만든다.
+          도너 준위는 전도띠보다 겨우 0.045 eV 낮아,
+          1.12 eV 를 뛰어넘는 대신 그 <b>1/25 밖에 안 되는 에너지</b>만 얻으면 전도띠로 올라간다.
+          상온에서는 이 준위의 전자가 거의 모두 전도띠로 올라가므로
+          <span class="sym">n</span> ≈ <span class="sym">N</span><sub>D</sub> 가 되어,
+          순수 규소의 <span class="sym">n</span><sub>i</sub> ≈ 9.8×10¹⁵ m⁻³ 보다
+          10⁶ 배 이상 많은 전하 운반자를 얻는다.
+          <span class="sym">N</span><sub>D</sub> = 10²² m⁻³ 이면 <span class="sym">σ</span>가
+          2.9×10⁻⁴ S/m 에서 2.2×10² S/m 로 <b>약 7.5×10⁵ 배</b> 커진다.
+          즉 «벽의 높이»를 낮춘 것이 아니라 «벽 중간에 디딤돌»을 놓은 것이다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">에너지띠와 도체·부도체·반도체 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d)=>{d=(d===undefined)?1:d;const v=x.toFixed(d);return v==='-0.0'?'0.0':v;};
+
+/* ── 화살표·라벨 헬퍼 (템플릿 그대로) ───────────────── */
+function arrowH(x,y,len,color,dark,th,hl,hw){
+  th=th||13;hl=hl||22;hw=hw||27;
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function arrowA(x,y,len,angleDeg,color,dark,th,hl,hw){
+  th=th||12;hl=hl||20;hw=hw||25;
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function lbl(x,y,main,sub,color,size){
+  const s=size||22;
+  return `<text x="${x}" y="${y}" fill="${color}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+/* 한글 텍스트 */
+function txt(x,y,s,size,color,anchor,weight){
+  return `<text x="${x}" y="${y}" font-size="${size||14}" fill="${color||OUT}"
+    text-anchor="${anchor||'middle'}" font-weight="${weight||400}"
+    font-family="Pretendard, Malgun Gothic, sans-serif">${s}</text>`;
+}
+function txtW(x,y,s,size,color,anchor,weight){   /* 흰 테두리 */
+  return `<text x="${x}" y="${y}" font-size="${size||14}" fill="${color||OUT}"
+    text-anchor="${anchor||'middle'}" font-weight="${weight||400}"
+    font-family="Pretendard, Malgun Gothic, sans-serif"
+    paint-order="stroke" stroke="#fff" stroke-width="3.5" stroke-linejoin="round">${s}</text>`;
+}
+
+/* ── 지수 표기 ─────────────────────────────────────── */
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function supn(n){return String(n).split('').map(c=>c==='-'?'⁻':SUP[+c]).join('');}
+function sci(x,d){
+  d=(d===undefined)?1:d;
+  if(!isFinite(x)||x===0) return '0';
+  let e=Math.floor(Math.log10(Math.abs(x)));
+  let m=x/Math.pow(10,e);
+  if(Math.abs(+m.toFixed(d))>=10){m/=10;e++;}
+  return m.toFixed(d)+'×10'+supn(e);
+}
+function sciz(x){ return (x>0 && isFinite(x)) ? sci(x) : '≈ 0'; }
+/* 배율 : 사람이 읽기 좋은 꼴로 */
+function ratio(x){
+  if(!(x>0)||!isFinite(x)) return '0';
+  if(x>=0.01 && x<1000) return (x<10?x.toFixed(2):x.toFixed(0));
+  return sci(x,1);
+}
+
+/* ══════════════════════════════════════════════════════
+   물리 상수와 모형 (모두 SI)
+   ══════════════════════════════════════════════════════ */
+const KB   = 8.617333e-5;      /* eV/K  볼츠만 상수 */
+const QE   = 1.602177e-19;     /* C */
+const NI0  = 2.5e25;           /* m^-3 : 300 K 에서의 유효 상태 밀도 계수 */
+const SIG293 = 5.96e7;         /* S/m : 구리의 293 K 전도도 */
+const NCU  = 8.5e28;           /* m^-3 : 구리의 자유 전자 수 밀도 */
+
+/* 진성 캐리어 농도  n_i = N0 (T/300)^1.5 e^(-Eg / 2kT)   [m^-3] */
+function niOf(Eg,T){ const Tk=Math.max(T,4);
+  return NI0*Math.pow(Tk/300,1.5)*Math.exp(-Eg/(2*KB*Tk)); }
+/* 이동도는 격자 산란으로 mu ∝ T^-1.5 */
+function muOf(mu300,T){ const Tk=Math.max(T,4); return mu300*Math.pow(300/Tk,1.5); }
+/* 반도체·부도체 : sigma = e n_i (mu_e + mu_h) */
+function sigSemi(m,T){ return QE*niOf(m.Eg,T)*(muOf(m.mue,T)+muOf(m.muh,T)); }
+/* 금속 : rho = rho_res + A T  (잔류 저항 2 % + 격자 산란)  → 온도가 오르면 sigma 감소 */
+function sigCond(T){ return SIG293/(0.02+0.98*Math.max(T,0)/293); }
+function sigOf(m,T){ return m.k==='cond' ? sigCond(T) : sigSemi(m,T); }
+/* 그림에 표시할 전이 전자 개수 : log 농도에 비례시켜 눈에 보이게 (실제 비율은 극히 작다) */
+function nExcOf(m,T){
+  if(m.k==='cond') return 0;
+  const ni=niOf(m.Eg,T);
+  if(!(ni>0)) return 0;
+  return Math.max(0,Math.min(12,Math.round((Math.log10(ni)-14)*1.5)));
+}
+
+const MATS=[
+  {k:'cond',nm:'도체',   sub:'구리(Cu)',      Eg:0,    mue:0,     muh:0,
+   tint:'#fbf1f6', pill:'#efd9e6', pt:'#8f4a70'},
+  {k:'semi',nm:'반도체', sub:'규소(Si)',      Eg:1.12, mue:0.135, muh:0.048,
+   tint:'#f9f8ea', pill:'#e9e3c2', pt:'#7a6a24'},
+  {k:'ins', nm:'부도체', sub:'다이아몬드(C)', Eg:5.50, mue:0.220, muh:0.160,
+   tint:'#eff5fb', pill:'#d3e5f4', pt:'#2b5f8b'}
+];
+const SI = MATS[1];
+
+/* ══════════════════════════════════════════════════════
+   상태
+   ══════════════════════════════════════════════════════ */
+const st={ mode:'a', T:300, dope:'i', nd:22, V:2,
+           playing:false, t:0, jump:0, drift:0, hph:0,
+           lab:true, carr:true, ref:true };
+
+/* ══════════════════════════════════════════════════════
+   (가) 에너지띠 그림 좌표
+   ══════════════════════════════════════════════════════ */
+const COLX=[95,405,715], BW=190;
+const VB_BOT=355, VB_TOP=275, CB_H=80, PXEV=22;
+const CB_FILL='#d5dde2', VB_FILL='#c3e2f7';
+const EBLU='#4a9ada', EBLU_D='#1b6cb2', HOL='#e0655a';
+
+function dot(x,y,r){ return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"
+  fill="${EBLU}" stroke="${EBLU_D}" stroke-width="1.4"/>`; }
+function eDot(x,y,r){ return dot(x,y,r)+
+  `<line x1="${(x-r*0.48).toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+r*0.48).toFixed(1)}" y2="${y.toFixed(1)}"
+   stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>`; }
+function holeMark(x,y,r){ return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"
+  fill="#fff" stroke="${HOL}" stroke-width="2" stroke-dasharray="3.2 2.4"/>
+  <path d="M ${(x-r*0.5).toFixed(1)} ${y.toFixed(1)} H ${(x+r*0.5).toFixed(1)}
+           M ${x.toFixed(1)} ${(y-r*0.5).toFixed(1)} V ${(y+r*0.5).toFixed(1)}"
+   stroke="${HOL}" stroke-width="1.9" stroke-linecap="round"/>`; }
+
+/* 위·아래 화살촉이 달린 세로 치수선 */
+function vArrow(x,yTop,yBot,color){
+  const L=yBot-yTop; if(L<4) return '';
+  const h=Math.min(8,L/3), w=h*0.72;
+  return `<line x1="${x}" y1="${(yTop+h).toFixed(1)}" x2="${x}" y2="${(yBot-h).toFixed(1)}"
+      stroke="${color}" stroke-width="1.8"/>
+    <path d="M ${x} ${yTop} L ${x-w} ${(yTop+h).toFixed(1)} L ${x+w} ${(yTop+h).toFixed(1)} Z" fill="${color}"/>
+    <path d="M ${x} ${yBot} L ${x-w} ${(yBot-h).toFixed(1)} L ${x+w} ${(yBot-h).toFixed(1)} Z" fill="${color}"/>`;
+}
+
+const ORD=[5,1,8,3,10,6,0,9,4,7,2];   /* 전자가 채워지는 열 순서(고르게 흩어지도록) */
+
+function renderA(){
+  const T=st.T, kT=KB*Math.max(T,4);
+  let o='';
+
+  /* 에너지 축 */
+  o+=arrowA(30,362,302,-90,'#b9ab92','#8e8168',8,16,20);
+  o+=`<text x="13" y="215" font-size="15" font-weight="700" fill="#8e8168"
+        text-anchor="middle" font-family="Pretendard, Malgun Gothic, sans-serif"
+        transform="rotate(-90 13 215)">에너지</text>`;
+
+  /* ① 배경 타일 먼저 */
+  MATS.forEach((m,i)=>{
+    const X=COLX[i], cx=X+BW/2;
+    o+=`<rect x="${X-16}" y="24" width="${BW+32}" height="360" rx="14"
+         fill="${m.tint}" stroke="#e6ddcb" stroke-width="1.5"/>`;
+    o+=`<rect x="${cx-80}" y="31" width="160" height="25" rx="12.5"
+         fill="${m.pill}" stroke="${m.pt}" stroke-width="1.6"/>`;
+    o+=txt(cx,49,m.nm+' · '+m.sub,13.5,m.pt,'middle',700);
+  });
+
+  /* ② 1 eV 간격 눈금 — 띠 상자에 가려지므로 빈 곳에만 보인다 */
+  for(let k=1;k<=9;k++){
+    const y=VB_TOP-k*PXEV;
+    o+=`<line x1="79" y1="${y}" x2="921" y2="${y}" stroke="#d9cfb9"
+         stroke-width="1" stroke-dasharray="4 6"/>`;
+    o+=txt(74,y+4,k+' eV',10.5,'#b3a794','end',400);
+  }
+  o+=txt(74,VB_TOP+4,'0',11,'#b3a794','end',700);
+
+  /* ③ 띠 그림 */
+  MATS.forEach((m,i)=>{
+    const X=COLX[i], cx=X+BW/2;
+    const gap=m.Eg*PXEV;
+    const cbBot=VB_TOP-gap, cbTop=cbBot-CB_H;
+    const nE=nExcOf(m,T);
+
+    /* 원자가 띠 */
+    o+=`<rect x="${X}" y="${VB_TOP}" width="${BW}" height="${VB_BOT-VB_TOP}"
+         fill="${VB_FILL}" stroke="${OUT}" stroke-width="2.5"/>`;
+    /* 전도띠 */
+    o+=`<rect x="${X}" y="${cbTop.toFixed(1)}" width="${BW}" height="${CB_H}"
+         fill="${CB_FILL}" stroke="${OUT}" stroke-width="2.5"/>`;
+
+    /* 원자가 띠를 가득 채운 전자 (양공 자리는 비운다) */
+    if(st.carr){
+      const holes=[]; for(let k=0;k<nE;k++) holes.push(ORD[k%11]);
+      for(let r=0;r<3;r++){
+        for(let j=0;j<11;j++){
+          const px=X+18+j*15.4, py=VB_TOP+30+r*16;
+          if(r===0 && holes.indexOf(j)>=0){ o+=holeMark(px,py,6.6); }
+          else o+=dot(px,py,6.2);
+        }
+      }
+      /* 전도띠 전자 */
+      if(m.k==='cond'){
+        for(let j=0;j<11;j++) o+=eDot(X+18+j*15.4,cbBot-15,6.6);
+        for(let j=0;j<6;j++)  o+=eDot(X+26+j*30.8,cbBot-37,6.6);
+      }else{
+        for(let k=0;k<nE;k++){
+          const j=ORD[k%11], row=Math.floor(k/11);
+          o+=eDot(X+18+j*15.4, cbBot-16-row*17, 6.8);
+        }
+      }
+    }
+
+    /* 띠 이름 — 상자 왼쪽 위에 붙여 전자와 겹치지 않게 한다 */
+    o+=txtW(X+10, cbTop+19, '전도띠', 14, OUT, 'start', 700);
+    o+=txtW(X+10, VB_TOP+19, '원자가 띠', 14, '#0f4a75','start',700);
+
+    /* 띠 간격 표시 */
+    const gapC=(cbBot+VB_TOP)/2;
+    if(st.lab){
+      if(gap<2){
+        o+=`<line x1="${X}" y1="${VB_TOP}" x2="${X+BW}" y2="${VB_TOP}"
+             stroke="${OUT}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+        o+=txtW(cx, cbTop-9, '띠 간격 없음 — 두 띠가 붙어 있다', 13, '#8f4a70','middle',700);
+      }else if(gap>60){
+        o+=vArrow(X+30, cbBot, VB_TOP, '#6d6353');
+        o+=txtW(X+42, gapC-4,  '띠 간격', 13, '#6d6353','start',700);
+        o+=txtW(X+42, gapC+16, fmt(m.Eg,2)+' eV', 14.5, '#b83c17','start',700);
+      }else{
+        o+=vArrow(X+30, cbBot, VB_TOP, '#6d6353');
+        o+=txtW(X+40, gapC+5, '띠 간격 '+fmt(m.Eg,2)+' eV', 12, '#b83c17','start',700);
+      }
+    }
+
+    /* 전이 화살표 — 상자 오른쪽에 세워 라벨과 겹치지 않게 한다 */
+    if(gap>2){
+      const x0=X+BW-52, y0=VB_TOP+4, x1=X+BW-16, y1=cbBot-4;
+      const dx=x1-x0, dy=y1-y0, L=Math.hypot(dx,dy);
+      const ang=Math.atan2(dy,dx)*180/Math.PI;
+      if(nE>0){
+        o+=arrowA(x0,y0,L,ang,'#2f6fd0','#1c4c96',9,17,21);
+        if(st.playing){
+          const p=(st.jump%1);
+          o+=eDot(x0+dx*p, y0+dy*p, 7.4);
+        }
+      }else{
+        o+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"
+             stroke="#b9b0a0" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>`;
+        const mx=(x0+x1)/2, my=(y0+y1)/2;
+        o+=`<path d="M ${mx-8} ${my-8} L ${mx+8} ${my+8} M ${mx+8} ${my-8} L ${mx-8} ${my+8}"
+             stroke="#c9451f" stroke-width="3.4" stroke-linecap="round"/>`;
+      }
+    }
+
+    /* 한 줄 요약 */
+    let note;
+    if(m.k==='cond')    note='자유 전자가 이미 많다 · 온도↑ → σ 감소';
+    else if(nE>0)       note='전도띠로 전이한 전자 '+nE+'개 · 양공 '+nE+'개';
+    else if(m.k==='ins')note='띠 간격이 너무 커 전이가 거의 없다';
+    else                note='아직 띠 간격을 넘지 못한다';
+    o+=txt(cx,375,note,12.5,'#6d6353','middle',600);
+  });
+
+  /* ── 전기 전도도 막대 (로그 눈금) ── */
+  const AX0=228, AX1=955, LMIN=-42, LMAX=10;
+  const xOf=l=>AX0+(Math.max(LMIN,Math.min(LMAX,l))-LMIN)/(LMAX-LMIN)*(AX1-AX0);
+  o+=txt(78,399,'전기 전도도 σ (S/m) · 로그 눈금',13.5,'#6d6353','start',700);
+  for(let l=-40;l<=10;l+=10){
+    const x=xOf(l);
+    o+=`<line x1="${x.toFixed(1)}" y1="406" x2="${x.toFixed(1)}" y2="498"
+         stroke="#e4dcca" stroke-width="1.2" stroke-dasharray="3 4"/>`;
+    o+=txt(x,516,'10'+supn(l),12.5,'#9a8f7c');
+  }
+  o+=`<line x1="${AX0}" y1="498" x2="${AX1}" y2="498" stroke="#b9ab92" stroke-width="2"/>`;
+
+  MATS.forEach((m,i)=>{
+    const y=410+i*32, s=sigOf(m,T), s300=sigOf(m,300);
+    const l=(s>0)?Math.log10(s):LMIN;
+    const w=Math.max(0,xOf(l)-AX0);
+    const barCol= m.k==='cond' ? '#c96f9e' : (m.k==='semi' ? '#d8a13a' : '#5b8fd9');
+    const barDk = m.k==='cond' ? '#9c4c78' : (m.k==='semi' ? '#a8761d' : '#33619e');
+    o+=txt(220,y+16,m.nm+' ('+m.sub.replace(/\(.*\)/,'').trim()+')',13.5,'#5f574a','end',700);
+    o+=`<rect x="${AX0}" y="${y}" width="${(AX1-AX0)}" height="22" rx="4"
+         fill="#f6f2e8" stroke="#e4dcca" stroke-width="1"/>`;
+    if(w>1) o+=`<rect x="${AX0}" y="${y}" width="${w.toFixed(1)}" height="22" rx="4"
+         fill="${barCol}" stroke="${barDk}" stroke-width="1.6"/>`;
+    /* 300 K 기준 표시 (막대 위, 숫자 아래) */
+    if(st.ref){
+      const l3=(s300>0)?Math.log10(s300):LMIN, x3=xOf(l3);
+      o+=`<path d="M ${x3.toFixed(1)} ${y-2} l -5.5 -8 l 11 0 Z" fill="#463a2b"/>
+          <line x1="${x3.toFixed(1)}" y1="${y}" x2="${x3.toFixed(1)}" y2="${y+22}"
+            stroke="#463a2b" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+    }
+    const vs=(s>0? sci(s,1) : '0')+' S/m';
+    if(w>250) o+=txtW(AX0+w-10,y+16,vs,13,barDk,'end',700);
+    else      o+=txt(AX0+w+9,y+16,vs,13,barDk,'start',700);
+  });
+  if(st.ref) o+=txt(955,395,'▼ 표시 = 300 K 일 때의 값',12.5,'#463a2b','end',700);
+
+  stage.setAttribute('viewBox','0 0 1000 528');
+  stage.innerHTML=o;
+
+  /* ── 패널 ── */
+  $('vT').textContent=st.T+' K';
+  const niSi=niOf(SI.Eg,T), niD=niOf(MATS[2].Eg,T);
+  const fSi=Math.exp(-SI.Eg/(2*kT)), fD=Math.exp(-MATS[2].Eg/(2*kT));
+  $('calc').className='calc';
+  $('calc').innerHTML=
+    `<div class="eq"><span class="sym">n</span><sub>i</sub> = <span class="sym">N</span>(<span class="sym">T</span>)·e<sup>−<span class="sym">E</span><sub>g</sub>/2<span class="sym">k</span><sub>B</sub><span class="sym">T</span></sup></div>
+     <div class="st"><span class="sym">k</span><sub>B</sub><span class="sym">T</span> = (8.62×10⁻⁵)(${T}) = <b>${fmt(kT,4)} eV</b><br>
+     규소 e<sup>−1.12/${fmt(2*kT,4)}</sup> = ${sciz(fSi)} → <span class="sym">n</span><sub>i</sub> = <b>${sciz(niSi)} m⁻³</b><br>
+     다이아몬드 e<sup>−5.50/${fmt(2*kT,4)}</sup> = ${sciz(fD)}</div>`;
+  const sC=sigCond(T), sS=sigSemi(SI,T), sI=sigSemi(MATS[2],T);
+  const muS=muOf(SI.mue,T)+muOf(SI.muh,T);
+  $('calc2').className='calc good';
+  $('calc2').innerHTML=
+    `<div class="eq"><span class="sym">σ</span> = <span class="sym">e·n·</span>(<span class="sym">μ</span><sub>e</sub>+<span class="sym">μ</span><sub>h</sub>)</div>
+     <div class="st">규소 (1.60×10⁻¹⁹)(${sciz(niSi)})(${fmt(muS,3)})<br>= <b>${sciz(sS)} S/m</b><br>
+     구리는 <span class="sym">n</span> 이 일정, 열진동만 늘어<br>σ = <b>${sci(sC,1)} S/m</b></div>`;
+  $('live').innerHTML=
+    `300 K 대비 &nbsp; 구리 <b>×${ratio(sC/sigCond(300))}</b> &nbsp;·&nbsp;
+     규소 <b>×${ratio(sS/sigSemi(SI,300))}</b><br>부도체 σ = ${sciz(sI)} S/m`;
+  $('caption').innerHTML=
+    `<b>온도 <span class="fig">T</span> = ${T} K</b> — 원자가 띠의 전자가 띠 간격
+     <span class="fig">E</span><sub>g</sub> 이상의 열에너지를 얻으면 <b>전도띠로 전이</b>하고,
+     원자가 띠에는 <b>양공</b>이 남는다. 전이 확률은
+     e<sup>−<span class="fig">E</span><sub>g</sub>/2<span class="fig">k</span><sub>B</sub><span class="fig">T</span></sup> 이므로
+     띠 간격이 1.12 eV 인 <b>규소만 눈에 띄게</b> 전이가 일어난다.
+     도체는 두 띠가 겹쳐 있어 자유 전자가 이미 많고, 온도가 오르면 오히려 σ가 <b>작아진다</b>.
+     <span style="color:#8a7c68">(그림의 전자 개수는 실제 비율을 로그로 줄여 그린 것이다.)</span>`;
+}
+
+/* ══════════════════════════════════════════════════════
+   (나) 규소 결정 · 도핑
+   ══════════════════════════════════════════════════════ */
+const LX=[145,250,355,460], LY=[125,240,355];
+const HALO=42, AR=25, BOFF=12, DANG=42;
+const SLOTS=[103,185.5,209.5,290.5,314.5,395.5,419.5,502];   /* 가운데 줄 전자 자리 */
+const HOLE0=3;
+
+function bondE(x,y){
+  return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})">
+    <ellipse rx="11" ry="8" fill="#6cb7e9" stroke="#2b7cbd" stroke-width="2"/>
+    <line x1="-4.5" y1="0" x2="4.5" y2="0" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>`;
+}
+function freeE(x,y){
+  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="#4a9ada"
+    stroke="#1b6cb2" stroke-width="2.4"/>
+    <line x1="${(x-5).toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+5).toFixed(1)}" y2="${y.toFixed(1)}"
+     stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`;
+}
+function bondHole(x,y){
+  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10.5" fill="#fff"
+    stroke="${HOL}" stroke-width="2.4" stroke-dasharray="3.4 2.6"/>
+    <path d="M ${(x-5).toFixed(1)} ${y.toFixed(1)} H ${(x+5).toFixed(1)}
+             M ${x.toFixed(1)} ${(y-5).toFixed(1)} V ${(y+5).toFixed(1)}"
+     stroke="${HOL}" stroke-width="2.2" stroke-linecap="round"/>`;
+}
+
+function renderB(){
+  const dp=st.dope, V=st.V, ND=Math.pow(10,st.nd);
+  const hasFree=(dp==='n'||dp==='i'), hasHole=(dp==='p'||dp==='i');
+  const hi=hasHole ? (V>0 ? (HOLE0+Math.floor(st.hph))%SLOTS.length : HOLE0) : -1;
+  const holeX=hi>=0 ? SLOTS[hi] : -999;
+  const fx = hasFree ? (V>0 ? 460-((st.drift)%360) : 330) : -999;
+  const FY=214;
+  let o='';
+
+  /* 소제목 */
+  o+=txt(295,32,'결정 구조 — 공유 결합',15,'#6d6353','middle',700);
+  o+=txt(790,32,'에너지띠 구조',15,'#6d6353','middle',700);
+  o+=`<line x1="588" y1="46" x2="588" y2="470" stroke="#e6ddcb" stroke-width="2" stroke-dasharray="6 5"/>`;
+
+  /* 도핑 원자 설명 (격자 그림 위쪽) */
+  const dsc = dp==='n' ? ['인(P) 원자가 전자 5개 → 1개가 남아 자유 전자가 된다','#8a6a10']
+            : dp==='p' ? ['붕소(B) 원자가 전자 3개 → 1개가 모자라 양공이 생긴다','#2c7a3a']
+            :            ['규소 원자가 전자 4개 → 공유 결합이 꽉 차 있다','#6d6353'];
+  o+=txt(295,53,dsc[0],13,dsc[1],'middle',600);
+
+  /* 전극 */
+  if(V>0){
+    o+=`<rect x="51" y="95" width="12" height="295" rx="3" fill="#e9b8ad" stroke="${OUT}" stroke-width="2.5"/>`;
+    o+=`<rect x="533" y="95" width="12" height="295" rx="3" fill="#b8cbe9" stroke="${OUT}" stroke-width="2.5"/>`;
+    o+=txt(57,88,'+',26,'#c9451f','middle',700);
+    o+=txt(539,88,'−',26,'#1c4c96','middle',700);
+    o+=txt(57,408,fmt(V,1)+' V',13,'#6d6353','middle',700);
+    /* 전기장 방향 : + → −  (오른쪽) */
+    o+=arrowH(180,456,150,'#e8a33a','#b8781a',10,20,24);
+    o+=lbl(158,463,'E','','#b8781a',21);
+    o+=txt(430,461,'= '+sci(V/1e-3,1)+' V/m  ( + 극 → − 극 )',13.5,'#8a7c68','middle',600);
+  }else{
+    o+=txt(295,458,'전압이 0 이면 전하 운반자는 무질서하게 움직일 뿐 알짜 이동이 없다.',13.5,'#8a7c68','middle',600);
+  }
+
+  /* 원자 후광 */
+  for(let r=0;r<3;r++) for(let c=0;c<4;c++)
+    o+=`<circle cx="${LX[c]}" cy="${LY[r]}" r="${HALO}" fill="#eaf5fc" stroke="#b9dcf0" stroke-width="2"/>`;
+
+  /* 결합 전자 */
+  let elec='';
+  for(let r=0;r<3;r++) for(let c=0;c<4;c++){
+    const x=LX[c], y=LY[r];
+    if(c<3){ const mx=(x+LX[c+1])/2;
+      elec+=bondE(mx-BOFF,y); elec+=bondE(mx+BOFF,y); }
+    if(r<2){ const my=(y+LY[r+1])/2;
+      elec+=bondE(x,my-BOFF); elec+=bondE(x,my+BOFF); }
+    if(c===0) elec+=bondE(x-DANG,y);
+    if(c===3) elec+=bondE(x+DANG,y);
+    if(r===0) elec+=bondE(x,y-DANG);
+    if(r===2) elec+=bondE(x,y+DANG);
+  }
+  /* 양공 자리의 전자 한 개를 지운다 : 가운데 줄에서 holeX 위치 */
+  if(hasHole){
+    const rx=new RegExp('translate\\('+holeX.toFixed(1).replace('.','\\.')+',240\\.0\\)[\\s\\S]*?</g>');
+    elec=elec.replace(rx,'');
+  }
+  o+=elec;
+
+  /* 원자 */
+  for(let r=0;r<3;r++) for(let c=0;c<4;c++){
+    const x=LX[c], y=LY[r];
+    const isDop=(r===1&&c===1)&&(dp!=='i');
+    const fill=isDop ? (dp==='n'?'#f5d33c':'#7cc576') : '#b9b9b9';
+    const nm  =isDop ? (dp==='n'?'P':'B') : 'Si';
+    o+=`<circle cx="${x}" cy="${y}" r="${AR}" fill="${fill}" stroke="${OUT}" stroke-width="2.6"/>`;
+    o+=txt(x,y+6,nm,isDop?18:16,isDop?'#3a3226':'#ffffff','middle',700);
+  }
+
+  /* 남은 자유 전자 (n형) / 열 생성 전자 (순수) */
+  if(hasFree && st.carr){
+    if(V>0){
+      o+=`<line x1="${(fx+22).toFixed(1)}" y1="${FY}" x2="${Math.min(fx+96,512).toFixed(1)}" y2="${FY}"
+           stroke="${HOL}" stroke-width="2.4" stroke-dasharray="6 5" stroke-linecap="round"/>`;
+      o+=arrowH(fx-16,FY,-36,'#2f6fd0','#1c4c96',9,17,21);
+    }
+    o+=freeE(fx,FY);
+    o+=`<rect x="${(fx-36).toFixed(1)}" y="${FY-39}" width="72" height="19" rx="7"
+         fill="#fff" fill-opacity="0.9"/>`;
+    o+=txtW(fx,FY-25,'자유 전자',12.5,'#1c4c96','middle',700);
+  }
+
+  /* 양공 (p형 / 순수) */
+  if(hasHole && st.carr){
+    o+=bondHole(holeX,240);
+    if(V>0 && hi+1<SLOTS.length){
+      const nx=SLOTS[hi+1];
+      o+=arrowH(nx,262,-(nx-holeX),HOL,'#b03a2b',8,15,19);   /* 옆 전자가 양공으로 */
+    }
+    o+=`<rect x="${(holeX-24).toFixed(1)}" y="272" width="48" height="19" rx="7"
+         fill="#fff" fill-opacity="0.9"/>`;
+    o+=txtW(holeX,286,'양공',12.5,HOL,'middle',700);
+  }
+
+  /* 이동 방향 안내 (격자 아래 빈 자리) */
+  if(V>0 && st.carr){
+    let mv='';
+    if(dp==='n') mv='자유 전자는 (+)극 쪽인 <  왼쪽으로 이동한다';
+    if(dp==='p') mv='옆의 전자가 양공을 채우면 양공은 (−)극 쪽인 오른쪽으로 옮겨 간다';
+    if(dp==='i') mv='전자는 (+)극 쪽 왼쪽으로, 양공은 (−)극 쪽 오른쪽으로 이동한다';
+    o+=txt(295,428,mv.replace('<  ',''),13,'#b03a2b','middle',600);
+  }
+
+  /* ── 에너지띠 ── */
+  const BX0=640,BX1=900,CB0=88,CB1=162,VB0=300,VB1=386;
+  o+=`<rect x="${BX0}" y="${CB0}" width="${BX1-BX0}" height="${CB1-CB0}"
+       fill="${CB_FILL}" stroke="${OUT}" stroke-width="2.5"/>`;
+  o+=`<rect x="${BX0}" y="${VB0}" width="${BX1-BX0}" height="${VB1-VB0}"
+       fill="#4ba3dc" stroke="${OUT}" stroke-width="2.5"/>`;
+  o+=txt(700,130,'전도띠',15,OUT,'middle',700);
+  o+=txt(700,349,'원자가 띠',15,'#ffffff','middle',700);
+  if(st.lab){
+    o+=vArrow(672,CB1,VB0,'#6d6353');
+    o+=txt(684,224,'띠 간격',13,'#6d6353','start',700);
+    o+=txt(684,243,'1.12 eV',14,'#b83c17','start',700);
+  }
+
+  if(dp==='n'){
+    o+=`<line x1="726" y1="192" x2="878" y2="192" stroke="#1b6cb2" stroke-width="3.4"/>`;
+    if(st.carr){ [744,780,816].forEach(x=>{ o+=eDot(x,183,7); }); }
+    o+=arrowA(826,188,31,-55,'#2f6fd0','#1c4c96',9,16,20);
+    if(st.carr) o+=eDot(852,152,7.4);
+    o+=`<line x1="878" y1="192" x2="900" y2="192" stroke="#8a7c68" stroke-width="1.4"/>`;
+    o+=txt(906,189,'도너 준위',12.5,'#1b6cb2','start',700);
+    o+=txt(906,206,'(형성된 준위)',11.5,'#8a7c68','start',400);
+    o+=txt(770,412,'도너 준위는 전도띠보다 0.045 eV 만 낮다',13,'#6d6353','middle',600);
+    o+=txt(770,432,'→ 1.12 eV 가 아니라 그 1/25 만 얻으면 전이한다',13,'#b03a2b','middle',600);
+  }else if(dp==='p'){
+    o+=`<line x1="726" y1="272" x2="878" y2="272" stroke="#1b6cb2" stroke-width="3.4"/>`;
+    o+=arrowA(826,296,31,-55,'#2f6fd0','#1c4c96',9,16,20);
+    if(st.carr){ o+=eDot(852,264,7.4); o+=holeMark(818,314,7.2); }
+    o+=`<line x1="878" y1="272" x2="900" y2="272" stroke="#8a7c68" stroke-width="1.4"/>`;
+    o+=txt(906,269,'억셉터 준위',12.5,'#1b6cb2','start',700);
+    o+=txt(906,286,'(형성된 준위)',11.5,'#8a7c68','start',400);
+    o+=txt(770,412,'억셉터 준위는 원자가 띠보다 0.045 eV 만 높다',13,'#6d6353','middle',600);
+    o+=txt(770,432,'→ 전자가 쉽게 올라가고 그 자리에 양공이 남는다',13,'#b03a2b','middle',600);
+  }else{
+    o+=arrowA(800,296,131,-78.5,'#2f6fd0','#1c4c96',9,17,21);
+    if(st.carr){ o+=eDot(834,152,7.4); o+=holeMark(792,314,7.2); }
+    o+=txt(770,412,'새로 만들어진 준위가 없으므로',13,'#6d6353','middle',600);
+    o+=txt(770,432,'1.12 eV 를 통째로 뛰어넘어야 한다',13,'#b03a2b','middle',600);
+  }
+
+  stage.setAttribute('viewBox','0 0 1000 500');
+  stage.innerHTML=o;
+
+  /* ── 패널 ── */
+  const T=300, ni=niOf(SI.Eg,T);
+  const mue=SI.mue, muh=SI.muh;
+  const sInt=QE*ni*(mue+muh);
+  let n,p,sig,eqTxt,stTxt;
+  if(dp==='i'){ n=ni; p=ni; sig=sInt;
+    eqTxt=`<span class="sym">n</span> = <span class="sym">p</span> = <span class="sym">n</span><sub>i</sub> = ${sci(ni,1)} m⁻³`;
+    stTxt=`<span class="sym">σ</span> = <span class="sym">e·n</span><sub>i</sub>(<span class="sym">μ</span><sub>e</sub>+<span class="sym">μ</span><sub>h</sub>)
+      = (1.60×10⁻¹⁹)(${sci(ni,1)})(${fmt(mue+muh,3)})<br>= <b>${sci(sig,1)} S/m</b>`;
+  }else if(dp==='n'){ n=ND; p=ni*ni/ND; sig=QE*(n*mue+p*muh);
+    eqTxt=`<span class="sym">n</span> ≈ <span class="sym">N</span><sub>D</sub> = ${sci(ND,1)} m⁻³`;
+    stTxt=`<span class="sym">p</span> = <span class="sym">n</span><sub>i</sub>²/<span class="sym">N</span><sub>D</sub>
+      = ${sci(p,1)} m⁻³ (아주 작다)<br>
+      <span class="sym">σ</span> ≈ <span class="sym">e·N</span><sub>D</sub><span class="sym">μ</span><sub>e</sub>
+      = (1.60×10⁻¹⁹)(${sci(ND,1)})(${fmt(mue,3)})<br>= <b>${sci(sig,1)} S/m</b>`;
+  }else{ p=ND; n=ni*ni/ND; sig=QE*(n*mue+p*muh);
+    eqTxt=`<span class="sym">p</span> ≈ <span class="sym">N</span><sub>A</sub> = ${sci(ND,1)} m⁻³`;
+    stTxt=`<span class="sym">n</span> = <span class="sym">n</span><sub>i</sub>²/<span class="sym">N</span><sub>A</sub>
+      = ${sci(n,1)} m⁻³ (아주 작다)<br>
+      <span class="sym">σ</span> ≈ <span class="sym">e·N</span><sub>A</sub><span class="sym">μ</span><sub>h</sub>
+      = (1.60×10⁻¹⁹)(${sci(ND,1)})(${fmt(muh,3)})<br>= <b>${sci(sig,1)} S/m</b>`;
+  }
+  $('vN').textContent=sci(ND,1)+' m⁻³';
+  $('vV').textContent=fmt(V,1)+' V';
+  $('ndSym').innerHTML= dp==='p' ? 'N<sub>A</sub>' : 'N<sub>D</sub>';
+  $('ctlN').style.display = (dp==='i') ? 'none' : '';
+  $('calc').className='calc';
+  $('calc').innerHTML=`<div class="eq">${eqTxt}</div><div class="st">${stTxt}</div>`;
+
+  const L=1.0e-3, E=V/L, J=sig*E;
+  const vd=(dp==='p'?muh:mue)*E;
+  $('calc2').className='calc'+(V>0?' good':'');
+  if(V>0){
+    $('calc2').innerHTML=
+      `<div class="eq"><span class="sym">E</span> = <span class="sym">V</span>/<span class="sym">L</span> = ${fmt(V,1)} V / 1.0 mm = ${sci(E,1)} V/m</div>
+       <div class="st">전류 밀도 <span class="sym">J</span> = <span class="sym">σE</span> = <b>${sci(J,1)} A/m²</b><br>
+       ${dp==='p'?'양공':'전자'} 표류 속력 <span class="sym">v</span> = <span class="sym">μ</span><span class="sym">E</span>
+       = <b>${sci(vd,1)} m/s</b></div>`;
+  }else{
+    $('calc2').innerHTML=
+      `<div class="eq"><span class="sym">E</span> = 0</div>
+       <div class="st">전압을 걸지 않으면 전기장이 없어 전하 운반자의 <b>알짜 이동이 0</b>이다.<br>
+       전압을 올려 보자.</div>`;
+  }
+  $('live').innerHTML= dp==='i'
+    ? `순수 반도체 <span class="sym">σ</span> = <b>${sci(sInt,1)} S/m</b> · 전자와 양공이 <b>쌍</b>으로 생긴다`
+    : `<span class="sym">σ</span> = <b>${sci(sig,1)} S/m</b> · 순수 규소(${sci(sInt,1)} S/m)의 <b>${sci(sig/sInt,1)} 배</b>`;
+
+  $('caption').innerHTML= dp==='i'
+    ? `<b>① 순수 반도체</b> — 규소는 원자가 전자가 4개여서 이웃 원자와 전자를 두 개씩 나누어
+       <b>공유 결합</b>한다. 결합이 꽉 차 있어 전자가 자유롭게 움직이지 못하고,
+       전도띠로 가려면 띠 간격 <span class="fig">E</span><sub>g</sub> = 1.12 eV 를 통째로 뛰어넘어야 한다.
+       300 K 에서 <span class="fig">n</span><sub>i</sub> = ${sci(ni,1)} m⁻³ 뿐이다.`
+    : (dp==='n'
+    ? `<b>② n형 반도체</b> — 원자가 전자가 5개인 <b>인(P)</b>을 넣으면 4개만 공유 결합에 쓰이고
+       <b>전자 1개가 남아 자유 전자</b>가 된다. 에너지띠로는 전도띠 바로 아래
+       0.045 eV 지점에 <b>도너 준위</b>가 생겨 전자가 쉽게 전도띠로 올라간다.
+       전류를 나르는 주된 운반자는 <b>전자</b>다.
+       <span style="color:#8a7c68">(도너 준위 위치는 보기 쉽도록 과장해 그렸다.)</span>`
+    : `<b>③ p형 반도체</b> — 원자가 전자가 3개인 <b>붕소(B)</b>를 넣으면 공유 결합에 필요한
+       전자 1개가 모자라 <b>양공</b>이 생긴다. 옆의 전자가 양공을 채우면 그 자리가 다시 양공이 되어,
+       <b>양공이 (−)극 쪽으로 이동</b>하는 것처럼 보인다. 에너지띠로는 원자가 띠 바로 위
+       0.045 eV 지점에 <b>억셉터 준위</b>가 생긴다. 주된 운반자는 <b>양공</b>이다.`);
+}
+
+/* ══════════════════════════════════════════════════════
+   그리기 스위치
+   ══════════════════════════════════════════════════════ */
+function render(){
+  $('grpA').style.display = st.mode==='a' ? '' : 'none';
+  $('grpB').style.display = st.mode==='b' ? '' : 'none';
+  $('preA').style.display = st.mode==='a' ? '' : 'none';
+  $('preB').style.display = st.mode==='b' ? '' : 'none';
+  $('lb3').style.display  = st.mode==='a' ? '' : 'none';
+  if(st.mode==='a') renderA(); else renderB();
+}
+
+/* ══════════════════════════════════════════════════════
+   애니메이션
+   ══════════════════════════════════════════════════════ */
+let last=0;
+function loop(ts){
+  if(!st.playing){ last=0; return; }
+  if(!last) last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){ requestAnimationFrame(loop); return; }   /* ★ 0으로 나누기 방지 */
+  st.t+=dt;
+  if(st.mode==='a'){
+    st.jump += dt*(0.45+st.T/500);              /* 온도가 높을수록 자주 뛴다 */
+  }else{
+    if(st.V>0){
+      st.drift += dt*(30+st.V*46);              /* 자유 전자 : 왼쪽(+극)으로 */
+      st.hph   += dt*(0.25+st.V*0.42);          /* 양공 : 오른쪽(−극)으로 */
+    }
+  }
+  render();
+  if(st.playing) requestAnimationFrame(loop);
+}
+function stop(){ st.playing=false; last=0; $('play').textContent='▶ 시작'; }
+function start(){ if(st.playing)return; st.playing=true; $('play').textContent='⏸ 멈춤'; requestAnimationFrame(loop); }
+
+/* ══════════════════════════════════════════════════════
+   이벤트
+   ══════════════════════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); st.mode=t.dataset.mode; render();
+  };
+});
+document.querySelectorAll('.segbtn').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.segbtn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); st.dope=b.dataset.d; st.hph=0; st.drift=0; render();
+  };
+});
+$('sT').oninput=e=>{ st.T=+e.target.value; render(); };
+$('sN').oninput=e=>{ st.nd=+e.target.value; render(); };
+$('sV').oninput=e=>{ st.V=+e.target.value; render(); };
+$('c1').onchange=e=>{ st.lab=e.target.checked; render(); };
+$('c2').onchange=e=>{ st.carr=e.target.checked; render(); };
+$('c3').onchange=e=>{ st.ref=e.target.checked; render(); };
+$('play').onclick=()=>{ if(st.playing) stop(); else start(); };
+$('reset').onclick=()=>{
+  stop(); st.t=0; st.jump=0; st.drift=0; st.hph=0;
+  if(st.mode==='a'){ st.T=300; $('sT').value=300; }
+  else { st.nd=22; st.V=2; $('sN').value=22; $('sV').value=2; }
+  render();
+};
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const p=b.dataset.p.split(',');
+    st.mode=p[0]; st.jump=0; st.drift=0; st.hph=0;
+    if(p[0]==='a'){ st.T=+p[1]; $('sT').value=st.T; }
+    else{
+      st.dope=p[1]; st.nd=+p[2]; st.V=+p[3];
+      $('sN').value=st.nd; $('sV').value=st.V;
+      document.querySelectorAll('.segbtn').forEach(x=>
+        x.classList.toggle('on', x.dataset.d===st.dope));
+    }
+    document.querySelectorAll('.tab').forEach(x=>
+      x.classList.toggle('on', x.dataset.mode===st.mode));
+    render();
+  };
+});
+
+render();
+</script>
+</body>
+</html>

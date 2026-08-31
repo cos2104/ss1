@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전기력과 전기장</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --red:#d5382b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent)}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>전기력과 전기장</h1>
+    <p>전하 사이에 작용하는 전기력을 알아보고, 전하가 만드는 전기장을 전기력선으로 나타내 보자.
+       <span class="tag">물리학 Ⅱ-1 · 72~75쪽 연계</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="force">(가) 두 전하 사이의 전기력</button>
+        <button class="tab" data-mode="field">(나) 전기력선으로 보는 전기장</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <div id="pForce">
+        <h2>전하 조절</h2>
+        <div class="ctl">
+          <div class="top"><span>전하 A의 전하량 <span class="sym">q</span><sub>1</sub></span>
+            <span class="val" id="vQ1">+2 μC</span></div>
+          <input type="range" id="sQ1" min="-4" max="4" step="1" value="2">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>전하 B의 전하량 <span class="sym">q</span><sub>2</sub></span>
+            <span class="val" id="vQ2">+2 μC</span></div>
+          <input type="range" id="sQ2" min="-4" max="4" step="1" value="2">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>두 전하 사이 거리 <span class="sym">r</span></span>
+            <span class="val" id="vR">1.0 m</span></div>
+          <input type="range" id="sR" min="0.5" max="2.5" step="0.1" value="1">
+        </div>
+        <h2>쿨롱 법칙</h2>
+        <div class="calc" id="calcF"></div>
+      </div>
+
+      <div id="pField" style="display:none">
+        <h2>전하 배치 고르기</h2>
+        <div class="seg" id="segField">
+          <button class="segbtn on" data-cfg="plus">양(+)전하 1개</button>
+          <button class="segbtn" data-cfg="minus">음(−)전하 1개</button>
+          <button class="segbtn" data-cfg="dipole">양(+)전하와 음(−)전하</button>
+          <button class="segbtn" data-cfg="pp">양(+)전하 2개</button>
+        </div>
+        <h2>전기장 읽는 법</h2>
+        <div class="calc" id="calcE"></div>
+        <label class="chk"><input type="checkbox" id="cTest" checked> 시험 전하(＋)를 드래그해 보기</label>
+      </div>
+
+      <div class="btnrow">
+        <button class="b" id="reset">↺ 초기화</button>
+      </div>
+      <div class="live" id="live"></div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        두 전하 사이의 거리를 2배로 늘리면 전기력의 크기는 어떻게 되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">쿨롱 법칙 <span class="sym">F</span> = <span class="sym">kq</span><sub>1</sub><span class="sym">q</span><sub>2</sub>/<span class="sym">r</span>² 에 따라
+          거리의 제곱에 반비례하므로 <b>1/4</b>로 줄어든다. (가)에서 거리를 1 m → 2 m로 바꾸며
+          그래프 위의 점이 어떻게 움직이는지 확인해 보자.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        A가 B를 당기는 힘과 B가 A를 당기는 힘 중 어느 쪽이 더 클까?
+        전하량이 서로 달라도(예: +4 μC와 +1 μC) 그럴까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">항상 <b>크기가 같다</b>(작용 반작용). 전하량이 달라도 두 전하가 주고받는
+          전기력의 크기는 같고 방향만 반대이다. 시뮬레이션에서 두 화살표의 길이가
+          언제나 같은 것을 확인해 보자.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        전기력선의 <b>간격</b>이 좁은 곳과 넓은 곳 중 전기장이 센 곳은 어디인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">간격이 <b>좁은(촘촘한) 곳</b>이다. 전기력선은 전하에 가까울수록 촘촘하며,
+          이는 전하에 가까울수록 전기장이 세다는 뜻이다.
+          전기력선의 방향은 그 점에서 양(+)전하가 받는 힘의 방향이다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        (나)에서 양전하 2개 사이의 한가운데 지점에 시험 전하를 놓으면 어떻게 될까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">두 전하가 미는 힘이 <b>크기가 같고 방향이 반대</b>이므로 전기장이 0이 되어
+          힘을 받지 않는다. 시험 전하를 한가운데로 끌어가 힘 화살표가 사라지는 것을 확인해 보자.
+          한가운데에서 조금만 벗어나면 다시 힘을 받는다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        음(−)전하를 전기장 속에 놓으면 받는 힘의 방향은 전기장의 방향과 어떤 관계인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">전기장의 방향과 <b>반대 방향</b>의 힘을 받는다. 전기장의 방향은 양(+)전하가
+          받는 힘의 방향으로 정의하기 때문이다. 그래서 같은 전기장 안에서도 전하의 부호에 따라
+          힘의 방향이 반대가 된다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">전기력과 전기장 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const K=9e9;
+const fmt=(x,d=1)=>x.toFixed(d);
+
+const st={mode:'force', q1:2,q2:2,r:1, cfg:'plus', test:true,
+  tx:640, ty:160, dragging:false};
+
+/* ═════ 공통 그리기 ═════ */
+function chargeSVG(x,y,q,label){
+  const r=26+Math.abs(q)*2;
+  const pos=q>0;
+  const fill=pos?'#e0655a':'#5b8fd9', dark=pos?'#a52a1e':'#1c4c96';
+  let out=`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${OUT}" stroke-width="3.5"/>
+   <ellipse cx="${x-r*0.33}" cy="${y-r*0.33}" rx="${r*0.26}" ry="${r*0.17}" fill="#fff" opacity=".4"/>`;
+  const t=r*0.52;
+  out+=`<line x1="${x-t}" y1="${y}" x2="${x+t}" y2="${y}" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
+  if(pos) out+=`<line x1="${x}" y1="${y-t}" x2="${x}" y2="${y+t}" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
+  if(label) out+=`<text x="${x}" y="${y-r-12}" text-anchor="middle" font-size="16" font-weight="800" fill="${dark}">${label}</text>`;
+  return out;
+}
+function arrowH(x,y,len,color,dark,th=13,hl=22,hw=27){
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+
+/* ═════ (가) 쿨롱 법칙 ═════ */
+function forceN(){ return K*Math.abs(st.q1*st.q2)*1e-12/(st.r*st.r); }
+
+function drawForce(){
+  const y=180, PXM=190;
+  const cx=330;
+  const xA=cx-st.r*PXM/2, xB=cx+st.r*PXM/2;
+  let out='';
+  if(st.q1===0||st.q2===0){
+    out+=chargeSVG(xA,y,st.q1,'A')+chargeSVG(xB,y,st.q2,'B');
+    if(st.q1===0) out+=`<circle cx="${xA}" cy="${y}" r="26" fill="#efe9db" stroke="${OUT}" stroke-width="3.5"/><text x="${xA}" y="${y+5}" text-anchor="middle" font-size="13" fill="#8a7c68">중성</text><text x="${xA}" y="${y-38}" text-anchor="middle" font-size="16" font-weight="800" fill="#8a7c68">A</text>`;
+    if(st.q2===0) out+=`<circle cx="${xB}" cy="${y}" r="26" fill="#efe9db" stroke="${OUT}" stroke-width="3.5"/><text x="${xB}" y="${y+5}" text-anchor="middle" font-size="13" fill="#8a7c68">중성</text><text x="${xB}" y="${y-38}" text-anchor="middle" font-size="16" font-weight="800" fill="#8a7c68">B</text>`;
+    out+=`<text x="${cx}" y="70" text-anchor="middle" font-size="16" font-weight="700" fill="#8a7c68">전하량이 0이면 전기력이 작용하지 않는다</text>`;
+  }else{
+    const attract=st.q1*st.q2<0;
+    const F=forceN();
+    const Lpx=Math.min(150, 18+F*1400);
+    /* 힘 화살표 (작용 반작용: 크기 같음) */
+    const dirA=attract?1:-1, dirB=attract?-1:1;
+    out+=arrowH(xA+(dirA>0?30:-30), y-70, dirA*Lpx, '#2f6fd0','#1c4c96');
+    out+=arrowH(xB+(dirB>0?30:-30), y-70, dirB*Lpx, '#2f6fd0','#1c4c96');
+    out+=`<text x="${xA+dirA*(Lpx/2+30)}" y="${y-88}" text-anchor="middle" font-size="18" font-weight="700" fill="#1c4c96"
+      font-family="Times New Roman,serif" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="4">F</text>
+      <text x="${xB+dirB*(Lpx/2+30)}" y="${y-88}" text-anchor="middle" font-size="18" font-weight="700" fill="#1c4c96"
+      font-family="Times New Roman,serif" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="4">F</text>`;
+    out+=chargeSVG(xA,y,st.q1,'A')+chargeSVG(xB,y,st.q2,'B');
+    /* 서로 당김/밀침 라벨 */
+    out+=`<rect x="${cx-74}" y="${y+58}" width="148" height="30" rx="15" fill="${attract?'#eef4ff':'#fff5f0'}" stroke="${attract?'#c9dbf7':'#f0d7c8'}"/>
+     <text x="${cx}" y="${y+79}" text-anchor="middle" font-size="14" font-weight="700" fill="${attract?'#1c4c96':'#b83c17'}">${attract?'서로 당긴다 (인력)':'서로 민다 (척력)'}</text>`;
+  }
+  /* 거리 치수 */
+  out+=`<line x1="${xA}" y1="${y+112}" x2="${xB}" y2="${y+112}" stroke="#8b8071" stroke-width="1.6"/>
+   <line x1="${xA}" y1="${y+104}" x2="${xA}" y2="${y+120}" stroke="#8b8071" stroke-width="1.6"/>
+   <line x1="${xB}" y1="${y+104}" x2="${xB}" y2="${y+120}" stroke="#8b8071" stroke-width="1.6"/>
+   <text x="${cx}" y="${y+134}" text-anchor="middle" font-size="14" fill="#6b6152"><tspan font-family="Times New Roman,serif" font-style="italic">r</tspan> = ${fmt(st.r)} m</text>`;
+
+  /* F-r 그래프 */
+  const gx=700,gy=60,GW=250,GH=300;
+  out+=`<rect x="${gx-50}" y="${gy-30}" width="${GW+80}" height="${GH+80}" rx="12" fill="#fbf8f1" stroke="#e0d6c2"/>
+   <text x="${gx-30}" y="${gy-6}" font-size="14" font-weight="800" fill="#5f574a">전기력 – 거리 그래프</text>
+   <line x1="${gx}" y1="${gy+GH}" x2="${gx+GW}" y2="${gy+GH}" stroke="#8b8071" stroke-width="1.6"/>
+   <line x1="${gx}" y1="${gy+GH}" x2="${gx}" y2="${gy+10}" stroke="#8b8071" stroke-width="1.6"/>
+   <text x="${gx+GW-4}" y="${gy+GH+18}" font-size="11.5" fill="#8a7c68" text-anchor="end"><tspan font-family="Times New Roman,serif" font-style="italic">r</tspan> (m)</text>
+   <text x="${gx-8}" y="${gy+6}" font-size="11.5" fill="#8a7c68" text-anchor="end"><tspan font-family="Times New Roman,serif" font-style="italic">F</tspan></text>`;
+  /* 곡선: q들 현재값 기준, r 0.4~2.6 */
+  const q12=Math.abs(st.q1*st.q2);
+  if(q12>0){
+    const Fof=r=>K*q12*1e-12/(r*r);
+    const Fmax=Fof(0.42);
+    let d='';
+    for(let i=0;i<=100;i++){
+      const rr=0.42+ (2.6-0.42)*i/100;
+      const X=gx+(rr-0.4)/(2.6-0.4)*GW;
+      const Y=gy+GH-(Fof(rr)/Fmax)*(GH-24);
+      d+=`${i?'L':'M'} ${X.toFixed(1)} ${Y.toFixed(1)} `;
+    }
+    out+=`<path d="${d}" fill="none" stroke="#e8562a" stroke-width="3"/>`;
+    const X=gx+(st.r-0.4)/(2.6-0.4)*GW, Y=gy+GH-(forceN()/Fmax)*(GH-24);
+    out+=`<circle cx="${X}" cy="${Y}" r="6.5" fill="#b83c17" stroke="#fff" stroke-width="2"/>
+     <line x1="${X}" y1="${Y}" x2="${X}" y2="${gy+GH}" stroke="#cfc4ae" stroke-dasharray="3 4"/>`;
+    for(const rr of [1,2]){
+      const X2=gx+(rr-0.4)/(2.6-0.4)*GW;
+      out+=`<line x1="${X2}" y1="${gy+GH}" x2="${X2}" y2="${gy+GH+5}" stroke="#8b8071"/>
+       <text x="${X2}" y="${gy+GH+18}" font-size="11" fill="#8a7c68" text-anchor="middle">${rr}</text>`;
+    }
+    out+=`<text x="${gx+GW-6}" y="${gy+36}" text-anchor="end" font-size="12.5" fill="#b83c17">거리 2배 → 힘 1/4</text>`;
+  }
+  return out;
+}
+
+/* ═════ (나) 전기력선 ═════ */
+function fieldCharges(){
+  const cy=230;
+  switch(st.cfg){
+    case 'plus': return [{x:360,y:cy,q:+2}];
+    case 'minus': return [{x:360,y:cy,q:-2}];
+    case 'dipole': return [{x:240,y:cy,q:+2},{x:490,y:cy,q:-2}];
+    case 'pp': return [{x:240,y:cy,q:+2},{x:490,y:cy,q:+2}];
+  }
+}
+function Efield(x,y,chs){
+  let ex=0,ey=0;
+  for(const c of chs){
+    const dx=x-c.x, dy=y-c.y;
+    const r2=dx*dx+dy*dy, r=Math.sqrt(r2);
+    if(r<1) continue;
+    const s=c.q/(r2*r);
+    ex+=s*dx*3e4; ey+=s*dy*3e4;
+  }
+  return [ex,ey];
+}
+function drawField(){
+  const chs=fieldCharges();
+  let out='';
+  const W=1000,H=460;
+  /* 전기력선 */
+  const NL=12;
+  for(const c of chs){
+    if(c.q<0 && chs.length>1) continue;   // 쌍극자: +에서 출발한 선이 −로 들어감
+    const backward=(c.q<0);
+    for(let k=0;k<NL;k++){
+      const a0=2*Math.PI*k/NL + (backward?Math.PI/NL:0);
+      let x=c.x+34*Math.cos(a0), y=c.y+34*Math.sin(a0);
+      let d=`M ${x.toFixed(1)} ${y.toFixed(1)}`;
+      const pts=[[x,y]];
+      let ended=false;
+      for(let i=0;i<520;i++){
+        let [ex,ey]=Efield(x,y,chs);
+        if(backward){ex=-ex;ey=-ey;}
+        const n=Math.hypot(ex,ey);
+        if(n<1e-9)break;
+        x+=ex/n*6; y+=ey/n*6;
+        d+=` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+        pts.push([x,y]);
+        if(x<8||x>W-8||y<8||y>H-8){ended=true;break;}
+        let hit=false;
+        for(const c2 of chs) if(Math.hypot(x-c2.x,y-c2.y)<32){hit=true;break;}
+        if(hit){ended=true;break;}
+      }
+      out+=`<path d="${d}" fill="none" stroke="#5b8fd9" stroke-width="1.8" opacity=".85"/>`;
+      /* 화살촉: 35% 지점 */
+      if(pts.length>10){
+        const i=Math.floor(pts.length*0.35);
+        const [x1,y1]=pts[i],[x2,y2]=pts[i+1];
+        let ang=Math.atan2(y2-y1,x2-x1);
+        if(backward)ang+=Math.PI;
+        out+=`<g transform="translate(${x1},${y1}) rotate(${ang*180/Math.PI})">
+          <path d="M -3 -5.5 L 8 0 L -3 5.5 Z" fill="#2f6fd0"/></g>`;
+        if(pts.length>60){
+          const j=Math.floor(pts.length*0.75);
+          const [x3,y3]=pts[j],[x4,y4]=pts[j+1];
+          let ang2=Math.atan2(y4-y3,x4-x3);
+          if(backward)ang2+=Math.PI;
+          out+=`<g transform="translate(${x3},${y3}) rotate(${ang2*180/Math.PI})">
+            <path d="M -3 -5.5 L 8 0 L -3 5.5 Z" fill="#2f6fd0"/></g>`;
+        }
+      }
+    }
+  }
+  /* 전하 */
+  for(const c of chs) out+=chargeSVG(c.x,c.y,c.q,'');
+
+  /* 시험 전하 */
+  if(st.test){
+    const [ex,ey]=Efield(st.tx,st.ty,chs);
+    const n=Math.hypot(ex,ey);
+    const L=Math.min(90, n*5200);
+    if(L>4){
+      const ux=ex/n, uy=ey/n;
+      out+=`<g>
+        <line x1="${st.tx+ux*16}" y1="${st.ty+uy*16}" x2="${st.tx+ux*(16+L)}" y2="${st.ty+uy*(16+L)}"
+          stroke="#e8562a" stroke-width="6" stroke-linecap="round"/>
+        <g transform="translate(${st.tx+ux*(16+L)},${st.ty+uy*(16+L)}) rotate(${Math.atan2(uy,ux)*180/Math.PI})">
+          <path d="M -2 -8 L 14 0 L -2 8 Z" fill="#e8562a" stroke="#b83c17" stroke-width="1.5"/></g></g>`;
+      out+=`<text x="${st.tx+ux*(16+L)+14}" y="${st.ty+uy*(16+L)-8}" font-size="16" font-weight="700" fill="#b83c17"
+        font-family="Times New Roman,serif" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="4">F</text>`;
+    }else{
+      out+=`<text x="${st.tx}" y="${st.ty-30}" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1d7a74"
+        paint-order="stroke" stroke="#fff" stroke-width="4">전기장 = 0 (힘을 받지 않음)</text>`;
+    }
+    out+=`<g style="cursor:grab">
+      <circle cx="${st.tx}" cy="${st.ty}" r="15" fill="#f6d354" stroke="${OUT}" stroke-width="3"/>
+      <line x1="${st.tx-7}" y1="${st.ty}" x2="${st.tx+7}" y2="${st.ty}" stroke="#5a4326" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="${st.tx}" y1="${st.ty-7}" x2="${st.tx}" y2="${st.ty+7}" stroke="#5a4326" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <text x="${st.tx}" y="${st.ty+36}" text-anchor="middle" font-size="12" fill="#8a7c68">시험 전하 (드래그!)</text>`;
+  }
+
+  /* 범례 */
+  out+=`<rect x="740" y="30" width="230" height="86" rx="10" fill="#fbf8f1" stroke="#e0d6c2"/>
+   <line x1="758" y1="58" x2="800" y2="58" stroke="#5b8fd9" stroke-width="2"/>
+   <path d="M 776 52.5 L 787 58 L 776 63.5 Z" fill="#2f6fd0"/>
+   <text x="810" y="62" font-size="12.5" fill="#5f574a">전기력선 (전기장의 방향)</text>
+   <line x1="758" y1="88" x2="796" y2="88" stroke="#e8562a" stroke-width="5" stroke-linecap="round"/>
+   <path d="M 792 81 L 806 88 L 792 95 Z" fill="#e8562a"/>
+   <text x="812" y="92" font-size="12.5" fill="#5f574a">시험 전하가 받는 힘</text>`;
+  return out;
+}
+
+/* ═════ 렌더 ═════ */
+const CFGNAME={plus:'양(+)전하 1개', minus:'음(−)전하 1개', dipole:'양(+)전하와 음(−)전하', pp:'양(+)전하 2개'};
+function render(){
+  stage.innerHTML = st.mode==='force'?drawForce():drawField();
+  $('pForce').style.display=st.mode==='force'?'':'none';
+  $('pField').style.display=st.mode==='field'?'':'none';
+
+  $('vQ1').textContent=(st.q1>0?'+':'')+st.q1+' μC';
+  $('vQ2').textContent=(st.q2>0?'+':'')+st.q2+' μC';
+  $('vR').textContent=fmt(st.r)+' m';
+
+  if(st.mode==='force'){
+    const F=forceN();
+    $('calcF').innerHTML= (st.q1===0||st.q2===0)
+      ? `<div class="eq"><span class="sym">F</span> = 0</div>
+         <div class="st">전기력은 두 전하량의 곱에 비례한다.<br>한쪽이 0이면 힘도 0이다.</div>`
+      : `<div class="eq"><span class="sym">F</span> = <span class="sym">k</span>
+          <span class="sym">q</span><sub>1</sub><span class="sym">q</span><sub>2</sub>/<span class="sym">r</span>²
+          = ${F<0.001?F.toExponential(1):fmt(F,3)} N</div>
+         <div class="st"><span class="sym">k</span> = 9.0×10⁹ N·m²/C² ·
+          |${st.q1}×${st.q2}| μC² · <span class="sym">r</span> = ${fmt(st.r)} m<br>
+          ${st.q1*st.q2>0?'같은 종류의 전하 → <b>척력</b>':'다른 종류의 전하 → <b>인력</b>'}</div>`;
+    $('live').innerHTML='전하량의 부호를 바꾸면 인력·척력이 바뀐다. 그래프의 점을 보며 거리를 조절해 보자.';
+    $('caption').innerHTML=`<b>(가)</b> 두 전하 사이의 전기력은 전하량의 곱에 비례하고
+      거리의 제곱에 반비례한다(<b>쿨롱 법칙</b>). 두 전하가 주고받는 힘은
+      작용 반작용으로 항상 크기가 같다.`;
+  }else{
+    $('calcE').innerHTML=`
+      <div class="st" style="text-align:left">
+      ① 전기력선은 <b>양(+)전하에서 나와 음(−)전하로 들어간다</b>.<br>
+      ② 전기력선이 <b>촘촘할수록</b> 전기장이 세다.<br>
+      ③ 한 점의 전기장 방향은 그 점을 지나는 전기력선의 <b>접선 방향</b>이다.</div>`;
+    $('live').innerHTML=`현재 배치: <b>${CFGNAME[st.cfg]}</b> — 노란 시험 전하를 드래그하며 힘의 방향을 살펴보자.`;
+    $('caption').innerHTML=`<b>(나)</b> 전하는 주변 공간에 <b>전기장</b>을 만들고, 전기장은 그 속에 놓인
+      다른 전하에 전기력을 작용한다. 전기력선은 양(+)전하가 받는 힘의 방향을 이은 선이다.`;
+  }
+}
+
+/* ═════ 드래그 ═════ */
+function svgPoint(ev){
+  const pt=stage.createSVGPoint();
+  pt.x=ev.clientX; pt.y=ev.clientY;
+  const m=stage.getScreenCTM().inverse();
+  const p=pt.matrixTransform(m);
+  return [p.x,p.y];
+}
+stage.addEventListener('pointerdown',ev=>{
+  if(st.mode!=='field'||!st.test)return;
+  const [x,y]=svgPoint(ev);
+  if(Math.hypot(x-st.tx,y-st.ty)<40){
+    st.dragging=true;
+    stage.setPointerCapture(ev.pointerId);
+  }
+});
+stage.addEventListener('pointermove',ev=>{
+  if(!st.dragging)return;
+  const [x,y]=svgPoint(ev);
+  st.tx=Math.max(20,Math.min(980,x));
+  st.ty=Math.max(20,Math.min(440,y));
+  render();
+});
+stage.addEventListener('pointerup',()=>{st.dragging=false;});
+
+/* ═════ 이벤트 ═════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); st.mode=t.dataset.mode; render();
+  };
+});
+$('sQ1').oninput=e=>{st.q1=+e.target.value;render();};
+$('sQ2').oninput=e=>{st.q2=+e.target.value;render();};
+$('sR').oninput=e=>{st.r=+e.target.value;render();};
+$('cTest').onchange=e=>{st.test=e.target.checked;render();};
+document.querySelectorAll('#segField .segbtn').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#segField .segbtn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); st.cfg=b.dataset.cfg;
+    st.tx=640; st.ty=160;
+    render();
+  };
+});
+$('reset').onclick=()=>{
+  st.q1=2;st.q2=2;st.r=1;st.cfg='plus';st.tx=640;st.ty=160;
+  $('sQ1').value=2;$('sQ2').value=2;$('sR').value=1;
+  document.querySelectorAll('#segField .segbtn').forEach(x=>
+    x.classList.toggle('on',x.dataset.cfg==='plus'));
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

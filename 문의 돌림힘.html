@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>돌림힘</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>돌림힘</h1>
+    <p>문을 밀어 닫으면서, 물체를 회전시키는 원인인 돌림힘 <span class="sym">τ</span> = <span class="sym">rF</span> sin<span class="sym">θ</span> 를 알아보자.
+       <span class="tag">물리학 17~18쪽 연계</span><span class="tag">문: 균일한 판 20 kg · 폭 1.0 m</span><span class="tag">마찰 무시</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="a">(가) 문 열기 — 돌림힘의 크기</button>
+        <button class="tab" data-mode="b">(나) 지레와 돌림힘의 이용</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+
+      <div id="panA">
+        <h2>문에 주는 힘</h2>
+        <div class="ctl">
+          <div class="top"><span>회전축까지의 거리 <span class="sym">r</span></span>
+            <span class="val" id="vR">0.80 m</span></div>
+          <input type="range" id="sR" min="0.1" max="1" step="0.05" value="0.8">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>힘의 크기 <span class="sym">F</span></span>
+            <span class="val" id="vF">100 N</span></div>
+          <input type="range" id="sF" min="10" max="200" step="5" value="100">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>힘의 방향 <span class="sym">θ</span> (문과 이루는 각)</span>
+            <span class="val" id="vTh">90°</span></div>
+          <input type="range" id="sTh" min="0" max="90" step="5" value="90">
+        </div>
+
+        <h2>계산</h2>
+        <div class="calc" id="calcA1"></div>
+        <div class="calc" id="calcA2"></div>
+
+        <div class="btnrow">
+          <button class="b pri" id="playA">▶ 문 밀어 닫기</button>
+          <button class="b" id="resetA">↺ 초기화</button>
+        </div>
+        <div class="live" id="liveA"></div>
+
+        <label class="chk"><input type="checkbox" id="cComp" checked> 힘을 수직·나란한 성분으로 분해</label>
+        <label class="chk"><input type="checkbox" id="cDim" checked> 회전 팔 <span class="sym">r</span> 치수선 보기</label>
+        <label class="chk"><input type="checkbox" id="cSlow" checked> 느린 화면(0.35배)으로 보기</label>
+
+        <h2>상황 불러오기</h2>
+        <div class="presets">
+          <button class="preset" data-p="1,100,90">손잡이 쪽을 <b>수직으로</b> 밀기</button>
+          <button class="preset" data-p="0.15,100,90"><b>경첩 가까이</b> 밀기</button>
+          <button class="preset" data-p="1,100,30"><b>비스듬히</b>(30°) 밀기</button>
+          <button class="preset" data-p="1,150,0">문과 <b>나란히</b> 밀기 — 안 돌아감</button>
+          <button class="preset" data-p="0.1,200,90">경첩 옆을 <b>200 N</b>으로 세게</button>
+        </div>
+      </div>
+
+      <div id="panB" style="display:none">
+        <h2>지레 조절</h2>
+        <div class="ctl">
+          <div class="top"><span>물체의 무게 <span class="sym">W</span></span>
+            <span class="val" id="vW">100 N</span></div>
+          <input type="range" id="sW" min="10" max="200" step="5" value="100">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>받침점 ~ 물체 <span class="sym">a</span></span>
+            <span class="val" id="vA">0.50 m</span></div>
+          <input type="range" id="sA" min="0.1" max="1" step="0.05" value="0.5">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>받침점 ~ 힘점 <span class="sym">b</span></span>
+            <span class="val" id="vB">1.00 m</span></div>
+          <input type="range" id="sB" min="0.1" max="2" step="0.05" value="1">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>누르는 힘 <span class="sym">F</span></span>
+            <span class="val" id="vFB">50 N</span></div>
+          <input type="range" id="sFB" min="0" max="200" step="5" value="50">
+        </div>
+
+        <h2>계산</h2>
+        <div class="calc" id="calcB1"></div>
+        <div class="calc" id="calcB2"></div>
+
+        <div class="btnrow">
+          <button class="b pri" id="fitB">⇄ 평형이 되는 힘으로</button>
+          <button class="b" id="resetB">↺ 초기화</button>
+        </div>
+        <div class="live" id="liveB"></div>
+
+        <label class="chk"><input type="checkbox" id="cDimB" checked> 치수선 <span class="sym">a</span>·<span class="sym">b</span> 보기</label>
+
+        <h2>일상의 예</h2>
+        <div class="seg" id="segB">
+          <button class="segbtn on" data-t="lever">기본 <b>지레</b> · <span class="sym">a</span>=0.50, <span class="sym">b</span>=1.00</button>
+          <button class="segbtn" data-t="hammer"><b>장도리</b>로 못 뽑기 · 짧은 <span class="sym">a</span>, 긴 <span class="sym">b</span></button>
+          <button class="segbtn" data-t="opener"><b>병따개</b>로 뚜껑 열기</button>
+          <button class="segbtn" data-t="scissors"><b>가위</b>로 자르기</button>
+        </div>
+      </div>
+
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        (가) 탭에서 <span class="sym">r</span> = 0.80 m, <span class="sym">F</span> = 100 N,
+        <span class="sym">θ</span> = 90°로 맞추었을 때 돌림힘은 얼마인가?
+        <span class="sym">r</span>만 0.20 m로 줄이면 문이 닫히는 데 걸리는 시간은 몇 배가 되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">τ</span> = <span class="sym">rF</span>sin<span class="sym">θ</span>
+          = 0.80 × 100 × sin90° = <b>80.0 N·m</b> 이다.
+          문의 관성 모멘트는 <span class="sym">I</span> = ⅓<span class="sym">mL</span>²
+          = ⅓ × 20 × 1.0² = 6.67 kg·m² 이므로
+          <span class="sym">α</span> = 80.0 ÷ 6.67 = 12.0 rad/s²,
+          처음 열린 각 <span class="sym">φ</span><sub>0</sub> = 50° = 0.873 rad 에서
+          <span class="sym">t</span> = √(2<span class="sym">φ</span><sub>0</sub>/<span class="sym">α</span>) = <b>0.38 s</b>.
+          <span class="sym">r</span> = 0.20 m 이면 <span class="sym">τ</span> = 20.0 N·m, <span class="sym">α</span> = 3.0 rad/s²,
+          <span class="sym">t</span> = <b>0.76 s</b> 로 정확히 <b>2배</b>가 된다.
+          <span class="sym">τ</span>가 ¼로 줄면 <span class="sym">α</span>도 ¼이 되고, <span class="sym">t</span> ∝ 1/√<span class="sym">α</span> 이기 때문이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        <span class="sym">r</span>와 <span class="sym">F</span>는 그대로 두고 <span class="sym">θ</span>만
+        90° → 30°로 바꾸면 돌림힘은 몇 배가 되는가? 화면의 성분 화살표로 그 이유를 설명해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">sin30° = 0.500 이므로 돌림힘은 <b>절반</b>이 된다
+          (0.80 × 100 × 0.500 = <b>40.0 N·m</b>).
+          힘을 분해해 보면 문에 <b>수직인 성분</b> <span class="sym">F</span>sin30° = <b>50.0 N</b> 만 문을 돌리고,
+          문과 <b>나란한 성분</b> <span class="sym">F</span>cos30° = 86.6 N 은 회전축을 향해 문을 누를 뿐
+          회전에 전혀 기여하지 않는다. 회전 팔에 수직인 성분만이 돌림힘을 만든다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        “문은 <b>힘만 세게</b> 주면 잘 열린다”고 흔히 생각한다. 정말 그럴까?
+        경첩 옆(<span class="sym">r</span> = 0.10 m)을 200 N 으로 미는 경우와
+        손잡이(<span class="sym">r</span> = 1.00 m)를 30 N 으로 미는 경우를 비교해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>아니다.</b> 회전을 일으키는 것은 힘이 아니라 <b>돌림힘</b>이다.
+          경첩 옆: <span class="sym">τ</span> = 0.10 × 200 × 1 = <b>20.0 N·m</b>,
+          손잡이: <span class="sym">τ</span> = 1.00 × 30 × 1 = <b>30.0 N·m</b>.
+          힘은 <b>6.7배나 약한데도</b> 손잡이 쪽 돌림힘이 더 크다.
+          <span class="sym">τ</span> = <span class="sym">rF</span>sin<span class="sym">θ</span> 이므로
+          <b>회전축에서 멀리</b>, <b>문에 수직으로</b> 밀어야 한다.
+          회전축 바로 위(<span class="sym">r</span> = 0)나 문과 나란한 방향(<span class="sym">θ</span> = 0)으로는
+          아무리 세게 밀어도 <span class="sym">τ</span> = 0 이라 문은 조금도 돌지 않는다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        문손잡이는 왜 경첩 반대쪽 끝에 달려 있을까? 장도리·병따개의 손잡이는 왜 길까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">모두 <b>회전 팔의 길이를 최대로</b> 하기 위해서다.
+          폭 1.0 m 인 문에서 손잡이가 <span class="sym">r</span> = 0.90 m 에 있으면
+          <span class="sym">r</span> = 0.10 m 인 곳을 밀 때보다 같은 힘으로 <b>9배</b> 큰 돌림힘을 낸다.
+          지레도 마찬가지여서 <span class="sym">F</span> = <span class="sym">Wa</span>/<span class="sym">b</span> 이므로
+          <span class="sym">b</span>가 길수록 필요한 힘이 작아진다.
+          (나) 탭의 <b>장도리</b>(<span class="sym">a</span> = 0.10 m, <span class="sym">b</span> = 1.00 m,
+          <span class="sym">W</span> = 200 N)에서는 <b>20 N</b> 만으로 못이 뽑힌다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        (나) 탭에서 <span class="sym">W</span> = 200 N, <span class="sym">a</span> = 0.10 m 로 두고
+        <span class="sym">b</span>를 1.00 m → 2.00 m 로 늘리면 필요한 힘은? 그러면 힘이 «공짜»로 생긴 것일까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">F</span> = <span class="sym">Wa</span>/<span class="sym">b</span>
+          = 200 × 0.10 ÷ 1.00 = <b>20 N</b> → 200 × 0.10 ÷ 2.00 = <b>10 N</b> 으로 <b>절반</b>이 된다.
+          그러나 지레가 같은 각도만큼 기울 때 손이 움직이는 거리는 팔 길이에 비례하므로 <b>2배</b>가 된다.
+          힘 × 거리, 즉 <b>일의 양은 그대로</b>다.
+          지레는 <b>힘을 줄여 줄 뿐 일을 줄여 주지는 않는다</b>(일의 원리).</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">＊</span> 한눈에 정리</div>
+      <div class="qa">
+        돌림힘 <span class="sym">τ</span> = <span class="sym">r</span> × <span class="sym">F</span> × sin<span class="sym">θ</span> (단위 N·m) ·
+        회전 팔 = <span class="sym">r</span>sin<span class="sym">θ</span><br>
+        각가속도 <span class="sym">α</span> = <span class="sym">τ</span>/<span class="sym">I</span> ·
+        문(균일한 판)의 <span class="sym">I</span> = ⅓<span class="sym">mL</span>²<br>
+        지레의 평형 <span class="sym">W</span> × <span class="sym">a</span> = <span class="sym">F</span> × <span class="sym">b</span> →
+        <span class="sym">F</span> = <span class="sym">W</span> × <span class="sym">a</span>/<span class="sym">b</span>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">돌림힘 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const C_F='#2f6fd0', C_FD='#1c4c96';
+const C_R='#e8562a', C_RD='#b83c17';
+const C_G='#a2957c', C_GD='#7a6c52';
+const C_T='#2ba39b', C_TD='#1d7a74';
+const D2R=Math.PI/180, R2D=180/Math.PI;
+
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>{const v=(+x).toFixed(d);return v==='-0.0'?'0.0':v;};
+const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+
+/* 문: 균일한 판 → I = 1/3 m L^2 */
+const MD=20, LD=1.0, ID=MD*LD*LD/3;
+const PHI0=50*D2R;
+const HX=250, HY=112, DPX=300, THK=21, SF=0.5;   /* 1 m = 300 px, 1 N = 0.5 px */
+
+const st={mode:'a',
+  r:0.8, F:100, th:90, phi:PHI0, om:0, tt:0, omMax:0, playing:false, done:false,
+  comp:true, dim:true, slow:true,
+  W:100, a:0.5, b:1.0, FB:50, tool:'lever', dimB:true};
+
+/* ── 화살표 헬퍼 ── */
+function arrowH(x,y,len,color,dark,th=13,hl=22,hw=27){
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function arrowA(x,y,len,angleDeg,color,dark,th=12,hl=20,hw=25){
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*D2R, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function lbl(x,y,main,sub,color,size,anchor){
+  const s=size||22;
+  return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${color}" text-anchor="${anchor||'start'}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${(s*0.62).toFixed(1)}" dy="${(s*0.24).toFixed(1)}">${sub}</tspan>`:''}</text>`;
+}
+function txt(x,y,s,color,size,anchor,weight){
+  return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${color}" text-anchor="${anchor||'start'}"
+    font-family="Pretendard, Malgun Gothic, sans-serif" font-size="${size||15}" font-weight="${weight||700}"
+    paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round">${s}</text>`;
+}
+/* 삼각 화살촉 : (x,y)가 뾰족한 끝, angDeg 방향을 향한다 */
+function ahead(x,y,angDeg,color,size){
+  const r=angDeg*D2R, ax=Math.cos(r), ay=Math.sin(r), px=-ay, py=ax, s=size||9;
+  return `<path d="M ${P(x,y)} L ${P(x-ax*s*1.7+px*s*0.8, y-ay*s*1.7+py*s*0.8)}
+    L ${P(x-ax*s*1.7-px*s*0.8, y-ay*s*1.7-py*s*0.8)} Z" fill="${color}"/>`;
+}
+/* 원호 : SVG 각도(0=오른쪽, 시계 방향이 +) */
+function arcPath(cx,cy,rad,a0,a1){
+  const x0=cx+rad*Math.cos(a0*D2R), y0=cy+rad*Math.sin(a0*D2R);
+  const x1=cx+rad*Math.cos(a1*D2R), y1=cy+rad*Math.sin(a1*D2R);
+  const large=Math.abs(a1-a0)>180?1:0, sweep=a1>a0?1:0;
+  return `M ${P(x0,y0)} A ${rad} ${rad} 0 ${large} ${sweep} ${P(x1,y1)}`;
+}
+function hdim(x1,x2,y,color,label){
+  let s=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${color}" stroke-width="2.2"/>`;
+  s+=`<line x1="${x1}" y1="${y-6}" x2="${x1}" y2="${y+6}" stroke="${color}" stroke-width="2.2"/>`;
+  s+=`<line x1="${x2}" y1="${y-6}" x2="${x2}" y2="${y+6}" stroke="${color}" stroke-width="2.2"/>`;
+  if(x2-x1>26){ s+=ahead(x1,y,180,color,7)+ahead(x2,y,0,color,7); }
+  s+=`<text x="${(x1+x2)/2}" y="${y+21}" text-anchor="middle" fill="${color}"
+      font-family="Times New Roman, serif" font-style="italic" font-size="17" font-weight="700">${label}</text>`;
+  return s;
+}
+
+const DEFS=`<defs>
+  <linearGradient id="gDoor" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f0dcb8"/><stop offset="1" stop-color="#dcc294"/></linearGradient>
+  <linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#e8cfa4"/><stop offset="1" stop-color="#cfb183"/></linearGradient>
+  <pattern id="hatch" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="11" stroke="#cfc2a8" stroke-width="3.2"/></pattern>
+</defs>`;
+
+/* ══════════════ (가) 문 ══════════════ */
+function torque(){ return st.r*st.F*Math.sin(st.th*D2R); }
+
+function renderA(){
+  stage.setAttribute('viewBox','0 0 1000 490');
+  const phi=st.phi, ph=phi*R2D;
+  const ux=Math.cos(phi), uy=Math.sin(phi);        /* 경첩 → 문 끝 */
+  const nx=Math.sin(phi), ny=-Math.cos(phi);       /* 문을 닫는 쪽 수직 방향 */
+  /* 검산 : r=(cosφ,sinφ), F=n 일 때 z = x·Fy − y·Fx = −rF < 0
+     SVG(y 아래)에서 z>0 이 시계 방향이므로 z<0 은 반시계 = φ 감소 = 닫힘 ✔ */
+  const thr=st.th*D2R, sT=Math.sin(thr), cT=Math.cos(thr);
+  const fx=ux*cT+nx*sT, fy=uy*cT+ny*sT;
+  const tau=torque(), al=tau/ID;
+  const PXp=HX+ux*st.r*DPX, PYp=HY+uy*st.r*DPX;
+
+  let o=DEFS;
+  /* 바닥 */
+  o+=`<rect x="14" y="100" width="972" height="376" rx="12" fill="#faf7f0" stroke="#eee7d8" stroke-width="2"/>`;
+  let tile='';
+  for(let x=90;x<980;x+=88) tile+=`<line x1="${x}" y1="102" x2="${x}" y2="474" stroke="#f2ecdf" stroke-width="1.6"/>`;
+  for(let y=178;y<474;y+=88) tile+=`<line x1="16" y1="${y}" x2="984" y2="${y}" stroke="#f2ecdf" stroke-width="1.6"/>`;
+  o+=tile;
+  /* 벽 */
+  o+=`<g><rect x="14" y="58" width="236" height="44" rx="4" fill="#ece4d3" stroke="${OUT}" stroke-width="3"/>
+      <rect x="14" y="58" width="236" height="44" rx="4" fill="url(#hatch)" opacity=".5" stroke="none"/>
+      <rect x="550" y="58" width="436" height="44" rx="4" fill="#ece4d3" stroke="${OUT}" stroke-width="3"/>
+      <rect x="550" y="58" width="436" height="44" rx="4" fill="url(#hatch)" opacity=".5" stroke="none"/></g>`;
+  o+=txt(240,86,'회전축(경첩)','#6b6152',15,'end');
+  o+=txt(960,86,'벽','#6b6152',15,'end');
+
+  /* 닫힌 위치 + 각도 호 */
+  o+=`<line x1="${HX}" y1="${HY}" x2="${HX+DPX}" y2="${HY}" stroke="#b9ac93" stroke-width="2.5" stroke-dasharray="9 7"/>`;
+  if(ph>3){
+    o+=`<path d="${arcPath(HX,HY,68,0,ph)}" fill="none" stroke="#8b8071" stroke-width="2.4"/>`;
+    const ma=ph/2*D2R;
+    o+=txt(HX+92*Math.cos(ma), HY+92*Math.sin(ma)+6, fmt(ph,0)+'°','#6b6152',16,'middle');
+  }
+  /* 닫히는 방향 화살표 */
+  if(tau>0.001 && ph>24){
+    const a0=ph-8, a1=8, RR=336;
+    o+=`<path d="${arcPath(HX,HY,RR,a0,a1)}" fill="none" stroke="${C_RD}" stroke-width="3.5" opacity=".8"/>`;
+    const tg=Math.atan2(-Math.cos(a1*D2R),Math.sin(a1*D2R))*R2D;
+    o+=ahead(HX+RR*Math.cos(a1*D2R),HY+RR*Math.sin(a1*D2R),tg,C_RD,11);
+    o+=txt(HX+RR*Math.cos(a1*D2R)+16, HY+RR*Math.sin(a1*D2R)-10,'닫히는 방향',C_RD,15,'start');
+  }
+
+  /* 회전 팔 치수선 (문 반대쪽 34px) */
+  if(st.dim){
+    const ox=-nx*34, oy=-ny*34;
+    const ax=HX+ox, ay=HY+oy, bx=PXp+ox, by=PYp+oy;
+    o+=`<line x1="${HX.toFixed(1)}" y1="${HY.toFixed(1)}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="#c3b9a2" stroke-width="1.8" stroke-dasharray="5 5"/>`;
+    o+=`<line x1="${PXp.toFixed(1)}" y1="${PYp.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#c3b9a2" stroke-width="1.8" stroke-dasharray="5 5"/>`;
+    o+=`<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${C_TD}" stroke-width="2.4"/>`;
+    if(st.r*DPX>30){ o+=ahead(ax,ay,ph+180,C_TD,8)+ahead(bx,by,ph,C_TD,8); }
+    const mx=(ax+bx)/2-nx*22, my=(ay+by)/2-ny*22;
+    o+=`<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" fill="${C_TD}"
+        font-family="Times New Roman, serif" font-size="18" font-weight="700"
+        paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"
+        ><tspan font-style="italic">r</tspan> = ${fmt(st.r,2)} m</text>`;
+  }
+
+  /* 문 */
+  const dxe=HX+ux*DPX, dye=HY+uy*DPX;
+  o+=`<path d="M ${P(HX+nx*THK/2,HY+ny*THK/2)} L ${P(dxe+nx*THK/2,dye+ny*THK/2)}
+      L ${P(dxe-nx*THK/2,dye-ny*THK/2)} L ${P(HX-nx*THK/2,HY-ny*THK/2)} Z"
+      fill="url(#gDoor)" stroke="${OUT}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  for(let k=0.25;k<0.99;k+=0.25){
+    const gx=HX+ux*DPX*k, gy=HY+uy*DPX*k;
+    o+=`<line x1="${(gx+nx*THK/2).toFixed(1)}" y1="${(gy+ny*THK/2).toFixed(1)}"
+        x2="${(gx-nx*THK/2).toFixed(1)}" y2="${(gy-ny*THK/2).toFixed(1)}"
+        stroke="#c4ab84" stroke-width="1.8" opacity=".7"/>`;
+  }
+  const kx=HX+ux*DPX*0.9, ky=HY+uy*DPX*0.9;
+  o+=`<circle cx="${(kx+nx*(THK/2+8)).toFixed(1)}" cy="${(ky+ny*(THK/2+8)).toFixed(1)}" r="8.5" fill="#d9d2c2" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<circle cx="${(kx-nx*(THK/2+8)).toFixed(1)}" cy="${(ky-ny*(THK/2+8)).toFixed(1)}" r="8.5" fill="#d9d2c2" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<circle cx="${HX}" cy="${HY}" r="12" fill="#fff" stroke="${OUT}" stroke-width="3.5"/>`;
+  o+=`<circle cx="${HX}" cy="${HY}" r="4.5" fill="${OUT}"/>`;
+
+  /* 힘 화살표 */
+  if(!(st.done && st.phi<=0.0001)){
+    const L=st.F*SF, fang=Math.atan2(fy,fx)*R2D;
+    if(st.comp && st.th>2 && st.th<88){
+      const Lp=st.F*sT*SF, Lq=st.F*cT*SF;
+      const px2=PXp+nx*Lp, py2=PYp+ny*Lp, qx2=PXp+ux*Lq, qy2=PYp+uy*Lq;
+      const tx2=PXp+fx*L, ty2=PYp+fy*L;
+      o+=`<line x1="${px2.toFixed(1)}" y1="${py2.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" stroke="#b9ac93" stroke-width="1.8" stroke-dasharray="6 5"/>`;
+      o+=`<line x1="${qx2.toFixed(1)}" y1="${qy2.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" stroke="#b9ac93" stroke-width="1.8" stroke-dasharray="6 5"/>`;
+      o+=arrowA(PXp,PYp,Lq,Math.atan2(uy,ux)*R2D,C_G,C_GD,10,17,22);
+      o+=arrowA(PXp,PYp,Lp,Math.atan2(ny,nx)*R2D,C_R,C_RD,11,18,24);
+      o+=`<text x="${(px2+nx*16).toFixed(1)}" y="${(py2+ny*16-2).toFixed(1)}" text-anchor="${nx>=0?'start':'end'}" fill="${C_RD}"
+          font-family="Times New Roman, serif" font-size="17" font-weight="700"
+          paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"
+          ><tspan font-style="italic">F</tspan> sin<tspan font-style="italic">θ</tspan> = ${fmt(st.F*sT,1)} N</text>`;
+      o+=`<text x="${(qx2+ux*12-nx*26).toFixed(1)}" y="${(qy2+uy*12-ny*26+6).toFixed(1)}" text-anchor="${ux>=0?'start':'end'}" fill="${C_GD}"
+          font-family="Times New Roman, serif" font-size="16" font-weight="700"
+          paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"
+          ><tspan font-style="italic">F</tspan> cos<tspan font-style="italic">θ</tspan> = ${fmt(st.F*cT,1)} N</text>`;
+      /* θ 호 */
+      const a0=Math.atan2(uy,ux)*R2D, a1=Math.atan2(fy,fx)*R2D;
+      o+=`<path d="${arcPath(PXp,PYp,44,a0,a1)}" fill="none" stroke="${C_FD}" stroke-width="2.2"/>`;
+      const mm=((a0+a1)/2)*D2R;
+      o+=lbl(PXp+62*Math.cos(mm)-6, PYp+62*Math.sin(mm)+6,'θ','',C_FD,19,'middle');
+    }
+    o+=arrowA(PXp,PYp,L,fang,C_F,C_FD,13,22,28);
+    o+=`<circle cx="${PXp.toFixed(1)}" cy="${PYp.toFixed(1)}" r="6" fill="${C_FD}" stroke="#fff" stroke-width="2.5"/>`;
+    const lx=PXp+fx*(L+18), ly=PYp+fy*(L+18);
+    o+=`<text x="${lx.toFixed(1)}" y="${(ly+(fy<0?-4:20)).toFixed(1)}" text-anchor="${fx>=0?'start':'end'}" fill="${C_FD}"
+        font-family="Times New Roman, serif" font-size="20" font-weight="700"
+        paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"
+        ><tspan font-style="italic">F</tspan> = ${st.F} N</text>`;
+  } else {
+    o+=txt(640,150,'문이 닫혔다',C_RD,19,'start');
+  }
+
+  /* 돌림힘 게이지 */
+  const gx0=640, gy0=196, gw=335, gh=274;
+  o+=`<rect x="${gx0}" y="${gy0}" width="${gw}" height="${gh}" rx="12" fill="#fffaf0" stroke="#e8dcc2" stroke-width="2"/>`;
+  o+=txt(gx0+22, gy0+30,'돌림힘의 크기','#5f574a',16,'start');
+  o+=`<text x="${gx0+22}" y="${gy0+62}" fill="${C_RD}"
+      font-family="Times New Roman, serif" font-size="22" font-weight="700"
+      ><tspan font-style="italic">τ</tspan> = <tspan font-style="italic">r F</tspan> sin<tspan font-style="italic">θ</tspan> = ${fmt(tau,1)} N·m</text>`;
+  o+=`<text x="${gx0+22}" y="${gy0+88}" fill="#6b6152"
+      font-family="Times New Roman, serif" font-size="16"
+      >= ${fmt(st.r,2)} m × ${st.F} N × ${fmt(sT,3)}</text>`;
+  /* 세 요인 미니 막대 */
+  const rows=[['r',st.r,1,fmt(st.r,2)+' m',C_T,C_TD],
+              ['F',st.F,200,st.F+' N',C_F,C_FD],
+              ['sinθ',sT,1,fmt(sT,3),C_R,C_RD]];
+  rows.forEach((rw,i)=>{
+    const yy=gy0+118+i*30;
+    o+=`<text x="${gx0+22}" y="${yy+4}" fill="#6b6152"
+        font-family="Times New Roman, serif" font-style="italic" font-size="17" font-weight="700">${rw[0]}</text>`;
+    o+=`<rect x="${gx0+72}" y="${yy-11}" width="200" height="15" rx="5" fill="#f1e9d9" stroke="#ddd0b6" stroke-width="1.3"/>`;
+    o+=`<rect x="${gx0+72}" y="${yy-11}" width="${(200*Math.max(0,Math.min(1,rw[1]/rw[2]))).toFixed(1)}" height="15" rx="5" fill="${rw[4]}" stroke="${rw[5]}" stroke-width="1.3"/>`;
+    o+=`<text x="${gx0+284}" y="${yy+4}" fill="#8a7c68"
+        font-family="Pretendard, Malgun Gothic, sans-serif" font-size="13" font-weight="700">${rw[3]}</text>`;
+  });
+  const bw=gw-44, bx0=gx0+22, by0=gy0+206;
+  o+=txt(gx0+22, by0-8,'세 요인의 곱이 돌림힘이다','#a89b86',13,'start',600);
+  o+=`<rect x="${bx0}" y="${by0}" width="${bw}" height="24" rx="6" fill="#f1e9d9" stroke="#ddd0b6" stroke-width="1.5"/>`;
+  o+=`<rect x="${bx0}" y="${by0}" width="${Math.max(0,Math.min(1,tau/200)*bw).toFixed(1)}" height="24" rx="6" fill="${C_R}" stroke="${C_RD}" stroke-width="1.5"/>`;
+  for(let k=0;k<=4;k++){
+    const xx=bx0+bw*k/4;
+    o+=`<line x1="${xx.toFixed(1)}" y1="${by0+24}" x2="${xx.toFixed(1)}" y2="${by0+30}" stroke="#b9ac93" stroke-width="2"/>`;
+    o+=`<text x="${xx.toFixed(1)}" y="${by0+46}" text-anchor="middle" fill="#8a7c68"
+        font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12">${k*50}</text>`;
+  }
+  o+=`<text x="${bx0+bw}" y="${by0+62}" text-anchor="end" fill="#a89b86"
+      font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12" font-weight="700">돌림힘 τ (N·m)</text>`;
+
+  o+=txt(40,466,'▲ 문을 위에서 내려다본 모습','#a89b86',14,'start',600);
+  stage.innerHTML=o;
+
+  /* 패널 */
+  $('vR').textContent=fmt(st.r,2)+' m';
+  $('vF').textContent=st.F+' N';
+  $('vTh').textContent=st.th+'°';
+  $('calcA1').className='calc'+(tau<0.001?' bad':'');
+  $('calcA1').innerHTML=
+    `<div class="eq"><span class="sym">τ</span> = <span class="sym">rF</span> sin<span class="sym">θ</span> = ${fmt(tau,1)} N·m</div>
+     <div class="st">= ${fmt(st.r,2)} m × ${st.F} N × sin${st.th}°(=${fmt(sT,3)})<br>
+     회전 팔의 길이 = <span class="sym">r</span> sin<span class="sym">θ</span> = <b>${fmt(st.r*sT,3)} m</b></div>`;
+  const T=al>1e-9?Math.sqrt(2*PHI0/al):Infinity;
+  $('calcA2').innerHTML= al>1e-9
+    ? `<div class="eq"><span class="sym">α</span> = <span class="sym">τ</span>/<span class="sym">I</span> = ${fmt(al,2)} rad/s²</div>
+       <div class="st"><span class="sym">I</span> = ⅓<span class="sym">mL</span>² = ⅓ × ${MD} × ${fmt(LD,1)}² = ${fmt(ID,2)} kg·m²<br>
+       ${fmt(PHI0*R2D,0)}° 열린 문이 닫히기까지<br>
+       <span class="sym">t</span> = √(2<span class="sym">φ</span><sub>0</sub>/<span class="sym">α</span>) = <b>${fmt(T,2)} s</b> ·
+       닫히는 순간 <span class="sym">ω</span> = <b>${fmt(al*T,2)} rad/s</b></div>`
+    : `<div class="eq"><span class="sym">α</span> = <span class="sym">τ</span>/<span class="sym">I</span> = 0.00 rad/s²</div>
+       <div class="st">돌림힘이 0 이므로 문은 <b>전혀 회전하지 않는다</b>.<br>
+       힘을 아무리 키워도 <span class="sym">θ</span> = 0°이면 소용이 없다.</div>`;
+  $('liveA').innerHTML=`열린 각 <b>${fmt(ph,1)}°</b> · 각속도 <b>${fmt(st.om,2)} rad/s</b> · 걸린 시간 <b>${fmt(st.tt,2)} s</b>`
+    + (st.done?'<br>문이 닫혔다.':'');
+  $('caption').innerHTML=
+    `<b>(가)</b> 회전축에서 <span class="fig">r</span> = ${fmt(st.r,2)} m 떨어진 점에
+     문과 <span class="fig">θ</span> = ${st.th}° 를 이루는 <span class="fig">F</span> = ${st.F} N 의 힘을 주었다.
+     문을 돌리는 것은 <b>문에 수직인 성분 ${fmt(st.F*sT,1)} N</b> 뿐이므로
+     <span class="fig">τ</span> = <span class="fig">rF</span> sin<span class="fig">θ</span> = <b>${fmt(tau,1)} N·m</b> 이다.`;
+}
+
+/* ══════════════ (나) 지레 ══════════════ */
+const FXc=430, BARY=206, S=210, APEX=214, MAXTILT=7;
+const TOOL={
+  lever:{a:0.5,b:1.0,W:100,n:'지레 막대'},
+  hammer:{a:0.1,b:1.0,W:200,n:'장도리'},
+  opener:{a:0.1,b:0.7,W:150,n:'병따개'},
+  scissors:{a:0.2,b:1.2,W:120,n:'가위'}
+};
+
+function toolCell(key,x0,title,body){
+  const on=(st.tool===key);
+  let s=`<rect x="${x0}" y="352" width="310" height="124" rx="12"
+     fill="${on?'#fff5f0':'#fdfbf5'}" stroke="${on?'#e8a58c':'#e8e0cf'}" stroke-width="${on?2.6:1.6}"/>`;
+  s+=`<text x="${x0+155}" y="374" text-anchor="middle" fill="${on?'#c9451f':'#6b6152'}"
+      font-family="Pretendard, Malgun Gothic, sans-serif" font-size="14.5" font-weight="700">${title}</text>`;
+  return s+body;
+}
+function fulDot(x,y){
+  return `<circle cx="${x}" cy="${y}" r="5.5" fill="#c9451f" stroke="#fff" stroke-width="2.2"/>`;
+}
+function rod(x1,y1,x2,y2,color,w){
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${OUT}" stroke-width="${w+5}" stroke-linecap="round"/>
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+}
+
+function renderB(){
+  stage.setAttribute('viewBox','0 0 1000 480');
+  const tL=st.W*st.a, tR=st.FB*st.b;
+  const A=(tL+tR<1e-9)?0:MAXTILT*(tR-tL)/(tR+tL);
+  const bal=Math.abs(tR-tL)<0.05;
+  const cA=Math.cos(A*D2R), sA=Math.sin(A*D2R);
+  const rot=(x,y)=>{const dx=x-FXc, dy=y-BARY; return [FXc+dx*cA-dy*sA, BARY+dx*sA+dy*cA];};
+
+  let o=DEFS;
+  o+=`<rect x="14" y="20" width="972" height="322" rx="12" fill="#fdfbf6" stroke="#f0eade" stroke-width="2"/>`;
+  /* 수평 기준선 */
+  o+=`<line x1="240" y1="${BARY}" x2="810" y2="${BARY}" stroke="#ddd3bd" stroke-width="1.8" stroke-dasharray="8 7"/>`;
+  o+=txt(818,BARY+5,'수평','#b3a68e',13,'start',600);
+
+  /* 받침점 */
+  const BT=BARY-8, BB=BARY+8;                      /* 막대 위·아래 면 */
+  o+=`<path d="M ${FXc} ${APEX} L ${FXc-48} 302 L ${FXc+48} 302 Z" fill="#ddd6c6" stroke="${OUT}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  o+=`<line x1="${FXc-68}" y1="302" x2="${FXc+68}" y2="302" stroke="#a89b83" stroke-width="4.5" stroke-linecap="round"/>`;
+  o+=txt(FXc,326,'받침점','#6b6152',15,'middle');
+
+  /* 막대 그룹 (회전) */
+  const xL=FXc-st.a*S-46, xR=FXc+st.b*S+46;
+  const cx=FXc-st.a*S, hx=FXc+st.b*S;
+  const boxT=BT-56, hndT=BT-66;
+  let g=`<g transform="rotate(${A.toFixed(2)} ${FXc} ${BARY})">`;
+  g+=`<rect x="${xL.toFixed(1)}" y="${BT}" width="${(xR-xL).toFixed(1)}" height="16" rx="4"
+      fill="url(#gBar)" stroke="${OUT}" stroke-width="3.2"/>`;
+  for(let x=xL+22;x<xR-10;x+=40)
+    g+=`<line x1="${x.toFixed(1)}" y1="${BARY}" x2="${(x+18).toFixed(1)}" y2="${BARY}" stroke="#c4ab84" stroke-width="1.8"/>`;
+  /* 물체 */
+  g+=`<rect x="${(cx-39).toFixed(1)}" y="${boxT}" width="78" height="56" rx="4" fill="#e6d2ae" stroke="${OUT}" stroke-width="3.2"/>`;
+  g+=`<line x1="${(cx-39).toFixed(1)}" y1="${boxT+18}" x2="${(cx+39).toFixed(1)}" y2="${boxT+18}" stroke="#c4ab84" stroke-width="2.2"/>`;
+  g+=`<text x="${cx.toFixed(1)}" y="${boxT+44}" text-anchor="middle" fill="#8a7c68"
+      font-family="Pretendard, Malgun Gothic, sans-serif" font-size="14" font-weight="700">물체</text>`;
+  /* 손 */
+  g+=`<rect x="${(hx-12).toFixed(1)}" y="${hndT}" width="24" height="46" rx="9" fill="#f6c9a2" stroke="${OUT}" stroke-width="3"/>`;
+  g+=`<ellipse cx="${hx.toFixed(1)}" cy="${BT-13}" rx="26" ry="16" fill="#f8d5b6" stroke="${OUT}" stroke-width="3"/>`;
+  g+=`<path d="M ${(hx-15).toFixed(1)} ${BT-6} q 7,7 15,0 q 7,7 15,0" fill="none" stroke="${OUT}" stroke-width="2.2" stroke-linecap="round"/>`;
+  /* 치수선 */
+  if(st.dimB){
+    const dy=BARY-92;
+    g+=`<line x1="${FXc}" y1="${dy-8}" x2="${FXc}" y2="${BT}" stroke="#c3b9a2" stroke-width="1.6" stroke-dasharray="5 5"/>`;
+    g+=`<line x1="${cx.toFixed(1)}" y1="${dy-8}" x2="${cx.toFixed(1)}" y2="${boxT}" stroke="#c3b9a2" stroke-width="1.6" stroke-dasharray="5 5"/>`;
+    g+=`<line x1="${hx.toFixed(1)}" y1="${dy-8}" x2="${hx.toFixed(1)}" y2="${hndT}" stroke="#c3b9a2" stroke-width="1.6" stroke-dasharray="5 5"/>`;
+    g+=`<line x1="${cx.toFixed(1)}" y1="${dy}" x2="${FXc}" y2="${dy}" stroke="${C_TD}" stroke-width="2.4"/>`;
+    g+=`<line x1="${FXc}" y1="${dy}" x2="${hx.toFixed(1)}" y2="${dy}" stroke="${C_TD}" stroke-width="2.4"/>`;
+    if(st.a*S>28){ g+=ahead(cx,dy,180,C_TD,8)+ahead(FXc,dy,0,C_TD,8); }
+    if(st.b*S>28){ g+=ahead(FXc,dy,180,C_TD,8)+ahead(hx,dy,0,C_TD,8); }
+    const la=st.a*S<105, lb=st.b*S<105;
+    g+=`<text x="${(la?FXc-10:(cx+FXc)/2).toFixed(1)}" y="${dy-10}" text-anchor="${la?'end':'middle'}" fill="${C_TD}"
+        font-family="Times New Roman, serif" font-size="17" font-weight="700"
+        ><tspan font-style="italic">a</tspan> = ${fmt(st.a,2)} m</text>`;
+    g+=`<text x="${(lb?FXc+10:(FXc+hx)/2).toFixed(1)}" y="${dy-10}" text-anchor="${lb?'start':'middle'}" fill="${C_TD}"
+        font-family="Times New Roman, serif" font-size="17" font-weight="700"
+        ><tspan font-style="italic">b</tspan> = ${fmt(st.b,2)} m</text>`;
+  }
+  g+='</g>';
+  o+=g;
+
+  /* 무게 · 힘 화살표 (연직) */
+  const wp=rot(cx,BB), fp=rot(hx,BB);
+  const LW=14+st.W*0.20, LF=14+st.FB*0.20;
+  o+=arrowA(wp[0],wp[1]+8,LW,90,C_F,C_FD,12,20,25);
+  o+=`<text x="${(wp[0]-16).toFixed(1)}" y="${(wp[1]+8+LW*0.6).toFixed(1)}" text-anchor="end" fill="${C_FD}"
+      font-family="Times New Roman, serif" font-size="19" font-weight="700"
+      paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"
+      ><tspan font-style="italic">W</tspan> = ${st.W} N</text>`;
+  if(st.FB>0){
+    o+=arrowA(fp[0],fp[1]+8,LF,90,C_R,C_RD,12,20,25);
+    o+=`<text x="${(fp[0]+16).toFixed(1)}" y="${(fp[1]+8+LF*0.6).toFixed(1)}" text-anchor="start" fill="${C_RD}"
+        font-family="Times New Roman, serif" font-size="19" font-weight="700"
+        paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"
+        ><tspan font-style="italic">F</tspan> = ${st.FB} N</text>`;
+  } else {
+    o+=txt(fp[0]+16,fp[1]+30,'F = 0 N',C_RD,17,'start');
+  }
+  /* 상태 배지 */
+  const bad=bal?'#eefaf3':'#fdeeee', bod=bal?'#bfe3cd':'#f2c7c2', bcl=bal?'#1d7a50':'#b0271d';
+  const msg=bal?'평형 — 지레가 수평을 유지한다'
+    :(tL>tR?'물체 쪽 돌림힘이 커서 왼쪽으로 기운다':'누르는 쪽 돌림힘이 커서 오른쪽으로 기운다');
+  o+=`<rect x="336" y="30" width="328" height="32" rx="9" fill="${bad}" stroke="${bod}" stroke-width="2"/>`;
+  o+=`<text x="500" y="52" text-anchor="middle" fill="${bcl}"
+      font-family="Pretendard, Malgun Gothic, sans-serif" font-size="15" font-weight="700">${msg}</text>`;
+  /* 두 돌림힘 막대 (같은 눈금 0~400 N·m 이므로 길이를 그대로 비교할 수 있다) */
+  const mxT=Math.max(tL,tR,1)*1.25;
+  const TMAX=[25,50,100,200,400].find(v=>v>=mxT)||400;
+  const BW2=250;
+  o+=`<text x="30" y="28" fill="${C_FD}" font-family="Times New Roman, serif" font-size="18" font-weight="700"
+      ><tspan font-style="italic">W</tspan>×<tspan font-style="italic">a</tspan> = ${st.W} × ${fmt(st.a,2)} = ${fmt(tL,1)} N·m</text>`;
+  o+=`<rect x="30" y="36" width="${BW2}" height="22" rx="6" fill="#f1e9d9" stroke="#ddd0b6" stroke-width="1.5"/>`;
+  o+=`<rect x="30" y="36" width="${(BW2*Math.min(1,tL/TMAX)).toFixed(1)}" height="22" rx="6" fill="${C_F}" stroke="${C_FD}" stroke-width="1.5"/>`;
+  o+=`<text x="970" y="28" text-anchor="end" fill="${C_RD}" font-family="Times New Roman, serif" font-size="18" font-weight="700"
+      ><tspan font-style="italic">F</tspan>×<tspan font-style="italic">b</tspan> = ${st.FB} × ${fmt(st.b,2)} = ${fmt(tR,1)} N·m</text>`;
+  o+=`<rect x="${970-BW2}" y="36" width="${BW2}" height="22" rx="6" fill="#f1e9d9" stroke="#ddd0b6" stroke-width="1.5"/>`;
+  o+=`<rect x="${(970-BW2*Math.min(1,tR/TMAX)).toFixed(1)}" y="36" width="${(BW2*Math.min(1,tR/TMAX)).toFixed(1)}" height="22" rx="6" fill="${C_R}" stroke="${C_RD}" stroke-width="1.5"/>`;
+  o+=txt(30,74,`두 막대는 같은 눈금(0 ~ ${TMAX} N·m)이므로 길이를 그대로 비교할 수 있다.`,'#a89b86',13,'start',600);
+
+  /* ── 일상의 예 3칸 ── */
+  /* 장도리 */
+  let h='';
+  h+=`<rect x="46" y="420" width="256" height="22" rx="2" fill="#e2c99f" stroke="${OUT}" stroke-width="2.5"/>`;
+  h+=`<line x1="152" y1="422" x2="152" y2="404" stroke="#9aa4ae" stroke-width="5"/>`;
+  h+=`<rect x="145" y="398" width="15" height="6" rx="2" fill="#9aa4ae" stroke="${OUT}" stroke-width="2"/>`;
+  h+=`<path d="M 172 420 L 168 398 L 198 392 L 206 420 Z" fill="#6f6a63" stroke="${OUT}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  h+=`<path d="M 170 406 C 160 404 152 400 147 394 L 140 400 C 146 408 156 415 170 418 Z" fill="#6f6a63" stroke="${OUT}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  h+=rod(198,402,302,386,'#c9a06a',11);
+  h+=fulDot(196,420);
+  h+=`<line x1="152" y1="442" x2="152" y2="446" stroke="#c3b9a2" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+  h+=`<line x1="196" y1="442" x2="196" y2="446" stroke="#c3b9a2" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+  h+=`<line x1="302" y1="392" x2="302" y2="446" stroke="#c3b9a2" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+  h+=hdim(152,196,452,C_TD,'a')+hdim(196,302,452,C_TD,'b');
+  o+=toolCell('hammer',25,'장도리 — 못 뽑기',h);
+  /* 병따개 */
+  let p2='';
+  p2+=`<rect x="392" y="421" width="48" height="24" rx="5" fill="#8fc0a8" stroke="${OUT}" stroke-width="2.5"/>`;
+  p2+=`<rect x="404" y="407" width="24" height="15" fill="#8fc0a8" stroke="${OUT}" stroke-width="2.5"/>`;
+  p2+=`<rect x="399" y="396" width="34" height="13" rx="3" fill="#d9dde3" stroke="${OUT}" stroke-width="2.5"/>`;
+  p2+=`<line x1="409" y1="398" x2="409" y2="407" stroke="#a8b0ba" stroke-width="2"/>`;
+  p2+=`<line x1="418" y1="398" x2="418" y2="407" stroke="#a8b0ba" stroke-width="2"/>`;
+  p2+=rod(404,393,602,384,'#c3cad2',11);
+  p2+=`<path d="M 402 388 L 392 388 L 392 405 L 404 405" fill="none" stroke="${OUT}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  p2+=fulDot(430,392);
+  p2+=`<line x1="396" y1="409" x2="396" y2="446" stroke="#c3b9a2" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+  p2+=`<line x1="430" y1="401" x2="430" y2="446" stroke="#c3b9a2" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+  p2+=`<line x1="602" y1="392" x2="602" y2="446" stroke="#c3b9a2" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+  p2+=hdim(396,430,452,C_TD,'a')+hdim(430,602,452,C_TD,'b');
+  o+=toolCell('opener',345,'병따개 — 뚜껑 열기',p2);
+  /* 가위 */
+  let s3='';
+  s3+=`<rect x="674" y="404" width="48" height="13" rx="2" fill="#f6f0e2" stroke="#c0b49c" stroke-width="2"/>`;
+  s3+=rod(770,410,700,398,'#dfe3e8',8);
+  s3+=rod(770,410,700,424,'#dfe3e8',8);
+  s3+=rod(770,410,886,398,'#e8563f',10);
+  s3+=rod(770,410,886,422,'#e8563f',10);
+  s3+=`<ellipse cx="906" cy="392" rx="18" ry="13" fill="none" stroke="${OUT}" stroke-width="15"/>`;
+  s3+=`<ellipse cx="906" cy="392" rx="18" ry="13" fill="none" stroke="#e8563f" stroke-width="10"/>`;
+  s3+=`<ellipse cx="906" cy="426" rx="18" ry="13" fill="none" stroke="${OUT}" stroke-width="15"/>`;
+  s3+=`<ellipse cx="906" cy="426" rx="18" ry="13" fill="none" stroke="#e8563f" stroke-width="10"/>`;
+  s3+=fulDot(770,410);
+  s3+=`<line x1="712" y1="418" x2="712" y2="446" stroke="#c3b9a2" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+  s3+=`<line x1="770" y1="418" x2="770" y2="446" stroke="#c3b9a2" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+  s3+=`<line x1="886" y1="430" x2="886" y2="446" stroke="#c3b9a2" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+  s3+=hdim(712,770,452,C_TD,'a')+hdim(770,886,452,C_TD,'b');
+  o+=toolCell('scissors',665,'가위 — 자르기',s3);
+
+  stage.innerHTML=o;
+
+  /* 패널 */
+  $('vW').textContent=st.W+' N';
+  $('vA').textContent=fmt(st.a,2)+' m';
+  $('vB').textContent=fmt(st.b,2)+' m';
+  $('vFB').textContent=st.FB+' N';
+  $('calcB1').className='calc'+(bal?' good':' bad');
+  $('calcB1').innerHTML=
+    `<div class="eq"><span class="sym">W</span>×<span class="sym">a</span> = ${st.W} × ${fmt(st.a,2)} = ${fmt(tL,1)} N·m<br>
+     <span class="sym">F</span>×<span class="sym">b</span> = ${st.FB} × ${fmt(st.b,2)} = ${fmt(tR,1)} N·m</div>
+     <div class="st">${bal
+       ? '두 돌림힘이 같으므로 <b>지레는 수평</b>을 유지한다.'
+       : (tL>tR
+          ? `물체 쪽 돌림힘이 <b>${fmt(tL-tR,1)} N·m</b> 더 커서 <b>왼쪽</b>으로 기운다.`
+          : `누르는 쪽 돌림힘이 <b>${fmt(tR-tL,1)} N·m</b> 더 커서 <b>오른쪽</b>으로 기운다.`)}</div>`;
+  const Freq=st.W*st.a/st.b;
+  $('calcB2').innerHTML=
+    `<div class="eq"><span class="sym">F</span> = <span class="sym">Wa</span>/<span class="sym">b</span>
+      = ${st.W}×${fmt(st.a,2)}/${fmt(st.b,2)} = ${fmt(Freq,1)} N</div>
+     <div class="st">받침점에서 <b>먼 곳</b>(<span class="sym">b</span>가 클수록)에 힘을 주면
+     더 <b>작은 힘</b>으로 들어 올릴 수 있다.<br>
+     지금은 무게의 <b>${fmt(Freq/st.W*100,1)}%</b> 만으로 충분하다.</div>`;
+  $('liveB').innerHTML=`기울기 <b>${fmt(Math.abs(A),1)}°</b> · 선택한 도구 <b>${TOOL[st.tool].n}</b>`;
+  $('caption').innerHTML=
+    `<b>(나)</b> 받침점에서 <span class="fig">a</span> = ${fmt(st.a,2)} m 떨어진 곳에 무게
+     <span class="fig">W</span> = ${st.W} N 의 물체가, <span class="fig">b</span> = ${fmt(st.b,2)} m 떨어진 곳에
+     <span class="fig">F</span> = ${st.FB} N 의 힘이 작용한다.
+     두 돌림힘이 같을 때(<span class="fig">Wa</span> = <span class="fig">Fb</span>) 지레가 평형을 이루므로
+     필요한 힘은 <b>${fmt(Freq,1)} N</b> 이다. 아래 세 도구의 <b>빨간 점이 받침점</b>이다.`;
+}
+
+function render(){ if(st.mode==='a') renderA(); else renderB(); }
+
+/* ══════════════ 애니메이션 ══════════════ */
+let last=0;
+function loop(ts){
+  if(!st.playing){last=0;return;}
+  if(!last)last=ts;
+  let dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){requestAnimationFrame(loop);return;}   /* 0으로 나누기 방지 */
+  if(st.slow) dt*=0.35;
+  const al=torque()/ID;
+  if(al>1e-9){
+    st.om+=al*dt; st.tt+=dt; st.phi-=st.om*dt;
+    if(st.om>st.omMax) st.omMax=st.om;
+    if(st.phi<=0){ st.phi=0; st.done=true; st.playing=false; $('playA').textContent='▶ 문 밀어 닫기'; }
+  }
+  render();
+  if(st.playing) requestAnimationFrame(loop);
+}
+function stopA(){ st.playing=false; last=0; $('playA').textContent='▶ 문 밀어 닫기'; }
+function resetA(){ stopA(); st.phi=PHI0; st.om=0; st.tt=0; st.omMax=0; st.done=false; render(); }
+function shake(el){ el.style.transition='none'; el.style.transform='translateX(-6px)';
+  setTimeout(()=>{el.style.transition='transform .35s'; el.style.transform='translateX(0)';},30); }
+
+/* ══════════════ 이벤트 ══════════════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); st.mode=t.dataset.mode;
+    stopA();
+    $('panA').style.display = st.mode==='a'?'':'none';
+    $('panB').style.display = st.mode==='b'?'':'none';
+    render();
+  };
+});
+$('sR').oninput=e=>{ st.r=+e.target.value; resetA(); };
+$('sF').oninput=e=>{ st.F=+e.target.value; resetA(); };
+$('sTh').oninput=e=>{ st.th=+e.target.value; resetA(); };
+$('cComp').onchange=e=>{ st.comp=e.target.checked; render(); };
+$('cDim').onchange =e=>{ st.dim =e.target.checked; render(); };
+$('cSlow').onchange=e=>{ st.slow=e.target.checked; };
+$('playA').onclick=()=>{
+  if(st.playing){ stopA(); return; }
+  if(torque()<1e-9){ shake($('calcA1')); return; }
+  if(st.done) resetA();
+  st.playing=true; $('playA').textContent='⏸ 멈춤';
+  requestAnimationFrame(loop);
+};
+$('resetA').onclick=resetA;
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const p=b.dataset.p.split(',');
+    st.r=+p[0]; st.F=+p[1]; st.th=+p[2];
+    $('sR').value=st.r; $('sF').value=st.F; $('sTh').value=st.th;
+    resetA();
+  };
+});
+
+$('sW').oninput =e=>{ st.W =+e.target.value; render(); };
+$('sA').oninput =e=>{ st.a =+e.target.value; render(); };
+$('sB').oninput =e=>{ st.b =+e.target.value; render(); };
+$('sFB').oninput=e=>{ st.FB=+e.target.value; render(); };
+$('cDimB').onchange=e=>{ st.dimB=e.target.checked; render(); };
+$('fitB').onclick=()=>{
+  const f=Math.round(st.W*st.a/st.b/5)*5;
+  st.FB=Math.max(0,Math.min(200,f)); $('sFB').value=st.FB; render();
+};
+$('resetB').onclick=()=>{ setTool('lever'); };
+function setTool(k){
+  st.tool=k; const t=TOOL[k];
+  st.a=t.a; st.b=t.b; st.W=t.W;
+  st.FB=Math.max(0,Math.min(200,Math.round(st.W*st.a/st.b/5)*5));
+  $('sA').value=st.a; $('sB').value=st.b; $('sW').value=st.W; $('sFB').value=st.FB;
+  document.querySelectorAll('#segB .segbtn').forEach(x=>x.classList.toggle('on',x.dataset.t===k));
+  render();
+}
+document.querySelectorAll('#segB .segbtn').forEach(b=>{ b.onclick=()=>setTool(b.dataset.t); });
+
+render();
+</script>
+</body>
+</html>

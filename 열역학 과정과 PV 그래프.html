@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>열역학 과정과 P-V 그래프</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>열역학 과정과 P-V 그래프</h1>
+    <p>실린더 속 기체에 열을 주고받게 하면서 <span class="sym">P</span>-<span class="sym">V</span> 그래프와
+       열역학 제1법칙 <span class="sym">ΔU</span> = <span class="sym">Q</span> − <span class="sym">W</span> 를 확인해 보자.
+       <span class="tag">교과서 64~67쪽 연계</span><span class="tag">단원자 이상 기체</span><span class="tag">준정적 과정</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="P">등압 과정 (<span class="sym">P</span> 일정)</button>
+        <button class="tab" data-mode="V">등적 과정 (<span class="sym">V</span> 일정)</button>
+        <button class="tab" data-mode="T">등온 과정 (<span class="sym">T</span> 일정)</button>
+        <button class="tab" data-mode="A">단열 과정 (<span class="sym">Q</span> = 0)</button>
+      </div>
+
+      <svg id="stage" viewBox="0 0 1000 672" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#fbfcfd"/><stop offset=".3" stop-color="#dde3ea"/>
+            <stop offset=".68" stop-color="#b6bec8"/><stop offset="1" stop-color="#d9dee4"/>
+          </linearGradient>
+          <linearGradient id="gGas" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e2f5fa"/><stop offset="1" stop-color="#aedfec"/>
+          </linearGradient>
+          <linearGradient id="gPist" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f2d99b"/><stop offset=".45" stop-color="#d3a648"/>
+            <stop offset="1" stop-color="#a87c25"/>
+          </linearGradient>
+          <linearGradient id="gHot" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#f5a08c"/><stop offset="1" stop-color="#e0392b"/>
+          </linearGradient>
+          <linearGradient id="gCold" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#2f6fd0"/><stop offset="1" stop-color="#9dc6ef"/>
+          </linearGradient>
+          <pattern id="pIns" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="9" height="9" fill="#efe7d6"/>
+            <line x1="0" y1="0" x2="0" y2="9" stroke="#c3b69c" stroke-width="3.4"/>
+          </pattern>
+          <pattern id="pW" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="8" height="8" fill="#9a8f7c"/>
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#847969" stroke-width="3"/>
+          </pattern>
+        </defs>
+        <g id="gLeft"></g>
+        <g id="gMol"></g>
+        <g id="gRight"></g>
+        <g id="gBars"></g>
+      </svg>
+
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>처음 상태</h2>
+      <div class="ctl m">
+        <div class="top"><span>처음 압력 <span class="sym">P</span><sub>1</sub> (추의 무게)</span>
+          <span class="val" id="vP1">100 kPa</span></div>
+        <input type="range" id="sP1" min="60" max="160" step="20" value="100">
+      </div>
+      <div class="ctl m">
+        <div class="top"><span>처음 부피 <span class="sym">V</span><sub>1</sub></span>
+          <span class="val" id="vV1">2.0 L</span></div>
+        <input type="range" id="sV1" min="1" max="3" step="0.5" value="2">
+      </div>
+
+      <h2>과정 조절</h2>
+      <div class="ctl">
+        <div class="top"><span id="ctlLab">나중 부피 <span class="sym">V</span><sub>2</sub></span>
+          <span class="val" id="vC">3.0 L</span></div>
+        <input type="range" id="sC" min="0.8" max="4" step="0.1" value="3">
+      </div>
+
+      <h2>계산</h2>
+      <div class="calc" id="calcW"></div>
+      <div class="calc good" id="calcU"></div>
+
+      <div class="btnrow">
+        <button class="b pri" id="play">▶ 과정 진행</button>
+        <button class="b" id="reset">↺ 처음으로</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="cIso" checked> 등온선(<span class="sym">PV</span> = 일정) 보기</label>
+      <label class="chk"><input type="checkbox" id="cArea" checked> 한 일 <span class="sym">W</span> = 그래프 아래 넓이</label>
+      <label class="chk"><input type="checkbox" id="cLaw" checked> 막대에 <span class="sym">Q</span> − <span class="sym">W</span> 확인선 표시</label>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets" id="presets">
+        <button class="preset" data-p="P,100,2,3">등압 <b>팽창</b> · 100 kPa, 2.0→3.0 L</button>
+        <button class="preset" data-p="V,80,2,240">등적 <b>가열</b> · 80 kPa, <span class="sym">Q</span>=240 J</button>
+        <button class="preset" data-p="T,150,1.5,3">등온 <b>팽창</b> · 337.5 K 일정</button>
+        <button class="preset" data-p="A,160,1.5,3">단열 <b>팽창</b> · 온도 하강</button>
+        <button class="preset" data-p="A,60,3,1.5">단열 <b>압축</b> · 온도 상승</button>
+        <button class="preset" data-p="T,80,3,1.5">등온 <b>압축</b> · 열을 방출</button>
+      </div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        <b>등압 과정</b> 탭에서 <span class="sym">P</span><sub>1</sub> = 100 kPa,
+        <span class="sym">V</span><sub>1</sub> = 2.0 L 인 기체를 <span class="sym">V</span><sub>2</sub> = 3.0 L 까지 팽창시켰다.
+        기체가 한 일 <span class="sym">W</span> 와 흡수한 열 <span class="sym">Q</span> 는 각각 얼마인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">압력이 일정하므로 <span class="sym">W</span> = <span class="sym">P</span>Δ<span class="sym">V</span>
+          = 100 kPa × 1.0 L = <b>100 J</b> 이고, 이는 그래프 아래 <b>직사각형의 넓이</b>와 같다.
+          온도는 <span class="sym">T</span> = <span class="sym">PV</span>/<span class="sym">nR</span> 로 300 K → 450 K 가 되어
+          Δ<span class="sym">U</span> = 150 J 이다. 따라서 <span class="sym">Q</span> = Δ<span class="sym">U</span> + <span class="sym">W</span>
+          = 150 + 100 = <b>250 J</b> 이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        <b>등적 과정</b>에서 피스톤을 고정하고 240 J 의 열을 가했다.
+        기체가 한 일은 얼마이며, 그 까닭은 무엇인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">부피가 변하지 않으므로 Δ<span class="sym">V</span> = 0 이고
+          <span class="sym">W</span> = <span class="sym">P</span>Δ<span class="sym">V</span> = <b>0</b> 이다.
+          그래프에서도 경로가 <b>수직선</b>이어서 아래 넓이가 생기지 않는다.
+          가한 열은 모두 내부 에너지가 되어 Δ<span class="sym">U</span> = <span class="sym">Q</span> = <b>240 J</b>,
+          온도는 240 K → 480 K, 압력은 80 kPa → 160 kPa 로 올라간다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        「기체에 열을 가하면 온도는 <b>반드시</b> 올라간다.」 이 설명은 옳은가?
+        <b>등온 과정</b> 탭에서 확인해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>옳지 않다.</b> 열은 «온도»가 아니라 «에너지»의 이동이다.
+          등온 팽창에서는 흡수한 열이 <b>남김없이 기체가 하는 일로 빠져나가</b>
+          Δ<span class="sym">U</span> = <span class="sym">Q</span> − <span class="sym">W</span> = 0 이 된다.
+          예를 들어 150 kPa, 1.5 L 인 기체를 3.0 L 까지 등온 팽창시키면
+          <span class="sym">Q</span> = <span class="sym">W</span> = <span class="sym">nRT</span> ln(<span class="sym">V</span><sub>2</sub>/<span class="sym">V</span><sub>1</sub>)
+          = 225 × ln 2 = <b>155.9 J</b> 이지만 온도는 337.5 K 그대로다.
+          반대로 <b>단열 압축</b>처럼 열을 전혀 주지 않아도 일을 받으면 온도는 올라간다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        자전거 펌프로 바퀴에 바람을 넣으면 펌프가 뜨거워진다.
+        <b>단열 압축</b> 프리셋(60 kPa, 3.0 → 1.5 L)으로 그 까닭을 설명해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">빠르게 압축하면 열이 빠져나갈 시간이 없어 <span class="sym">Q</span> ≈ 0 인
+          <b>단열 압축</b>이 된다. 기체가 한 일이 <span class="sym">W</span> = <b>−158.6 J</b>(즉 외부에서 158.6 J 을 받음)이므로
+          Δ<span class="sym">U</span> = 0 − (−158.6) = <b>+158.6 J</b> 만큼 내부 에너지가 늘어난다.
+          온도는 270 K → 428.6 K 로 올라가고, 그 열이 펌프 벽으로 전달되어 뜨겁게 느껴진다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        같은 처음 상태(100 kPa, 2.0 L)에서 <span class="sym">V</span> = 3.0 L 까지 팽창시킬 때
+        <b>등압 · 등온 · 단열</b> 중 기체가 한 일이 가장 큰 과정은? 그래프의 넓이로 확인해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">각각 <b>등압 100 J &gt; 등온 81.1 J &gt; 단열 71.1 J</b> 이다.
+          팽창하는 동안 압력이 <b>덜 떨어지는 과정일수록</b> 그래프 아래 넓이가 넓어 한 일이 크다.
+          등압은 압력이 그대로, 등온은 <span class="sym">P</span> ∝ 1/<span class="sym">V</span> 로 떨어지고,
+          단열은 <span class="sym">P</span> ∝ 1/<span class="sym">V</span><sup>γ</sup> (γ = 5/3) 로 가장 가파르게 떨어진다.
+          단열 과정에서는 온도까지 내려가므로 압력이 가장 많이 낮아진다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">열역학 과정과 P-V 그래프 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const MINUS='−';
+const fmt=(x,d=1)=>{let v=x.toFixed(d); if(/^-0(\.0+)?$/.test(v)) v=v.slice(1); return v.replace('-',MINUS);};
+function sgnStr(v,d){const a=Math.abs(v);const s=v>0.05?'+':(v<-0.05?MINUS:'');return s+a.toFixed(d);}
+
+/* ── 기체 상수 : 단원자 이상 기체, nR = 2/3 J/K (n ≈ 0.080 mol)
+      P[kPa]·V[L] = J,  T = PV/nR = 1.5PV,  U = (3/2)nRT = T = 1.5PV ── */
+const NR=2/3, GAM=5/3;
+
+const st={mode:'P', P1:100, V1:2.0, V2:3.0, Qin:240,
+          s:1, playing:false, iso:true, area:true, law:true};
+
+/* ══════ 화살표·라벨 헬퍼 ══════ */
+function arrowH(x,y,len,color,dark,th=13,hl=22,hw=27){
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function arrowA(x,y,len,angleDeg,color,dark,th=12,hl=20,hw=25){
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx1=x+ux*(L-h), sy1=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx1+px*t/2,sy1+py*t/2)}
+    L ${P(sx1+px*w/2,sy1+py*w/2)} L ${P(tx,ty)} L ${P(sx1-px*w/2,sy1-py*w/2)}
+    L ${P(sx1-px*t/2,sy1-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function lbl(x,y,main,sub,color,size,anchor){
+  const s=size||22;
+  return `<text x="${x}" y="${y}" fill="${color}" ${anchor?`text-anchor="${anchor}"`:''}
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}" font-style="italic">${sub}</tspan>`:''}</text>`;
+}
+function headAt(x,y,ang,color,dark,sz){
+  sz=sz||13;
+  const r=ang*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r), px=-uy, py=ux;
+  const tx=x+ux*sz, ty=y+uy*sz, bx=x-ux*sz*0.6, by=y-uy*sz*0.6;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(tx,ty)} L ${P(bx+px*sz*0.75,by+py*sz*0.75)} L ${P(bx-px*sz*0.75,by-py*sz*0.75)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="1.6" stroke-linejoin="round"/>`;
+}
+
+/* ══════ 물리 계산 ══════ */
+function bounds(){
+  if(st.mode==='V'){
+    return {min:Math.ceil(1.5*st.V1*(20-st.P1)/10)*10,
+            max:Math.floor(1.5*st.V1*(250-st.P1)/10)*10, step:10, key:'Qin'};
+  }
+  let lo=0.8;
+  if(st.mode==='T') lo=Math.max(0.8, Math.ceil(st.P1*st.V1/250*10)/10);
+  if(st.mode==='A') lo=Math.max(0.8, Math.ceil(st.V1*Math.pow(st.P1/250,1/GAM)*10)/10);
+  return {min:lo, max:4.0, step:0.1, key:'V2'};
+}
+function clampCtl(){
+  const b=bounds();
+  let v=st[b.key];
+  v=Math.min(b.max,Math.max(b.min,v));
+  v=Math.round(v/b.step)*b.step;
+  v=Math.min(b.max,Math.max(b.min,v));
+  st[b.key]=+v.toFixed(4);
+  const sc=$('sC');
+  sc.min=b.min; sc.max=b.max; sc.step=b.step; sc.value=st[b.key];
+}
+function finalState(){
+  const P1=st.P1,V1=st.V1;
+  if(st.mode==='V') return {V2:V1, P2:P1+st.Qin/(1.5*V1)};
+  const V2=st.V2;
+  let P2;
+  if(st.mode==='P')      P2=P1;
+  else if(st.mode==='T') P2=P1*V1/V2;
+  else                   P2=P1*Math.pow(V1/V2,GAM);
+  return {V2,P2};
+}
+function stateAt(s){
+  const P1=st.P1,V1=st.V1,f=finalState();
+  if(st.mode==='V') return {V:V1, P:P1+s*(f.P2-P1)};
+  const V=V1+s*(f.V2-V1);
+  let P;
+  if(st.mode==='P')      P=P1;
+  else if(st.mode==='T') P=P1*V1/V;
+  else                   P=P1*Math.pow(V1/V,GAM);
+  return {V,P};
+}
+function work(V,P){
+  const P1=st.P1,V1=st.V1;
+  if(st.mode==='V') return 0;
+  if(st.mode==='P') return P1*(V-V1);
+  if(st.mode==='T') return P1*V1*Math.log(V/V1);
+  return 1.5*(P1*V1-P*V);
+}
+function energies(s){
+  const c=stateAt(s);
+  const W=work(c.V,c.P);
+  const dU=1.5*(c.P*c.V-st.P1*st.V1);
+  return {V:c.V, P:c.P, T:1.5*c.P*c.V, U:1.5*c.P*c.V, W:W, dU:dU, Q:dU+W};
+}
+
+/* ══════ 실린더 기하 ══════ */
+const CX=170, IW=120, IX0=CX-IW/2, IX1=CX+IW/2;
+const IBOT=400, ITOP=118, VFULL=4.5, HFULL=250;
+const pistonTop=V=>IBOT-V/VFULL*HFULL;
+
+function flameSh(cx,base,s){
+  return `<g transform="translate(${cx},${base}) scale(${s})">
+    <path d="M 0,0 C -19,-13 -16,-33 -5,-47 C -7,-35 2,-33 3,-43 C 13,-33 17,-14 0,0 Z"
+      fill="#f7a12a" stroke="#d2701a" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M 0,-3 C -10,-12 -9,-25 -2,-34 C -2,-25 5,-24 5,-30 C 10,-23 9,-12 0,-3 Z"
+      fill="#ffe07a"/></g>`;
+}
+function iceCube(x,y,s){
+  return `<g transform="translate(${x},${y}) scale(${s})">
+    <rect x="-17" y="-14" width="34" height="28" rx="6" fill="#cdeaf6" stroke="#5f9fc4" stroke-width="2.6"/>
+    <path d="M -10,-7 L 5,-7" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".9"/>
+    <path d="M -10,1 L -1,1" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".65"/></g>`;
+}
+
+function drawLeft(){
+  const e=energies(st.s);
+  const py=pistonTop(e.V);
+  let o='';
+  o+=`<text x="30" y="32" font-size="17" font-weight="700" fill="#6b6152">실린더 속 기체</text>`;
+
+  /* 단열재 */
+  if(st.mode==='A'){
+    o+=`<g stroke="#a89b86" stroke-width="1.6">
+      <rect x="82" y="106" width="14" height="326" fill="url(#pIns)"/>
+      <rect x="244" y="106" width="14" height="326" fill="url(#pIns)"/>
+      <rect x="82" y="418" width="176" height="14" fill="url(#pIns)"/></g>`;
+  }
+
+  /* 실린더 벽 */
+  o+=`<rect x="97" y="110" width="13" height="304" fill="url(#gMetal)" stroke="${OUT}" stroke-width="3"/>
+      <rect x="230" y="110" width="13" height="304" fill="url(#gMetal)" stroke="${OUT}" stroke-width="3"/>
+      <rect x="97" y="400" width="146" height="14" fill="url(#gMetal)" stroke="${OUT}" stroke-width="3"/>`;
+  /* 피스톤 위 빈 공간(실린더 안쪽) */
+  o+=`<rect x="${IX0}" y="112" width="${IW}" height="${py-112}" fill="#f4f6f8"/>`;
+  /* 기체 */
+  o+=`<rect x="${IX0}" y="${py+18}" width="${IW}" height="${IBOT-py-18}" fill="url(#gGas)"/>`;
+
+  /* 추 · 로드 · 피스톤 */
+  if(st.mode==='V'){
+    o+=`<rect x="163" y="${py-24}" width="14" height="28" fill="url(#gPist)" stroke="${OUT}" stroke-width="2.6"/>`;
+    o+=`<rect x="88" y="${py+2}" width="24" height="14" rx="3" fill="#b6892f" stroke="${OUT}" stroke-width="2.6"/>
+        <rect x="228" y="${py+2}" width="24" height="14" rx="3" fill="#b6892f" stroke="${OUT}" stroke-width="2.6"/>`;
+    o+=`<text x="${CX}" y="${py-34}" text-anchor="middle" font-size="16" font-weight="700" fill="#8a6a1c"
+          paint-order="stroke" stroke="#fff" stroke-width="4">고정</text>`;
+  }else{
+    const hw=14+e.P/260*46;
+    o+=`<rect x="163" y="${py-52}" width="14" height="56" fill="url(#gPist)" stroke="${OUT}" stroke-width="2.6"/>`;
+    o+=`<rect x="132" y="${py-58}" width="76" height="9" rx="2" fill="#c9b391" stroke="${OUT}" stroke-width="2.4"/>`;
+    o+=`<rect x="138" y="${(py-58-hw).toFixed(1)}" width="64" height="${hw.toFixed(1)}" rx="4"
+          fill="url(#pW)" stroke="${OUT}" stroke-width="3"/>`;
+    if(hw>26) o+=`<text x="${CX}" y="${(py-58-hw/2+7).toFixed(1)}" text-anchor="middle"
+          font-size="17" font-weight="700" fill="#fff">추</text>`;
+  }
+  o+=`<rect x="${IX0}" y="${py}" width="${IW}" height="18" fill="url(#gPist)" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<text x="${CX}" y="${py+13.5}" text-anchor="middle" font-size="12.5" font-weight="700"
+        fill="#4a3410" paint-order="stroke" stroke="#f0d69a" stroke-width="3">피스톤</text>`;
+
+  /* 실린더 외곽 마무리 */
+  o+=`<rect x="${IX0}" y="112" width="${IW}" height="302" fill="none" stroke="${OUT}" stroke-width="2.2"/>`;
+  o+=`<path d="M 236,112 L 236,97 L 256,97" fill="none" stroke="#8a7c68" stroke-width="1.8"/>`;
+  o+=`<text x="260" y="102" font-size="13.5" font-weight="700" fill="#8a7c68">실린더</text>`;
+
+  /* 열 출입 */
+  if(st.mode==='A'){
+    o+=`<text x="${CX}" y="456" text-anchor="middle" font-size="15" font-weight="700" fill="#8a7c68">단열재로 감쌈</text>`;
+    o+=`<text x="${CX}" y="480" text-anchor="middle" font-family="Times New Roman, serif"
+          font-size="21" font-weight="700" fill="#b83c17"><tspan font-style="italic">Q</tspan> = 0</text>`;
+  }else if(e.Q>0.5){
+    o+=`<rect x="118" y="474" width="104" height="14" rx="3" fill="#8b8071" stroke="${OUT}" stroke-width="2.6"/>`;
+    o+=flameSh(143,474,0.8)+flameSh(170,474,1.05)+flameSh(197,474,0.8);
+    const L=34+Math.min(28,Math.abs(e.Q)/12);
+    o+=arrowH(92-L,386,L,'url(#gHot)','#a52a1e',15,23,30);
+    o+=lbl(92-L/2-8,364,'Q','','#a52a1e',24);
+  }else if(e.Q<-0.5){
+    o+=iceCube(140,452,0.9)+iceCube(200,452,0.9)+iceCube(170,470,1.0);
+    const L=34+Math.min(28,Math.abs(e.Q)/12);
+    o+=arrowH(92,386,-L,'url(#gCold)','#1c4c96',15,23,30);
+    o+=lbl(92-L/2-8,364,'Q','','#1c4c96',24);
+  }else{
+    o+=`<text x="${CX}" y="460" text-anchor="middle" font-family="Times New Roman, serif"
+          font-size="21" font-weight="700" fill="#8a7c68"><tspan font-style="italic">Q</tspan> = 0</text>`;
+  }
+
+  /* 상태 표시 상자 */
+  o+=`<rect x="266" y="146" width="158" height="158" rx="10" fill="#fbf8f1" stroke="#ddd3bf"
+        stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  o+=`<text x="345" y="172" text-anchor="middle" font-size="14" font-weight="700" fill="#8a7c68">기체의 상태</text>`;
+  const rows=[['P',fmt(e.P,0)+' kPa','#1c4c96'],['V',fmt(e.V,2)+' L','#1c4c96'],
+              ['T',fmt(e.T,0)+' K','#b83c17'],['U',fmt(e.U,0)+' J','#1d7a74']];
+  rows.forEach((r,i)=>{
+    const y=204+i*32;
+    o+=`<text x="280" y="${y}" font-family="Times New Roman, serif" font-style="italic"
+          font-size="20" font-weight="700" fill="${r[2]}">${r[0]}</text>`;
+    o+=`<text x="300" y="${y}" font-size="16" font-weight="700" fill="#5a5245">= ${r[1]}</text>`;
+  });
+  $('gLeft').innerHTML=o;
+}
+
+/* ══════ 분자 ══════ */
+const MOLS=[];
+for(let i=0;i<24;i++){
+  const a=Math.random()*Math.PI*2;
+  MOLS.push({x:IX0+10+Math.random()*(IW-20), y:IBOT-20-Math.random()*80,
+             ux:Math.cos(a), uy:Math.sin(a)});
+}
+function drawMol(dt){
+  const e=energies(st.s);
+  const sp=95*Math.sqrt(Math.max(60,e.T)/300);
+  const py=pistonTop(e.V)+18;
+  const x0=IX0+7,x1=IX1-7;
+  let y0=py+7,y1=IBOT-7;
+  if(y1<y0){const m=(y0+y1)/2;y0=y1=m;}
+  let o='';
+  for(const m of MOLS){
+    m.x+=m.ux*sp*dt; m.y+=m.uy*sp*dt;
+    if(m.x<x0){m.x=x0;m.ux=Math.abs(m.ux);}
+    if(m.x>x1){m.x=x1;m.ux=-Math.abs(m.ux);}
+    if(m.y<y0){m.y=y0;m.uy=Math.abs(m.uy);}
+    if(m.y>y1){m.y=y1;m.uy=-Math.abs(m.uy);}
+    o+=`<circle cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="5.6" fill="#3f8fd8" stroke="#1f5f9e" stroke-width="1.6"/>`
+      +`<circle cx="${(m.x-1.7).toFixed(1)}" cy="${(m.y-1.9).toFixed(1)}" r="1.8" fill="#d3eafc"/>`;
+  }
+  $('gMol').innerHTML=o;
+}
+
+/* ══════ P-V 그래프 ══════ */
+const VMAXG=4.5, PMAXG=260;
+const gx0=505,gx1=965,gy0=78,gy1=452;
+const sx=v=>gx0+v/VMAXG*(gx1-gx0);
+const sy=p=>gy1-p/PMAXG*(gy1-gy0);
+
+function isoPath(C){
+  const vlo=Math.max(0.3,C/256);
+  let d='';
+  for(let i=0;i<=70;i++){
+    const v=vlo+(4.45-vlo)*i/70;
+    d+=(i?' L ':'M ')+sx(v).toFixed(1)+' '+sy(C/v).toFixed(1);
+  }
+  return d;
+}
+function pathPts(sEnd){
+  const N=48,pts=[];
+  for(let i=0;i<=N;i++){
+    const c=stateAt(sEnd*i/N);
+    pts.push([sx(c.V),sy(c.P)]);
+  }
+  return pts;
+}
+function drawRight(){
+  const e=energies(st.s), f=finalState();
+  const P1=st.P1,V1=st.V1;
+  let o='';
+  o+=`<text x="432" y="32" font-size="17" font-weight="700" fill="#6b6152">압력-부피 그래프</text>`;
+  o+=`<rect x="430" y="56" width="560" height="422" rx="10" fill="#eef3fb" stroke="#d5dfef" stroke-width="1.5"/>`;
+
+  /* 눈금선 */
+  let g='';
+  for(let v=1;v<=4;v++) g+=`<line x1="${sx(v)}" y1="${gy0-4}" x2="${sx(v)}" y2="${gy1}" />`;
+  for(let p=50;p<=250;p+=50) g+=`<line x1="${gx0}" y1="${sy(p)}" x2="${gx1+8}" y2="${sy(p)}" />`;
+  o+=`<g stroke="#dbe4f2" stroke-width="1.2" stroke-dasharray="3 5">${g}</g>`;
+
+  /* 축 */
+  o+=`<line x1="${gx0}" y1="${gy1}" x2="${gx0}" y2="${gy0-16}" stroke="#8d9bb0" stroke-width="2.6"/>`;
+  o+=headAt(gx0,gy0-16,-90,'#8d9bb0','#8d9bb0',11);
+  o+=`<line x1="${gx0}" y1="${gy1}" x2="${gx1+18}" y2="${gy1}" stroke="#8d9bb0" stroke-width="2.6"/>`;
+  o+=headAt(gx1+18,gy1,0,'#8d9bb0','#8d9bb0',11);
+  o+=`<text x="${gx0-8}" y="${gy0-20}" text-anchor="end" font-size="15" font-weight="700" fill="#5f6b7d">압력(kPa)</text>`;
+  o+=`<text x="${gx1+18}" y="${gy1+30}" text-anchor="end" font-size="15" font-weight="700" fill="#5f6b7d">부피(L)</text>`;
+  o+=`<text x="${gx0-10}" y="${gy1+24}" text-anchor="end" font-size="16" fill="#5f6b7d">0</text>`;
+
+  /* 등온선 */
+  if(st.iso){
+    const C1=P1*V1, C2=f.P2*f.V2;
+    o+=`<path d="${isoPath(C1)}" fill="none" stroke="#e8562a" stroke-width="2.2"
+          stroke-dasharray="3 6" stroke-linecap="round" opacity=".85"/>`;
+    if(Math.abs(C2-C1)>1){
+      o+=`<path d="${isoPath(C2)}" fill="none" stroke="#e8562a" stroke-width="2.2"
+            stroke-dasharray="3 6" stroke-linecap="round" opacity=".85"/>`;
+      const vt=4.3, hi=C1>C2;
+      o+=lbl(sx(vt)+6, sy(C1/vt)+ (hi?-4:14), 'T','1','#b83c17',19);
+      o+=lbl(sx(vt)+6, sy(C2/vt)+ (hi?14:-4), 'T','2','#b83c17',19);
+    }else{
+      o+=`<line x1="${gx1-88}" y1="${gy0+16}" x2="${gx1-62}" y2="${gy0+16}" stroke="#e8562a"
+            stroke-width="2.4" stroke-dasharray="3 6" stroke-linecap="round"/>`;
+      o+=`<text x="${gx1-4}" y="${gy0+22}" text-anchor="end" font-family="Times New Roman, serif"
+            font-size="18" font-weight="700" fill="#b83c17"
+            paint-order="stroke" stroke="#eef3fb" stroke-width="5"><tspan font-style="italic">T</tspan> = 일정</text>`;
+    }
+  }
+
+  /* 넓이 W */
+  const pts=pathPts(st.s);
+  if(st.area && st.mode!=='V' && Math.abs(e.V-V1)>0.02){
+    let d=`M ${sx(V1).toFixed(1)} ${gy1} `;
+    pts.forEach(p=>{d+=`L ${p[0].toFixed(1)} ${p[1].toFixed(1)} `;});
+    d+=`L ${sx(e.V).toFixed(1)} ${gy1} Z`;
+    const pos=e.W>=0;
+    o+=`<path d="${d}" fill="${pos?'#e9e5c2':'#f6d9cd'}" opacity=".95"
+          stroke="${pos?'#c9c188':'#dda694'}" stroke-width="1.4"/>`;
+    if(Math.abs(e.V-V1)>0.22){
+      const mid=stateAt(st.s/2);
+      o+=lbl((sx(V1)+sx(e.V))/2-9, (sy(mid.P)+gy1)/2+8, 'W','', pos?'#7a7333':'#b0503a', 24);
+    }
+  }
+  if(st.mode==='V'){
+    o+=`<text x="${sx(V1)+16}" y="${(sy(P1)+sy(f.P2))/2+7}" font-family="Times New Roman, serif"
+          font-size="21" font-weight="700" fill="#8a7c68"
+          paint-order="stroke" stroke="#eef3fb" stroke-width="4"><tspan font-style="italic">W</tspan> = 0</text>`;
+  }
+
+  /* 보조 점선 */
+  const dash=(x1_,y1_,x2_,y2_)=>`<line x1="${x1_}" y1="${y1_}" x2="${x2_}" y2="${y2_}"
+      stroke="#7f8ca0" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+  o+=dash(sx(V1),sy(P1),sx(V1),gy1)+dash(gx0,sy(P1),sx(V1),sy(P1));
+  if(st.s>0.02){
+    o+=dash(sx(e.V),sy(e.P),sx(e.V),gy1)+dash(gx0,sy(e.P),sx(e.V),sy(e.P));
+  }
+
+  /* 경로 */
+  let pd='';
+  pts.forEach((p,i)=>{pd+=(i?' L ':'M ')+p[0].toFixed(1)+' '+p[1].toFixed(1);});
+  o+=`<path d="${pd}" fill="none" stroke="#2f6fd0" stroke-width="5"
+        stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(st.s>0.12){
+    const i1=Math.floor(pts.length*0.5), i2=Math.min(pts.length-1,i1+1);
+    const ang=Math.atan2(pts[i2][1]-pts[i1][1],pts[i2][0]-pts[i1][0])*180/Math.PI;
+    o+=headAt(pts[i1][0],pts[i1][1],ang,'#2f6fd0','#1c4c96',15);
+  }
+  o+=`<circle cx="${sx(V1)}" cy="${sy(P1)}" r="7.5" fill="#2f6fd0" stroke="#1c4c96" stroke-width="2.4"/>`;
+  o+=`<circle cx="${sx(e.V)}" cy="${sy(e.P)}" r="7.5" fill="#fff" stroke="#1c4c96" stroke-width="3.4"/>`;
+
+  /* 축 라벨 */
+  const near=Math.abs(sx(e.V)-sx(V1))<34;
+  if(st.mode==='V'||near){
+    o+=`<text x="${sx(V1)}" y="${gy1+30}" text-anchor="middle" font-family="Times New Roman, serif"
+          font-size="20" font-weight="700" fill="#3a3226" paint-order="stroke" stroke="#eef3fb"
+          stroke-width="4"><tspan font-style="italic">V</tspan><tspan font-size="13" dy="5">1</tspan><tspan
+          dy="-5">=</tspan><tspan font-style="italic">V</tspan><tspan font-size="13" dy="5">2</tspan></text>`;
+  }else{
+    o+=lbl(sx(V1),gy1+30,'V','1','#3a3226',20,'middle');
+    if(st.s>0.02) o+=lbl(sx(e.V),gy1+30,'V','2','#3a3226',20,'middle');
+  }
+  const nearP=Math.abs(sy(e.P)-sy(P1))<20;
+  if(st.mode==='P'||nearP){
+    o+=lbl(gx0-10,sy(P1)+7,'P','','#3a3226',20,'end');
+  }else{
+    o+=lbl(gx0-10,sy(P1)+7,'P','1','#3a3226',20,'end');
+    if(st.s>0.02) o+=lbl(gx0-10,sy(e.P)+7,'P','2','#3a3226',20,'end');
+  }
+  $('gRight').innerHTML=o;
+}
+
+/* ══════ 에너지 막대 ══════ */
+function drawBars(){
+  const e=energies(st.s);
+  const zx=520, half=380;
+  let E=Math.max(Math.abs(e.Q),Math.abs(e.W),Math.abs(e.dU),40);
+  E=Math.ceil(E/50)*50;
+  const px=v=>zx+v/E*half;
+  let o='';
+  o+=`<line x1="20" y1="498" x2="980" y2="498" stroke="#e0d6c2" stroke-width="1.5" stroke-dasharray="6 6"/>`;
+  o+=`<text x="30" y="526" font-size="16" font-weight="700" fill="#6b6152">열역학 제1법칙 —
+        <tspan font-family="Times New Roman, serif" font-size="20">Δ</tspan><tspan
+        font-family="Times New Roman, serif" font-style="italic" font-size="20">U</tspan> =
+        <tspan font-family="Times New Roman, serif" font-style="italic" font-size="20">Q</tspan> ${MINUS}
+        <tspan font-family="Times New Roman, serif" font-style="italic" font-size="20">W</tspan></text>`;
+  o+=`<text x="985" y="526" text-anchor="end" font-size="15.5" font-weight="700" fill="#1d7a50">${
+        sgnStr(e.Q,0)} ${MINUS} (${sgnStr(e.W,0)}) = ${sgnStr(e.dU,0)} J  ✓</text>`;
+
+  [-1,-0.5,0.5,1].forEach(fr=>{
+    o+=`<line x1="${px(fr*E)}" y1="552" x2="${px(fr*E)}" y2="660" stroke="#e6dece"
+          stroke-width="1.2" stroke-dasharray="4 5"/>`;
+    o+=`<text x="${px(fr*E)}" y="546" text-anchor="middle" font-size="11.5" fill="#b3a893">${
+          fr>0?'+':MINUS}${Math.abs(fr*E)}</text>`;
+  });
+  o+=`<line x1="${zx}" y1="548" x2="${zx}" y2="662" stroke="#a89b86" stroke-width="2"/>`;
+
+  const rows=[
+    {sym:'Q', it:true, ko:'흡수한 열', v:e.Q, c:'#e8562a', d:'#b83c17'},
+    {sym:'W', it:true, ko:'기체가 한 일', v:e.W, c:'#2f6fd0', d:'#1c4c96'},
+    {sym:'ΔU', it:false, ko:'내부 에너지', v:e.dU, c:'#2ba39b', d:'#1d7a74'}];
+  rows.forEach((r,i)=>{
+    const cy=572+i*36, h=26;
+    const x=Math.min(zx,px(r.v)), w=Math.abs(px(r.v)-zx);
+    const symTxt = r.it
+      ? `<tspan font-family="Times New Roman, serif" font-style="italic" font-size="19" font-weight="700">${r.sym}</tspan>`
+      : `<tspan font-family="Times New Roman, serif" font-size="19" font-weight="700">Δ</tspan><tspan font-family="Times New Roman, serif" font-style="italic" font-size="19" font-weight="700">U</tspan>`;
+    o+=`<text x="132" y="${cy+6}" text-anchor="end" font-size="13.5" fill="#5f574a">${symTxt} ${r.ko}</text>`;
+    if(w<2.5){
+      o+=`<rect x="${zx-1.5}" y="${cy-h/2}" width="3" height="${h}" fill="${r.d}"/>`;
+    }else{
+      o+=`<rect x="${x.toFixed(1)}" y="${cy-h/2}" width="${w.toFixed(1)}" height="${h}" rx="3"
+            fill="${r.c}" stroke="${r.d}" stroke-width="2"/>`;
+    }
+    o+=`<text x="985" y="${cy+6}" text-anchor="end" font-size="15.5" font-weight="700"
+          fill="${r.d}" font-variant-numeric="tabular-nums">${sgnStr(r.v,0)} J</text>`;
+  });
+  /* Q − W 확인선 (ΔU 행 위에 겹쳐 그림) */
+  if(st.law && Math.abs(e.W)>4){
+    const cy=572+2*36;
+    const a=Math.min(px(e.Q),px(e.dU)), b=Math.max(px(e.Q),px(e.dU));
+    o+=`<rect x="${Math.min(zx,px(e.Q)).toFixed(1)}" y="${cy-19}" width="${Math.abs(px(e.Q)-zx).toFixed(1)}"
+          height="38" rx="4" fill="none" stroke="#b83c17" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+    o+=`<rect x="${a.toFixed(1)}" y="${cy-15}" width="${(b-a).toFixed(1)}" height="30" rx="3"
+          fill="#2f6fd0" fill-opacity=".18" stroke="#1c4c96" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+    if(b-a>34) o+=`<text x="${((a+b)/2).toFixed(1)}" y="${cy+5}" text-anchor="middle"
+          font-family="Times New Roman, serif" font-size="16" font-weight="700" fill="#1c4c96"
+          paint-order="stroke" stroke="#fff" stroke-width="3">${MINUS}<tspan font-style="italic">W</tspan></text>`;
+  }
+  $('gBars').innerHTML=o;
+}
+
+/* ══════ 패널 ══════ */
+const MODE_NAME={P:'등압 과정',V:'등적 과정',T:'등온 과정',A:'단열 과정'};
+function drawPanel(){
+  const e=energies(st.s), f=finalState(), P1=st.P1, V1=st.V1;
+  const T1=1.5*P1*V1, T2=1.5*f.P2*f.V2;
+
+  $('vP1').textContent=P1+' kPa';
+  $('vV1').textContent=fmt(V1,1)+' L';
+  if(st.mode==='V'){
+    $('ctlLab').innerHTML='가한 열 <span class="sym">Q</span>';
+    $('vC').textContent=sgnStr(st.Qin,0)+' J';
+  }else{
+    $('ctlLab').innerHTML='나중 부피 <span class="sym">V</span><sub>2</sub>';
+    $('vC').textContent=fmt(st.V2,1)+' L';
+  }
+
+  const eF=energies(1);
+  let eqW,stW;
+  if(st.mode==='P'){
+    eqW=`<span class="sym">W</span> = <span class="sym">P</span>Δ<span class="sym">V</span> = ${P1} × (${fmt(f.V2,1)} − ${fmt(V1,1)}) = ${fmt(eF.W,1)} J`;
+    stW='그래프 아래 <b>직사각형의 넓이</b>와 같다.<br>1 kPa · 1 L = 1 J 이다.';
+  }else if(st.mode==='V'){
+    eqW=`<span class="sym">W</span> = <span class="sym">P</span>Δ<span class="sym">V</span> = ${P1} × 0 = 0 J`;
+    stW='부피가 변하지 않으므로 기체는 <b>일을 하지 않는다</b>.<br>경로가 수직선이라 아래 넓이가 없다.';
+  }else if(st.mode==='T'){
+    eqW=`<span class="sym">W</span> = <span class="sym">nRT</span> ln(<span class="sym">V</span><sub>2</sub>/<span class="sym">V</span><sub>1</sub>) = ${fmt(P1*V1,0)} × ln(${fmt(f.V2,2)}/${fmt(V1,2)}) = ${fmt(eF.W,1)} J`;
+    stW=`<span class="sym">nRT</span> = <span class="sym">P</span><sub>1</sub><span class="sym">V</span><sub>1</sub> = ${fmt(P1*V1,0)} J 로 일정하다.<br>쌍곡선 아래의 넓이이다.`;
+  }else{
+    eqW=`<span class="sym">W</span> = (<span class="sym">P</span><sub>1</sub><span class="sym">V</span><sub>1</sub> − <span class="sym">P</span><sub>2</sub><span class="sym">V</span><sub>2</sub>)/(γ−1) = (${fmt(P1*V1,0)} − ${fmt(f.P2*f.V2,1)}) / 0.667 = ${fmt(eF.W,1)} J`;
+    stW=`γ = 5/3 이고 <span class="sym">PV</span><sup>γ</sup> = 일정 이다.<br><span class="sym">P</span><sub>2</sub> = ${fmt(f.P2,1)} kPa`;
+  }
+  $('calcW').innerHTML=`<div class="eq">${eqW}</div><div class="st">${stW}</div>`;
+
+  const qs=eF.Q>0.5?'열을 <b>흡수</b>':(eF.Q<-0.5?'열을 <b>방출</b>':'열 출입 <b>없음</b>');
+  const ws=eF.W>0.5?'기체가 <b>일을 함</b>':(eF.W<-0.5?'기체가 <b>일을 받음</b>':'<b>일 없음</b>');
+  $('calcU').innerHTML=
+    `<div class="eq">Δ<span class="sym">U</span> = <span class="sym">Q</span> − <span class="sym">W</span> = ${sgnStr(eF.Q,1)} − (${sgnStr(eF.W,1)}) = ${sgnStr(eF.dU,1)} J</div>`+
+    `<div class="st">${qs} · ${ws}<br><span class="sym">T</span> : ${fmt(T1,0)} K → ${fmt(T2,0)} K</div>`;
+
+  $('live').innerHTML = st.playing
+    ? `진행 <b>${(st.s*100).toFixed(0)} %</b> · <span class="sym">T</span> = <b>${fmt(e.T,0)} K</b> · <span class="sym">V</span> = <b>${fmt(e.V,2)} L</b>`
+    : `<span class="sym">T</span> <b>${fmt(T1,0)} K</b> → <b>${fmt(T2,0)} K</b> · 내부 에너지 <span class="sym">U</span> <b>${fmt(T1,0)} J</b> → <b>${fmt(T2,0)} J</b>`;
+
+  const cap={
+    P:`<b>등압 과정</b> — 추의 무게가 일정하므로 압력이 <span class="fig">P</span> = ${P1} kPa 로 유지된다.
+       열을 가하면 온도가 올라가면서 부피가 커지고, 기체가 한 일은
+       <span class="fig">W</span> = <span class="fig">P</span>(<span class="fig">V</span><sub>2</sub> − <span class="fig">V</span><sub>1</sub>)
+       = <b>${fmt(eF.W,1)} J</b> 로 그래프 아래 직사각형의 넓이와 같다.`,
+    V:`<b>등적 과정</b> — 피스톤을 고정하여 부피가 변하지 않는다.
+       Δ<span class="fig">V</span> = 0 이므로 <span class="fig">W</span> = 0 이고,
+       가한 열은 모두 내부 에너지가 되어 (<span class="fig">Q</span> = Δ<span class="fig">U</span>)
+       온도와 압력이 함께 <b>올라간다</b>.`,
+    T:`<b>등온 과정</b> — 온도가 일정하여 <span class="fig">PV</span> = 일정인 <b>쌍곡선</b>을 따라간다.
+       내부 에너지 변화량이 0 이므로 흡수한 열은 모두 기체가 한 일이 된다
+       (<span class="fig">Q</span> = <span class="fig">W</span> = <b>${fmt(eF.W,1)} J</b>).`,
+    A:`<b>단열 과정</b> — 열의 출입이 없어 <span class="fig">Q</span> = 0 이고
+       <span class="fig">PV</span><sup>γ</sup> = 일정 (γ = 5/3) 을 따른다.
+       <span class="fig">W</span> = −Δ<span class="fig">U</span> 이므로
+       팽창하면 온도가 <b>내려가고</b> 압축하면 <b>올라간다</b>.`};
+  $('caption').innerHTML=cap[st.mode];
+}
+
+function render(){ drawLeft(); drawRight(); drawBars(); drawPanel(); }
+
+/* ══════ 애니메이션 ══════ */
+let last=0;
+function loop(ts){
+  if(!last) last=ts;
+  let dt=(ts-last)/1000; last=ts;
+  if(dt>0.05) dt=0.05;
+  if(dt>0){
+    if(st.playing){
+      st.s+=dt/2.4;
+      if(st.s>=1){ st.s=1; st.playing=false; $('play').textContent='▶ 과정 진행'; }
+      render();
+    }
+    drawMol(dt);
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ══════ 이벤트 ══════ */
+function setMode(m){
+  st.mode=m;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.mode===m));
+  clampCtl(); st.s=1; st.playing=false; $('play').textContent='▶ 과정 진행'; render();
+}
+document.querySelectorAll('.tab').forEach(t=>{ t.onclick=()=>setMode(t.dataset.mode); });
+$('sP1').oninput=e=>{ st.P1=+e.target.value; clampCtl(); st.s=1; render(); };
+$('sV1').oninput=e=>{ st.V1=+e.target.value; clampCtl(); st.s=1; render(); };
+$('sC').oninput=e=>{ const b=bounds(); st[b.key]=+e.target.value; st.s=1; render(); };
+$('cIso').onchange=e=>{ st.iso=e.target.checked; render(); };
+$('cArea').onchange=e=>{ st.area=e.target.checked; render(); };
+$('cLaw').onchange=e=>{ st.law=e.target.checked; render(); };
+$('play').onclick=()=>{
+  if(st.playing){ st.playing=false; $('play').textContent='▶ 과정 진행'; render(); return; }
+  st.s=0; st.playing=true; $('play').textContent='⏸ 멈춤'; render();
+};
+$('reset').onclick=()=>{ st.playing=false; st.s=1; $('play').textContent='▶ 과정 진행'; render(); };
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const p=b.dataset.p.split(',');
+    st.mode=p[0]; st.P1=+p[1]; st.V1=+p[2];
+    if(p[0]==='V') st.Qin=+p[3]; else st.V2=+p[3];
+    $('sP1').value=st.P1; $('sV1').value=st.V1;
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.mode===st.mode));
+    clampCtl(); st.s=1; st.playing=false; $('play').textContent='▶ 과정 진행'; render();
+  };
+});
+
+clampCtl();
+render();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

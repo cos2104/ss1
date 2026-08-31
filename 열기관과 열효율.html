@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>열기관과 열효율</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  #stage{display:block;width:100%;height:auto;background:#fff}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--orange-d)}
+  input[type=range]{width:100%;accent-color:var(--orange);cursor:pointer}
+  .ctl.w .val{color:var(--teal-d)}
+  .ctl.w input[type=range]{accent-color:var(--teal)}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:20px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>열기관과 열효율</h1>
+    <p>열기관은 고온에서 받은 열의 일부만 일로 바꾸고, 나머지는 저온으로 버릴 수밖에 없다.
+       <span class="tag">물리학 Ⅰ-2 · 54~57쪽 연계</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <svg id="stage" viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>열기관 조절</h2>
+      <div class="ctl">
+        <div class="top"><span>공급하는 열 <span class="sym">Q</span><sub>1</sub></span>
+          <span class="val" id="vQ1">400 J</span></div>
+        <input type="range" id="sQ1" min="100" max="500" step="20" value="400">
+      </div>
+      <div class="ctl w">
+        <div class="top"><span>기관이 하는 일 <span class="sym">W</span></span>
+          <span class="val" id="vW">100 J</span></div>
+        <input type="range" id="sW" min="0" max="500" step="20" value="100">
+      </div>
+
+      <h2>열효율</h2>
+      <div class="calc" id="calc"></div>
+
+      <div class="btnrow">
+        <button class="b pri" id="play">⏸ 정지</button>
+        <button class="b" id="reset">↺ 초기화</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <h2>여러 가지 열기관</h2>
+      <div class="presets">
+        <button class="preset" data-p="400,40"><b>초기의 증기 기관</b> — 열효율 약 10 %</button>
+        <button class="preset" data-p="400,100"><b>가솔린 기관</b> — 약 25 %</button>
+        <button class="preset" data-p="400,140"><b>디젤 기관</b> — 약 35 %</button>
+        <button class="preset" data-p="400,160"><b>화력 발전소</b> — 약 40 %</button>
+        <button class="preset" data-p="400,400"><b>영구 기관?</b> — 열을 모두 일로 (가능할까?)</button>
+      </div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        열기관이 고열원에서 500 J의 열을 받아 저열원으로 350 J을 방출했다. 열효율은?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">한 일 <span class="sym">W</span> = <span class="sym">Q</span><sub>1</sub> − <span class="sym">Q</span><sub>2</sub> = 500 − 350 = 150 J.
+          열효율 <span class="sym">e</span> = <span class="sym">W</span>/<span class="sym">Q</span><sub>1</sub> = 150/500 = <b>0.3 (30 %)</b>.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        슬라이더로 <span class="sym">W</span> = <span class="sym">Q</span><sub>1</sub> 로 만들면(열효율 100 %) 어떤 표시가 나타나는가?
+        왜 이런 열기관은 만들 수 없을까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">받은 열을 <b>모두</b> 일로 바꾸고 저열원에 버리는 열이 0인 기관은
+          <b>열역학 제2법칙</b>에 어긋난다. 열은 스스로 고온에서 저온으로만 흐르며,
+          일로 바꾸는 과정에서 반드시 일부를 저온으로 방출해야 한다.
+          이런 가상의 기관을 (제2종) <b>영구 기관</b>이라고 하며, 실현이 불가능하다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        자동차 엔진에서 버려지는 열 <span class="sym">Q</span><sub>2</sub>는 실제로 어디로 갈까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">배기가스와 함께 배출되거나, 엔진을 식히는 냉각수와 라디에이터를 거쳐
+          <b>공기 중으로 방출</b>된다. 겨울철 자동차 히터는 이 버려지는 열의 일부를
+          난방에 재활용하는 장치이다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        열효율이 높은 열기관을 개발하는 것이 왜 중요한지 에너지와 환경의 관점에서 설명해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">같은 일을 하는 데 필요한 <b>연료가 줄어들고</b>, 배출되는 이산화 탄소와
+          버려지는 열도 줄어든다. 즉 자원 절약과 온실가스 감축, 열 오염 감소에 모두 도움이 된다.
+          다만 열효율은 100 %가 될 수 없으므로, 에너지를 아껴 쓰는 것이 함께 필요하다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        <span class="sym">Q</span><sub>1</sub>을 그대로 두고 <span class="sym">W</span>만 키우면 열효율은 올라간다.
+        그런데도 열효율을 100 %까지 올릴 수 없는 까닭을 <b>열역학 제2법칙</b>으로 설명해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">열기관이 계속 작동하려면 기체가 <b>처음 상태로 되돌아오는 순환 과정</b>을 거쳐야 하고,
+          그러려면 반드시 저열원으로 열 <span class="sym">Q</span><sub>2</sub>를 버려야 한다.
+          <span class="sym">Q</span><sub>2</sub> = 0 은 «열을 모두 일로 바꾸고 다른 변화는 남기지 않는» 것이어서
+          열역학 제2법칙에 어긋난다. 이상적인 <b>카르노 기관</b>조차 열효율은
+          <span class="sym">e</span> = 1 − <span class="sym">T</span><sub>저</sub>/<span class="sym">T</span><sub>고</sub> 로,
+          저열원의 온도가 절대 0 K가 아닌 한 1보다 작다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">열기관과 열효율 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=0)=>x.toFixed(d);
+
+const st={Q1:400, W:100, running:true, particles:[], spawnAcc:0};
+function Q2(){ return st.Q1-st.W; }
+function eff(){ return st.Q1>0 ? st.W/st.Q1 : 0; }
+
+/* 좌표 */
+const HOT={x:70,y:36,w:330,h:64};
+const ENG={x:235,y:225,r:66};
+const COLD={x:70,y:394,w:330,h:64};
+const WOUT={x:520,y:225};
+
+function flameSVG(x,y,s){
+  return `<g transform="translate(${x},${y}) scale(${s})">
+    <path d="M 0 0 Q -12 -14 -6 -30 Q -2 -18 2 -26 Q 10 -14 6 -4 Q 14 -10 12 -20 Q 20 -8 12 4 Q 4 12 -6 6 Q -14 2 0 0 Z"
+      fill="#f2a13a" stroke="#c96b1a" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M -2 -2 Q -6 -10 -2 -18 Q 2 -10 4 -14 Q 8 -6 2 0 Z" fill="#f6d354"/>
+  </g>`;
+}
+
+function bigArrowV(x,yTop,yBot,width,color,dark){
+  const w=Math.max(8,width), hw=w*1.7, hl=Math.min(26,(yBot-yTop)*0.4);
+  return `<path d="M ${x-w/2} ${yTop} L ${x+w/2} ${yTop} L ${x+w/2} ${yBot-hl}
+    L ${x+hw/2} ${yBot-hl} L ${x} ${yBot} L ${x-hw/2} ${yBot-hl} L ${x-w/2} ${yBot-hl} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round" opacity=".92"/>`;
+}
+function bigArrowH(y,xL,xR,width,color,dark){
+  const w=Math.max(8,width), hw=w*1.7, hl=Math.min(26,(xR-xL)*0.4);
+  return `<path d="M ${xL} ${y-w/2} L ${xR-hl} ${y-w/2} L ${xR-hl} ${y-hw/2}
+    L ${xR} ${y} L ${xR-hl} ${y+hw/2} L ${xR-hl} ${y+w/2} L ${xL} ${y+w/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round" opacity=".92"/>`;
+}
+
+function render(){
+  const e=eff(), q2=Q2();
+  const wScale=v=>v/st.Q1*46+4;
+  let out='';
+
+  /* ── 고열원 ── */
+  out+=`<rect x="${HOT.x}" y="${HOT.y}" width="${HOT.w}" height="${HOT.h}" rx="10"
+     fill="#f0975f" stroke="#b83c17" stroke-width="3"/>
+   <text x="${HOT.x+HOT.w/2}" y="${HOT.y+27}" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">고열원 (높은 온도)</text>
+   <text x="${HOT.x+HOT.w/2}" y="${HOT.y+49}" text-anchor="middle" font-size="12.5" fill="#fff8ec">연료의 연소 · 수증기</text>`;
+  out+=flameSVG(HOT.x-24,HOT.y+HOT.h-8,1.1)+flameSVG(HOT.x+HOT.w+26,HOT.y+HOT.h-8,1.1);
+
+  /* ── 저열원 ── */
+  out+=`<rect x="${COLD.x}" y="${COLD.y}" width="${COLD.w}" height="${COLD.h}" rx="10"
+     fill="#7fb3e8" stroke="#1c4c96" stroke-width="3"/>
+   <text x="${COLD.x+COLD.w/2}" y="${COLD.y+27}" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">저열원 (낮은 온도)</text>
+   <text x="${COLD.x+COLD.w/2}" y="${COLD.y+49}" text-anchor="middle" font-size="12.5" fill="#eef6ff">주변 공기 · 냉각수</text>`;
+
+  /* ── 화살표: Q1, Q2, W ── */
+  out+=bigArrowV(ENG.x, HOT.y+HOT.h+4, ENG.y-ENG.r-4, wScale(st.Q1), '#f2a13a','#c96b1a');
+  if(q2>0.5) out+=bigArrowV(ENG.x, ENG.y+ENG.r+4, COLD.y-4, wScale(q2), '#f2c96b','#c9931a');
+  if(st.W>0.5) out+=bigArrowH(ENG.y, ENG.x+ENG.r+4, WOUT.x-6, wScale(st.W), '#57bdb5','#1d7a74');
+
+  /* 라벨 */
+  out+=`<text x="${ENG.x+wScale(st.Q1)/2+14}" y="${(HOT.y+HOT.h+ENG.y-ENG.r)/2+6}" font-size="19" font-weight="700" fill="#b83c17"
+     font-family="Times New Roman, serif" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="4">Q<tspan font-size="13" dy="4">1</tspan><tspan dy="-4" font-family="Pretendard, sans-serif" font-style="normal" font-size="14"> = ${fmt(st.Q1)} J</tspan></text>`;
+  if(q2>0.5)
+    out+=`<text x="${ENG.x+wScale(q2)/2+14}" y="${(ENG.y+ENG.r+COLD.y)/2+6}" font-size="19" font-weight="700" fill="#c9931a"
+       font-family="Times New Roman, serif" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="4">Q<tspan font-size="13" dy="4">2</tspan><tspan dy="-4" font-family="Pretendard, sans-serif" font-style="normal" font-size="14"> = ${fmt(q2)} J</tspan></text>`;
+  else
+    out+=`<text x="${ENG.x}" y="${(ENG.y+ENG.r+COLD.y)/2+6}" text-anchor="middle" font-size="15" font-weight="800" fill="#b0271d"
+       paint-order="stroke" stroke="#fff" stroke-width="4">버리는 열이 0?!</text>`;
+  if(st.W>0.5)
+    out+=`<text x="${(ENG.x+ENG.r+WOUT.x)/2}" y="${ENG.y-wScale(st.W)/2-12}" text-anchor="middle" font-size="19" font-weight="700" fill="#1d7a74"
+       font-family="Times New Roman, serif" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="4">W<tspan font-family="Pretendard, sans-serif" font-style="normal" font-size="14"> = ${fmt(st.W)} J</tspan></text>`;
+
+  /* ── 열기관 본체 ── */
+  out+=`<circle cx="${ENG.x}" cy="${ENG.y}" r="${ENG.r}" fill="#efe9db" stroke="${OUT}" stroke-width="3.5"/>
+   <circle cx="${ENG.x}" cy="${ENG.y}" r="${ENG.r-12}" fill="#fffdf7" stroke="#cfc4ae" stroke-width="2" stroke-dasharray="6 5"/>
+   <text x="${ENG.x}" y="${ENG.y-4}" text-anchor="middle" font-size="19" font-weight="800" fill="#5f574a">열기관</text>
+   <text x="${ENG.x}" y="${ENG.y+20}" text-anchor="middle" font-size="12.5" fill="#8a7c68">열 → 일 전환</text>`;
+
+  /* ── 일의 출력: 무게 들어올리기 ── */
+  const lift=Math.min(120, st.liftH||0);
+  const pulleyY=110;
+  out+=`<line x1="${WOUT.x+70}" y1="${pulleyY}" x2="${WOUT.x+70}" y2="${350-lift}" stroke="#8b8071" stroke-width="2.5"/>
+   <circle cx="${WOUT.x+70}" cy="${pulleyY}" r="16" fill="#d8cdb8" stroke="${OUT}" stroke-width="3"/>
+   <circle cx="${WOUT.x+70}" cy="${pulleyY}" r="4" fill="#8b8071"/>
+   <rect x="${WOUT.x+40}" y="${350-lift}" width="60" height="46" rx="6" fill="#c9a86a" stroke="${OUT}" stroke-width="3"/>
+   <text x="${WOUT.x+70}" y="${350-lift+29}" text-anchor="middle" font-size="14" font-weight="800" fill="#5a4326">추</text>
+   <text x="${WOUT.x+70}" y="428" text-anchor="middle" font-size="13" fill="#8a7c68">일 <tspan font-family="Times New Roman,serif" font-style="italic">W</tspan>로 추를 들어 올린다</text>
+   <line x1="${WOUT.x+10}" y1="410" x2="${WOUT.x+130}" y2="410" stroke="#c9bda6" stroke-width="3" stroke-linecap="round"/>`;
+
+  /* ── 열효율 게이지 ── */
+  const gx=830,gy=250,gr=95;
+  const angFor=v=>Math.PI*(1-v);
+  const tickTxt=[[0,'0'],[0.25,'25'],[0.5,'50'],[0.75,'75'],[1,'100']];
+  out+=`<path d="M ${gx-gr} ${gy} A ${gr} ${gr} 0 0 1 ${gx+gr} ${gy}" fill="none" stroke="#efe9db" stroke-width="26" stroke-linecap="round"/>`;
+  const a=angFor(Math.min(e,1));
+  if(e>0.005)
+    out+=`<path d="M ${gx-gr} ${gy} A ${gr} ${gr} 0 0 1 ${gx+gr*Math.cos(a)} ${gy-gr*Math.sin(a)}"
+      fill="none" stroke="${e>0.99?'#b0271d':'#57bdb5'}" stroke-width="26" stroke-linecap="round"/>`;
+  for(const [v,t] of tickTxt){
+    const aa=angFor(v);
+    out+=`<text x="${gx+ (gr+28)*Math.cos(aa)}" y="${gy-(gr+28)*Math.sin(aa)+5}" text-anchor="middle" font-size="12" fill="#8a7c68">${t}</text>`;
+  }
+  /* 바늘 */
+  out+=`<line x1="${gx}" y1="${gy}" x2="${gx+ (gr-20)*Math.cos(a)}" y2="${gy-(gr-20)*Math.sin(a)}"
+     stroke="#b83c17" stroke-width="5" stroke-linecap="round"/>
+   <circle cx="${gx}" cy="${gy}" r="9" fill="#b83c17"/>
+   <text x="${gx}" y="${gy+40}" text-anchor="middle" font-size="28" font-weight="800" fill="${e>0.99?'#b0271d':'#1d7a74'}">${fmt(e*100)} %</text>
+   <text x="${gx}" y="${gy+64}" text-anchor="middle" font-size="14" font-weight="700" fill="#5f574a">열효율 <tspan font-family="Times New Roman,serif" font-style="italic">e</tspan> = <tspan font-family="Times New Roman,serif" font-style="italic">W</tspan>/<tspan font-family="Times New Roman,serif" font-style="italic">Q</tspan><tspan font-size="10" dy="3">1</tspan></text>`;
+
+  /* 경고 배지 */
+  if(e>0.99){
+    out+=`<g transform="translate(${gx},${gy-150})">
+      <rect x="-150" y="-24" width="300" height="52" rx="12" fill="#fdeeee" stroke="#b0271d" stroke-width="2.5"/>
+      <text x="0" y="-2" text-anchor="middle" font-size="15" font-weight="800" fill="#b0271d">⚠ 열역학 제2법칙 위반!</text>
+      <text x="0" y="19" text-anchor="middle" font-size="12.5" fill="#8a4038">이런 영구 기관은 만들 수 없다</text></g>`;
+  }
+
+  /* ── 에너지 알갱이 ── */
+  for(const p of st.particles){
+    const col=p.kind==='hot'?'#e8562a':p.kind==='work'?'#1d7a74':'#c9931a';
+    out+=`<circle cx="${p.x}" cy="${p.y}" r="5" fill="${col}" opacity=".85"/>`;
+  }
+
+  stage.innerHTML=out;
+
+  /* 패널 */
+  $('vQ1').textContent=fmt(st.Q1)+' J';
+  $('vW').textContent=fmt(st.W)+' J';
+  const calc=$('calc');
+  calc.className='calc'+(e>0.99?' bad':'');
+  calc.innerHTML= e>0.99
+    ? `<div class="eq">e = ${fmt(st.W)}/${fmt(st.Q1)} = 1 (100 %)</div>
+       <div class="st"><b>Q<sub>2</sub> = 0.</b> 받은 열을 모두 일로 바꾸는 열기관은
+       열역학 제2법칙에 어긋나 <b>존재할 수 없다.</b></div>`
+    : `<div class="eq"><span class="sym">e</span> = <span class="sym">W</span>/<span class="sym">Q</span><sub>1</sub> = ${fmt(st.W)}/${fmt(st.Q1)} = <b>${(e).toFixed(2)}</b></div>
+       <div class="st">버리는 열 <span class="sym">Q</span><sub>2</sub> = <span class="sym">Q</span><sub>1</sub> − <span class="sym">W</span> = <b>${fmt(q2)} J</b><br>
+       공급한 열의 ${fmt(e*100)} %만 일이 되고 ${fmt((1-e)*100)} %는 버려진다.</div>`;
+  $('live').innerHTML = st.running
+    ? `열기관 가동 중 — 에너지 알갱이의 흐름을 살펴보자. (알갱이 1개 = 20 J)`
+    : `정지 중 — «가동»을 누르면 에너지가 흐른다.`;
+  $('caption').innerHTML=`열기관은 고열원에서 열 <span class="fig">Q</span><sub>1</sub>을 받아
+    일부를 일 <span class="fig">W</span>로 바꾸고, 나머지 <span class="fig">Q</span><sub>2</sub>는
+    저열원으로 방출한다. <b>화살표의 굵기</b>가 에너지의 양을 나타낸다.
+    <span class="fig">Q</span><sub>1</sub> = <span class="fig">W</span> + <span class="fig">Q</span><sub>2</sub>.`;
+}
+
+/* ═════ 입자 애니메이션 ═════ */
+let last=0;
+function loop(ts){
+  if(!last)last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+
+  if(st.running){
+    /* 생성: Q1 20J당 초당 1개 비율 */
+    st.spawnAcc+=dt*st.Q1/60;
+    while(st.spawnAcc>=1){
+      st.spawnAcc-=1;
+      st.particles.push({kind:'hot', seg:0, t:0,
+        x:ENG.x+(Math.random()-0.5)*30, y:HOT.y+HOT.h,
+        fate: Math.random()<eff() ? 'work':'waste'});
+    }
+    const SPD=150;
+    for(const p of st.particles){
+      if(p.seg===0){
+        p.y+=SPD*dt;
+        if(p.y>=ENG.y){ p.seg=1;
+          if(p.fate==='work'){p.kind='work';}
+          else {p.kind='waste';}
+        }
+      }else if(p.kind==='work'){
+        p.x+=SPD*dt;
+        if(p.x>=WOUT.x+40){ p.dead=true; st.liftH=Math.min(120,(st.liftH||0)+3); }
+      }else{
+        p.y+=SPD*dt;
+        if(p.y>=COLD.y+16) p.dead=true;
+      }
+    }
+    st.particles=st.particles.filter(p=>!p.dead);
+    /* 추가 서서히 내려오기(계속 일해야 유지) */
+    st.liftH=Math.max(0,(st.liftH||0)-dt*6);
+  }
+  render();
+  requestAnimationFrame(loop);
+}
+
+$('sQ1').oninput=e=>{
+  st.Q1=+e.target.value;
+  if(st.W>st.Q1){ st.W=st.Q1; $('sW').value=st.W; }
+  render();
+};
+$('sW').oninput=e=>{
+  st.W=Math.min(+e.target.value, st.Q1);
+  e.target.value=st.W;
+  render();
+};
+$('play').onclick=()=>{
+  st.running=!st.running;
+  $('play').textContent=st.running?'⏸ 정지':'▶ 가동';
+  render();
+};
+$('reset').onclick=()=>{
+  st.Q1=400; st.W=100; st.particles=[]; st.liftH=0; st.running=true;
+  $('sQ1').value=400; $('sW').value=100; $('play').textContent='⏸ 정지';
+  render();
+};
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const [q,w]=b.dataset.p.split(',').map(Number);
+    st.Q1=q; st.W=w; $('sQ1').value=q; $('sW').value=w;
+    st.particles=[]; st.liftH=0; st.running=true; $('play').textContent='⏸ 정지';
+    render();
+  };
+});
+
+render();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

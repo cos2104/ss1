@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 힘의 합성과 알짜힘</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+
+  header.hd{margin-bottom:14px}
+  header.hd h1{
+    font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;
+  }
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{
+    display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px
+  }
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;
+  }
+
+  /* ── 탭 ── */
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{
+    flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;
+  }
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+
+  #stage{display:block;width:100%;height:auto;background:#fff}
+  .caption{
+    padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;
+    font-size:15px;
+  }
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+
+  /* ── 패널 ── */
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums}
+  .ctl.f1 .val{color:var(--blue)}
+  .ctl.f2 .val{color:var(--blue)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+
+  .calc{
+    background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;
+  }
+  .calc .eq{
+    font-family:"Times New Roman",serif;font-size:21px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;
+  }
+  .calc .eq .n{font-family:inherit}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.5}
+  .calc.zero{background:#eef4ff;border-color:#c9dbf7}
+  .calc.zero .eq{color:var(--blue-d)}
+
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{
+    flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;
+  }
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+
+  .live{
+    font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;
+  }
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{
+    text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;
+  }
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+
+  /* ── 탐구 ── */
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{
+    font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;
+  }
+  .q details summary{
+    cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;
+  }
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>두 힘의 합성과 알짜힘</h1>
+    <p>한 물체에 두 힘이 작용할 때, 두 힘을 합성하여 알짜힘을 구해 보자.
+       <span class="tag">마찰은 무시</span></p>
+  </header>
+
+  <div class="layout">
+
+    <!-- ─────────── 무대 ─────────── -->
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="same">(가) 같은 방향으로 작용</button>
+        <button class="tab" data-mode="opp">(나) 반대 방향으로 작용</button>
+      </div>
+
+      <svg id="stage" viewBox="0 66 1000 352" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gBoxFront" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#eee0c8"/>
+            <stop offset="1" stop-color="#e2d1b3"/>
+          </linearGradient>
+          <linearGradient id="gBoxSide" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#d3bf9c"/>
+            <stop offset="1" stop-color="#c4ad86"/>
+          </linearGradient>
+        </defs>
+
+        <g id="scene">
+          <g id="speed"></g>
+          <g id="box"></g>
+          <g id="girl"></g>
+          <g id="boy"></g>
+          <g id="arrows"></g>
+        </g>
+
+        <!-- 바닥 -->
+        <line x1="20" y1="393" x2="980" y2="393" stroke="#c9bda6" stroke-width="3" stroke-linecap="round"/>
+        <line x1="20" y1="399" x2="980" y2="399" stroke="#e6dcc8" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <!-- ─────────── 조작 패널 ─────────── -->
+    <div class="card panel">
+      <h2>힘의 크기 조절</h2>
+
+      <div class="ctl f1">
+        <div class="top"><span><span class="sym">F</span><sub>1</sub> — <span id="who1">뒤에 선 사람</span></span>
+          <span class="val" id="v1">4.0 N</span></div>
+        <input type="range" id="s1" min="0" max="8" step="0.5" value="4">
+      </div>
+
+      <div class="ctl f2">
+        <div class="top"><span><span class="sym">F</span><sub>2</sub> — <span id="who2">뒤에서 미는 힘</span></span>
+          <span class="val" id="v2">3.0 N</span></div>
+        <input type="range" id="s2" min="0" max="8" step="0.5" value="3">
+      </div>
+
+      <div class="ctl m">
+        <div class="top"><span>상자의 질량 <span class="sym">m</span></span>
+          <span class="val" id="vm">5 kg</span></div>
+        <input type="range" id="sm" min="1" max="10" step="1" value="5">
+      </div>
+
+      <h2>합성 결과</h2>
+      <div class="calc" id="calc"></div>
+
+      <div class="btnrow">
+        <button class="b pri" id="play">▶ 밀어 보기</button>
+        <button class="b" id="reset">↺ 처음으로</button>
+      </div>
+
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="cNet" checked> 알짜힘 화살표 보기</label>
+      <label class="chk"><input type="checkbox" id="cRuler"> 힘 눈금 보기 (한 칸 = 1 N)</label>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets">
+        <button class="preset" data-p="same,3,2">(가) <b>3 N + 2 N</b> · 같은 방향</button>
+        <button class="preset" data-p="same,5,3">(가) <b>5 N + 3 N</b> · 같은 방향</button>
+        <button class="preset" data-p="opp,5,3">(나) <b>5 N ↔ 3 N</b> · 반대 방향</button>
+        <button class="preset" data-p="opp,4,4">(나) <b>4 N ↔ 4 N</b> · 힘의 평형</button>
+        <button class="preset" data-p="opp,2,6">(나) <b>2 N ↔ 6 N</b> · 왼쪽으로</button>
+      </div>
+    </div>
+
+  <!-- ─────────── 탐구 활동 ─────────── -->
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        <span class="sym">F</span><sub>1</sub> = 4 N, <span class="sym">F</span><sub>2</sub> = 3 N 이
+        <b>같은 방향</b>으로 작용할 때 알짜힘의 크기와 방향은?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">알짜힘 <span class="sym">F</span> = <span class="sym">F</span><sub>1</sub> + <span class="sym">F</span><sub>2</sub>
+          = 4 N + 3 N = <b>7 N</b>, 방향은 두 힘과 <b>같은 방향(오른쪽)</b>이다.
+          같은 방향으로 작용하는 두 힘의 합력은 크기를 더하고 방향은 그대로 둔다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        <span class="sym">F</span><sub>1</sub> = 5 N, <span class="sym">F</span><sub>2</sub> = 3 N 이
+        <b>반대 방향</b>으로 작용할 때 알짜힘은?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">알짜힘 <span class="sym">F</span> = <span class="sym">F</span><sub>1</sub> − <span class="sym">F</span><sub>2</sub>
+          = 5 N − 3 N = <b>2 N</b>, 방향은 <b>더 큰 힘인 <span class="sym">F</span><sub>1</sub> 쪽(오른쪽)</b>이다.
+          반대 방향의 두 힘은 크기의 차가 알짜힘이 된다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        두 사람이 4 N 씩 반대 방향으로 밀면 상자는 왜 움직이지 않을까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">알짜힘이 <b>0</b>이기 때문이다(<b>힘의 평형</b>). 물체에 힘이 작용하고 있어도
+          알짜힘이 0이면 물체의 운동 상태는 변하지 않는다. 정지해 있던 상자는 계속 정지해 있다.
+          — 힘이 «없는» 것이 아니라 «상쇄»된 것임에 주의하자.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        같은 알짜힘 6 N 을 주었을 때, 질량이 2 kg 인 상자와 10 kg 인 상자 중
+        어느 쪽이 더 빨리 밀려날까? 시뮬레이션으로 확인해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">a</span> = <span class="sym">F</span> / <span class="sym">m</span> 이므로
+          같은 알짜힘이라면 질량이 <b>작을수록 가속도가 크다</b>.
+          2 kg → 3 m/s², 10 kg → 0.6 m/s² 로 5배 차이가 난다.
+          알짜힘이 물체의 운동 상태를 «얼마나 빨리» 바꾸는지는 질량이 함께 결정한다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        <span class="sym">F</span><sub>1</sub> 을 그대로 두고 <span class="sym">F</span><sub>2</sub> 만
+        0 N 에서 8 N 까지 천천히 키워 보자. (나) 상황에서 알짜힘의 <b>방향</b>은 언제 바뀌는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">F</span><sub>2</sub> 가 <span class="sym">F</span><sub>1</sub> 보다
+          커지는 순간 알짜힘의 방향이 <b>반대로 뒤집힌다</b>. 두 힘이 같아지는 순간에는 알짜힘이 0 이 되고,
+          이때를 지나면서 화살표의 방향이 바뀐다. 알짜힘의 방향은 항상 <b>더 큰 힘 쪽</b>이다.</div>
+      </details>
+    </div>
+  </div>
+  </div><!-- /layout -->
+
+  <div class="foot">두 힘의 합성과 알짜힘 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   사람 그리기 — 교과서 삽화풍 (외곽선 + 단색)
+   로컬 좌표: 발끝 y=268, 손 x≈132 (오른쪽을 향해 미는 자세)
+   ══════════════════════════════════════════════════════════ */
+const OUT = '#463a2b';           // 외곽선 색
+
+function limb(d, color, w){
+  return `<path d="${d}" fill="none" stroke="${OUT}" stroke-width="${w+5}"
+            stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="${d}" fill="none" stroke="${color}" stroke-width="${w}"
+            stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+function person(o){
+  const {shirt, shirtDk, pants, pantsDk, hair, hairDk, skin, shoe, ponytail} = o;
+  const r = o.reach || 0;      // 팔을 앞으로 더 뻗는 정도
+  const l = o.lift  || 0;      // 손을 위로 올리는 정도
+  const fe = [102 + r*0.5, 100 - l*0.5], fh = [130 + r, 103 - l];   // 앞팔 팔꿈치·손
+  const be = [ 94 + r*0.5, 108 - l*0.5], bh = [126 + r, 113 - l];   // 뒷팔 팔꿈치·손
+  return `
+  <!-- 뒤쪽 다리 -->
+  ${limb('M 32,162 L 4,206 L -22,252', pantsDk, 20)}
+  <ellipse cx="-28" cy="258" rx="21" ry="10" fill="${shoe}" stroke="${OUT}" stroke-width="3.5"/>
+
+  <!-- 뒤쪽 팔 -->
+  ${limb(`M 62,100 L ${be[0]},${be[1]}`, shirtDk, 16)}
+  ${limb(`M ${be[0]},${be[1]} L ${bh[0]},${bh[1]}`, skin, 13)}
+  <circle cx="${bh[0]+5}" cy="${bh[1]+1}" r="11.5" fill="${skin}" stroke="${OUT}" stroke-width="3.5"/>
+
+  <!-- 머리카락(뒤) -->
+  ${ponytail ? `<ellipse cx="44" cy="74" rx="19" ry="25" transform="rotate(-18 44 74)"
+        fill="${hair}" stroke="${OUT}" stroke-width="3.5"/>
+      <ellipse cx="58" cy="52" rx="8" ry="6" transform="rotate(-25 58 52)"
+        fill="${hairDk}" stroke="${OUT}" stroke-width="3"/>` : ''}
+
+  <!-- 몸통 -->
+  ${limb('M 38,164 L 68,96', shirt, 44)}
+  <path d="M 20,148 L 60,166" stroke="${OUT}" stroke-width="3" fill="none" opacity=".3"/>
+
+  <!-- 앞쪽 다리 -->
+  ${limb('M 44,164 L 72,206 L 82,252', pants, 21)}
+  <ellipse cx="90" cy="258" rx="21" ry="10" fill="${shoe}" stroke="${OUT}" stroke-width="3.5"/>
+
+  <!-- 머리 -->
+  <circle cx="78" cy="56" r="28" fill="${skin}" stroke="${OUT}" stroke-width="3.5"/>
+  <path d="${ponytail
+      ? 'M 50,64 Q 46,23 78,23 Q 110,23 107,60 Q 102,37 82,37 Q 60,37 55,69 Z'
+      : 'M 51,62 Q 49,24 78,24 Q 109,24 107,57 Q 100,43 80,43 Q 59,43 56,64 Z'}"
+    fill="${hair}" stroke="${OUT}" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 얼굴 -->
+  <circle cx="85" cy="70" r="5" fill="#f0a08e" opacity=".55"/>
+  <ellipse cx="85" cy="58" rx="3.2" ry="4.6" fill="${OUT}"/>
+  <ellipse cx="98" cy="56" rx="3.2" ry="4.6" fill="${OUT}"/>
+  <path d="M 78,48 L 90,46" stroke="${OUT}" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 94,45 L 103,45" stroke="${OUT}" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 88,71 Q 94,78 101,70" stroke="${OUT}" stroke-width="3"
+     fill="none" stroke-linecap="round"/>
+  <!-- 땀방울 -->
+  <path d="M 110,31 q 6,8 0,11 q -6,-3 0,-11" fill="#8fd0f2" stroke="${OUT}" stroke-width="2"/>
+
+  <!-- 앞쪽 팔 -->
+  ${limb(`M 70,94 L ${fe[0]},${fe[1]}`, shirt, 16)}
+  ${limb(`M ${fe[0]},${fe[1]} L ${fh[0]},${fh[1]}`, skin, 13)}
+  <circle cx="${fh[0]+5}" cy="${fh[1]+1}" r="12" fill="${skin}" stroke="${OUT}" stroke-width="3.5"/>`;
+}
+
+const C_GIRL = { shirt:'#e8563f', shirtDk:'#c8412d', pants:'#3a3a45', pantsDk:'#2c2c36',
+                 hair:'#7a4f30', hairDk:'#5e3b22', skin:'#f8d5b6', shoe:'#f7f2e8',
+                 ponytail:true };
+const C_BOY  = { shirt:'#bcd9ec', shirtDk:'#9dc2da', pants:'#ddd0b6', pantsDk:'#c9bb9d',
+                 hair:'#3b2b23', hairDk:'#2a1e18', skin:'#f8d5b6', shoe:'#ffffff',
+                 ponytail:false };
+
+/* (나)용 기본 자세 / (가)용 — 앞사람 너머로 팔을 뻗은 자세 */
+const GIRL_N = person(C_GIRL);
+const GIRL_R = person(Object.assign({}, C_GIRL, { reach:51, lift:50 }));
+const BOY_N  = person(C_BOY);
+
+document.getElementById('boy').innerHTML = BOY_N;
+let girlPose = null;
+
+/* ══════════════════════════════════════════════════════════
+   상자 그리기
+   ══════════════════════════════════════════════════════════ */
+const BX = 385, BY = 108, BW = 230, BH = 285;   // 앞면
+const DX = 20,  DY = 16;                        // 입체 깊이
+const GROUND = 393;
+
+document.getElementById('box').innerHTML = `
+  <!-- 윗면 -->
+  <path d="M ${BX},${BY} L ${BX+DX},${BY-DY} L ${BX+BW+DX},${BY-DY} L ${BX+BW},${BY} Z"
+        fill="#f2e7d2" stroke="${OUT}" stroke-width="3"/>
+  <!-- 옆면 -->
+  <path d="M ${BX+BW},${BY} L ${BX+BW+DX},${BY-DY} L ${BX+BW+DX},${BY+BH-DY} L ${BX+BW},${BY+BH} Z"
+        fill="url(#gBoxSide)" stroke="${OUT}" stroke-width="3"/>
+  <!-- 앞면 -->
+  <path d="M ${BX},${BY} L ${BX+BW},${BY} L ${BX+BW},${BY+BH} L ${BX},${BY+BH} Z"
+        fill="url(#gBoxFront)" stroke="${OUT}" stroke-width="3.5"/>
+  <!-- 결 -->
+  <g stroke="#c4ab84" stroke-width="2.2" fill="none" opacity=".8">
+    <path d="M ${BX+3},${BY+52}  q 110,4 ${BW-6},-2"/>
+    <path d="M ${BX+3},${BY+108} q 110,-4 ${BW-6},2"/>
+    <path d="M ${BX+3},${BY+164} q 110,4 ${BW-6},-2"/>
+    <path d="M ${BX+3},${BY+220} q 110,-4 ${BW-6},2"/>
+  </g>`;
+
+/* ══════════════════════════════════════════════════════════
+   상태
+   ══════════════════════════════════════════════════════════ */
+const PX_PER_N = 12;      // 1 N = 12 px
+const PX_PER_M = 55;      // 1 m = 55 px
+const MAX_DX   = 178;     // 최대 이동 거리(px) — 양 끝 인물이 화면 밖으로 나가지 않는 한계
+
+const st = { mode:'same', f1:4, f2:3, m:5,
+             showNet:true, showRuler:false,
+             playing:false, dx:0, v:0, t:0, done:false };
+
+const $ = (id)=>document.getElementById(id);
+const fmt = (x)=> (Math.round(x*10)%10===0) ? x.toFixed(0) : x.toFixed(1);
+
+/* 알짜힘: 오른쪽(+) 기준 */
+function net(){
+  return st.mode==='same' ? (st.f1 + st.f2) : (st.f1 - st.f2);
+}
+
+/* ── 화살표 path ── */
+function arrow(x, y, len, dir, th, hl, hw){
+  const L = Math.max(0, len);
+  if (L < 2) return '';
+  const h  = Math.min(hl, L*0.65);          // 짧은 힘도 화살대가 남도록
+  const k  = Math.max(h/hl, 0.45);          // 머리·굵기를 함께 줄인다
+  const w  = hw*k, t = th*k;
+  const x2 = x + dir*(L - h);
+  const tp = x + dir*L;
+  return `M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+          L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z`;
+}
+
+function lbl(x, y, main, sub, color, size){
+  const s = size || 25;
+  return `<text x="${x}" y="${y}" fill="${color}"
+      font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+      paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${main}${
+      sub ? `<tspan font-size="${s*0.62}" dy="${s*0.24}" font-style="italic">${sub}</tspan>` : ''}</text>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   그리기
+   ══════════════════════════════════════════════════════════ */
+function render(){
+  const F = net(), aF = Math.abs(F);
+  const XL = BX + 20, XR = BX + BW - 20;
+
+  /* ── 사람 배치 ── */
+  const girl = $('girl'), boy = $('boy');
+  if (st.mode === 'same'){
+    // 뒤에 선 사람은 앞사람 너머로 팔을 뻗어 상자 위쪽을 민다
+    if (girlPose !== 'R'){ girl.innerHTML = GIRL_R; girlPose = 'R'; }
+    girl.setAttribute('transform','translate(204,125)');
+    boy .setAttribute('transform','translate(273,162) scale(0.86)');
+  } else {
+    if (girlPose !== 'N'){ girl.innerHTML = GIRL_N; girlPose = 'N'; }
+    girl.setAttribute('transform','translate(255,125)');
+    boy .setAttribute('transform',`translate(${BX+BW+DX+130},125) scale(-1,1)`);
+  }
+
+  /* ── 눈금 ── */
+  let ruler = '';
+  if (st.showRuler){
+    let g = '';
+    for (let n=0; n<=15; n++){
+      const x = XL + n*PX_PER_N;
+      if (x > BX+BW-4) break;
+      g += `<line x1="${x}" y1="${BY+18}" x2="${x}" y2="${BY+BH-14}"
+              stroke="#c9b998" stroke-width="${n%5===0?1.6:0.9}"
+              stroke-dasharray="${n%5===0?'':'3 5'}" opacity=".9"/>`;
+    }
+    ruler = `<g>${g}</g>`;
+  }
+
+  /* ── 화살표 ── */
+  let a = '';
+  if (st.mode === 'same'){
+    const y1=185, y2=240, y3=305;
+    a += `<path d="${arrow(XL, y1, st.f1*PX_PER_N, 1, 13, 24, 28)}"
+             fill="#2f6fd0" stroke="#1c4c96" stroke-width="2" stroke-linejoin="round"/>`;
+    a += lbl(XL+4, y1+34, 'F', '1', '#1c4c96');
+    a += `<path d="${arrow(XL, y2, st.f2*PX_PER_N, 1, 13, 24, 28)}"
+             fill="#2f6fd0" stroke="#1c4c96" stroke-width="2" stroke-linejoin="round"/>`;
+    a += lbl(XL+4, y2+34, 'F', '2', '#1c4c96');
+    if (st.showNet){
+      a += `<path d="${arrow(XL, y3, aF*PX_PER_N, 1, 15, 26, 32)}"
+               fill="#e8562a" stroke="#b83c17" stroke-width="2" stroke-linejoin="round"/>`;
+      a += `<text x="${XL+4}" y="${y3+38}" fill="#b83c17"
+              font-family="Times New Roman, serif" font-size="22" font-weight="700"
+              paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">
+              <tspan font-style="italic">F</tspan>=<tspan font-style="italic">F</tspan><tspan
+                font-size="14" dy="5">1</tspan><tspan dy="-5">+</tspan><tspan
+                font-style="italic">F</tspan><tspan font-size="14" dy="5">2</tspan></text>`;
+    }
+  } else {
+    const y1=222, y3=305;
+    a += `<path d="${arrow(XL, y1, st.f1*PX_PER_N, 1, 13, 24, 28)}"
+             fill="#2f6fd0" stroke="#1c4c96" stroke-width="2" stroke-linejoin="round"/>`;
+    a += lbl(XL+4, y1+36, 'F', '1', '#1c4c96');
+    a += `<path d="${arrow(XR, y1, st.f2*PX_PER_N, -1, 13, 24, 28)}"
+             fill="#2f6fd0" stroke="#1c4c96" stroke-width="2" stroke-linejoin="round"/>`;
+    a += lbl(XR-32, y1+36, 'F', '2', '#1c4c96');
+
+    if (st.showNet){
+      if (aF < 0.001){
+        a += `<text x="${(XL+XR)/2}" y="${y3+8}" text-anchor="middle" fill="#1c4c96"
+                font-family="Times New Roman, serif" font-size="23" font-weight="700"
+                paint-order="stroke" stroke="#fff" stroke-width="4">
+                <tspan font-style="italic">F</tspan> = 0</text>
+              <text x="${(XL+XR)/2}" y="${y3+34}" text-anchor="middle" fill="#1c4c96"
+                font-family="Pretendard, Malgun Gothic, sans-serif" font-size="16" font-weight="700"
+                paint-order="stroke" stroke="#fff" stroke-width="4">힘의 평형</text>`;
+      } else {
+        const dir = F>0 ? 1 : -1;
+        const ox  = F>0 ? XL : XR;
+        a += `<path d="${arrow(ox, y3, aF*PX_PER_N, dir, 15, 26, 32)}"
+                 fill="#e8562a" stroke="#b83c17" stroke-width="2" stroke-linejoin="round"/>`;
+        const tx = F>0 ? XL+4 : XR-96;
+        a += `<text x="${tx}" y="${y3+38}" fill="#b83c17"
+                font-family="Times New Roman, serif" font-size="22" font-weight="700"
+                paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">
+                <tspan font-style="italic">F</tspan>=<tspan font-style="italic">F</tspan><tspan
+                  font-size="14" dy="5">${F>0?1:2}</tspan><tspan dy="-5">−</tspan><tspan
+                  font-style="italic">F</tspan><tspan font-size="14" dy="5">${F>0?2:1}</tspan></text>`;
+      }
+    }
+  }
+  $('arrows').innerHTML = ruler + a;
+
+  /* ── 이동 (모드별 기본 위치 + 밀린 거리) ── */
+  const base = st.mode === 'same' ? 90 : 0;
+  $('scene').setAttribute('transform', `translate(${base + st.dx},0)`);
+
+  /* ── 속도선 ── */
+  let sp = '';
+  if (st.playing && Math.abs(st.v) > 0.05){
+    const s = st.v > 0 ? -1 : 1;
+    for (let i=0;i<3;i++){
+      const y = GROUND - 12 - i*15, L = 34 + i*16;
+      const x0 = st.v>0 ? BX-12 : BX+BW+DX+12;
+      sp += `<line x1="${x0}" y1="${y}" x2="${x0+s*L}" y2="${y}"
+              stroke="#bfae8f" stroke-width="4" stroke-linecap="round" opacity=".55"/>`;
+    }
+  }
+  $('speed').innerHTML = sp;
+
+  /* ── 패널 숫자 ── */
+  $('v1').textContent = fmt(st.f1)+' N';
+  $('v2').textContent = fmt(st.f2)+' N';
+  $('vm').textContent = st.m+' kg';
+  $('who1').textContent = st.mode==='same' ? '뒤에 선 사람이 미는 힘' : '왼쪽 사람이 미는 힘';
+  $('who2').textContent = st.mode==='same' ? '앞에 선 사람이 미는 힘' : '오른쪽 사람이 미는 힘';
+
+  /* ── 계산식 ── */
+  const calc = $('calc');
+  const acc  = aF / st.m;
+  let eq, stTxt, zero = false;
+
+  if (st.mode === 'same'){
+    eq = `<span class="sym">F</span> = <span class="sym">F</span><sub>1</sub> + <span class="sym">F</span><sub>2</sub>
+          = <span class="n">${fmt(st.f1)} + ${fmt(st.f2)} = <b>${fmt(aF)} N</b></span>`;
+    stTxt = aF < .001
+      ? '두 사람 모두 힘을 주지 않았다. 상자는 그대로 정지해 있다.'
+      : `알짜힘의 방향은 두 힘과 같은 <b>오른쪽</b>.<br>
+         <span class="sym">a</span> = <span class="sym">F</span>/<span class="sym">m</span>
+         = ${fmt(aF)} ÷ ${st.m} = <b>${acc.toFixed(2)} m/s²</b> 로 점점 빨라진다.`;
+  } else {
+    const big = st.f1 >= st.f2 ? [st.f1, st.f2, 1, 2] : [st.f2, st.f1, 2, 1];
+    eq = `<span class="sym">F</span> = <span class="sym">F</span><sub>${big[2]}</sub> − <span class="sym">F</span><sub>${big[3]}</sub>
+          = <span class="n">${fmt(big[0])} − ${fmt(big[1])} = <b>${fmt(aF)} N</b></span>`;
+    if (aF < .001){
+      zero = true;
+      stTxt = '두 힘의 크기가 같고 방향이 반대 → <b>힘의 평형</b>.<br>' +
+              '알짜힘이 0 이므로 상자의 운동 상태는 변하지 않는다.';
+    } else {
+      stTxt = `알짜힘의 방향은 더 큰 힘 쪽인 <b>${F>0?'오른쪽':'왼쪽'}</b>.<br>
+         <span class="sym">a</span> = <span class="sym">F</span>/<span class="sym">m</span>
+         = ${fmt(aF)} ÷ ${st.m} = <b>${acc.toFixed(2)} m/s²</b>`;
+    }
+  }
+  calc.className = 'calc' + (zero ? ' zero' : '');
+  calc.innerHTML = `<div class="eq">${eq}</div><div class="st">${stTxt}</div>`;
+
+  /* ── 실시간 운동 상태 ── */
+  $('live').innerHTML = (st.playing || st.dx !== 0)
+    ? `속력 <b>${Math.abs(st.v).toFixed(2)} m/s</b> · 이동 거리
+       <b>${(Math.abs(st.dx)/PX_PER_M).toFixed(2)} m</b>${
+       st.done ? ' · 끝까지 밀렸다' : ''}`
+    : '«밀어 보기»를 누르면 알짜힘의 방향으로 점점 빨라진다.';
+
+  /* ── 캡션 ── */
+  $('caption').innerHTML = st.mode === 'same'
+    ? `<b>(가)</b> <span class="fig">F</span><sub>1</sub>, <span class="fig">F</span><sub>2</sub>가
+       <b>같은 방향</b>으로 작용할 때 알짜힘의 크기는
+       <span class="fig">F</span> = <span class="fig">F</span><sub>1</sub> + <span class="fig">F</span><sub>2</sub> 이다.`
+    : `<b>(나)</b> <span class="fig">F</span><sub>1</sub>, <span class="fig">F</span><sub>2</sub>가
+       <b>반대 방향</b>으로 작용할 때 알짜힘의 크기는
+       <span class="fig">F</span> = <span class="fig">F</span><sub>1</sub> − <span class="fig">F</span><sub>2</sub> 이다.`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   애니메이션
+   ══════════════════════════════════════════════════════════ */
+let last = 0;
+function loop(ts){
+  if (!st.playing){ last = 0; return; }
+  if (!last) last = ts;
+  const dt = Math.min(0.05, (ts - last)/1000);
+  last = ts;
+
+  const F = net();
+  if (Math.abs(F) > 0.001 && !st.done){
+    const a = F / st.m;                 // m/s²
+    st.v += a*dt;
+    st.dx += st.v*dt*PX_PER_M;
+    if (Math.abs(st.dx) >= MAX_DX){
+      st.dx = Math.sign(st.dx)*MAX_DX;
+      st.done = true; st.playing = false;
+      $('play').textContent = '▶ 밀어 보기';
+    }
+  }
+  render();
+  if (st.playing) requestAnimationFrame(loop);
+}
+
+function stop(){
+  st.playing = false; last = 0;
+  $('play').textContent = '▶ 밀어 보기';
+}
+function resetMove(){
+  stop(); st.dx = 0; st.v = 0; st.done = false; render();
+}
+
+/* ══════════════════════════════════════════════════════════
+   이벤트
+   ══════════════════════════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick = ()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+    st.mode = t.dataset.mode;
+    resetMove();
+  };
+});
+
+$('s1').oninput = e=>{ st.f1 = +e.target.value; resetMove(); };
+$('s2').oninput = e=>{ st.f2 = +e.target.value; resetMove(); };
+$('sm').oninput = e=>{ st.m  = +e.target.value; resetMove(); };
+$('cNet').onchange   = e=>{ st.showNet   = e.target.checked; render(); };
+$('cRuler').onchange = e=>{ st.showRuler = e.target.checked; render(); };
+
+$('play').onclick = ()=>{
+  if (st.playing){ stop(); return; }
+  if (Math.abs(net()) < 0.001){
+    const c = $('calc');
+    c.style.transition = 'none'; c.style.transform = 'translateX(-6px)';
+    setTimeout(()=>{ c.style.transition='transform .35s'; c.style.transform='translateX(0)'; }, 30);
+    return;
+  }
+  if (st.done) resetMove();
+  st.playing = true;
+  $('play').textContent = '⏸ 멈춤';
+  requestAnimationFrame(loop);
+};
+$('reset').onclick = resetMove;
+
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick = ()=>{
+    const [mode, f1, f2] = b.dataset.p.split(',');
+    st.mode = mode; st.f1 = +f1; st.f2 = +f2;
+    $('s1').value = f1; $('s2').value = f2;
+    document.querySelectorAll('.tab').forEach(x=>
+      x.classList.toggle('on', x.dataset.mode === mode));
+    resetMove();
+  };
+});
+
+/* 주소 끝에 #opp · #same · #opp/5/3 처럼 붙이면 그 상황으로 바로 열린다
+   (수업 자료에 특정 상황을 바로 거는 링크로 쓸 수 있다) */
+(function(){
+  const h = decodeURIComponent(location.hash.slice(1)).trim();
+  if (!h) return;
+  const p = h.split(/[\/,\s]+/);
+  if (p[0] === 'opp'  || p[0] === '나') st.mode = 'opp';
+  if (p[0] === 'same' || p[0] === '가') st.mode = 'same';
+  const clamp = v => Math.min(8, Math.max(0, Math.round(v*2)/2));
+  if (p[1] !== undefined && p[1] !== '' && !isNaN(+p[1])){ st.f1 = clamp(+p[1]); $('s1').value = st.f1; }
+  if (p[2] !== undefined && p[2] !== '' && !isNaN(+p[2])){ st.f2 = clamp(+p[2]); $('s2').value = st.f2; }
+  document.querySelectorAll('.tab').forEach(x=>
+    x.classList.toggle('on', x.dataset.mode === st.mode));
+})();
+
+render();
+</script>
+</body>
+</html>

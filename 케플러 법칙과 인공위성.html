@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>케플러 법칙과 인공위성</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>케플러 법칙과 인공위성</h1>
+    <p>행성의 타원 궤도와 인공위성의 등속 원운동을 실제 물리량으로 계산해 보자.
+       <span class="tag">역학과 에너지 26~31쪽</span><span class="tag">태양·지구는 정지</span><span class="tag">공기 저항 무시</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="a">(가) 행성의 타원 궤도</button>
+        <button class="tab" data-mode="b">(나) 인공위성의 궤도 속력</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+
+      <!-- ══ (가) 패널 ══ -->
+      <div id="panA">
+        <h2>궤도 모양 바꾸기</h2>
+        <div class="ctl">
+          <div class="top"><span>이심률 <span class="sym">e</span></span>
+            <span class="val" id="vE">0.40</span></div>
+          <input type="range" id="sE" min="0" max="0.7" step="0.01" value="0.4">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>긴반지름 <span class="sym">a</span></span>
+            <span class="val" id="vA">1.20 AU</span></div>
+          <input type="range" id="sA" min="0.6" max="2" step="0.05" value="1.2">
+        </div>
+
+        <h2>케플러 법칙 계산</h2>
+        <div class="calc" id="calcA"></div>
+
+        <div class="btnrow">
+          <button class="b pri" id="playA">▶ 공전</button>
+          <button class="b" id="resetA">↺ 근일점으로</button>
+        </div>
+        <div class="live" id="liveA"></div>
+
+        <label class="chk"><input type="checkbox" id="cSec" checked> 같은 시간에 쓸고 간 부채꼴</label>
+        <label class="chk"><input type="checkbox" id="cVel" checked> 근일점·원일점 속도 화살표</label>
+        <label class="chk"><input type="checkbox" id="cAux" checked> 보조선(중심·긴반지름)</label>
+
+        <h2>궤도 불러오기</h2>
+        <div class="presets">
+          <button class="preset" data-pa="1.00,0.02"><b>지구</b> · <span class="sym">a</span>=1.00 AU, <span class="sym">e</span>=0.02</button>
+          <button class="preset" data-pa="0.70,0.01"><b>금성</b> · <span class="sym">a</span>=0.70 AU, <span class="sym">e</span>=0.01</button>
+          <button class="preset" data-pa="1.50,0.09"><b>화성</b> · <span class="sym">a</span>=1.50 AU, <span class="sym">e</span>=0.09</button>
+          <button class="preset" data-pa="1.20,0.00"><b>원 궤도</b> · <span class="sym">e</span>=0</button>
+          <button class="preset" data-pa="1.20,0.70"><b>납작한 타원</b> · <span class="sym">e</span>=0.70</button>
+        </div>
+      </div>
+
+      <!-- ══ (나) 패널 ══ -->
+      <div id="panB" style="display:none">
+        <h2>궤도 설정</h2>
+        <div class="ctl">
+          <div class="top"><span>궤도 반지름 <span class="sym">r</span></span>
+            <span class="val" id="vR">6.60 <span class="sym">R</span></span></div>
+          <input type="range" id="sR" min="0" max="1000" step="1" value="453">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>위성의 질량 <span class="sym">m</span></span>
+            <span class="val" id="vM">1000 kg</span></div>
+          <input type="range" id="sM" min="200" max="5000" step="100" value="1000">
+        </div>
+
+        <h2>궤도 속력과 주기</h2>
+        <div class="calc" id="calcB"></div>
+        <div class="calc" id="calcB2"></div>
+
+        <div class="btnrow">
+          <button class="b pri" id="playB">▶ 공전</button>
+          <button class="b" id="resetB">↺ 처음으로</button>
+        </div>
+        <div class="live" id="liveB"></div>
+
+        <label class="chk"><input type="checkbox" id="cF" checked> 중력(구심력) 화살표</label>
+        <label class="chk"><input type="checkbox" id="cV2" checked> 속도 화살표</label>
+        <label class="chk"><input type="checkbox" id="cRef" checked> 기준 궤도 함께 보기</label>
+        <label class="chk"><input type="checkbox" id="cSpin" checked> 지구 자전과 관측소 표시</label>
+        <label class="chk"><input type="checkbox" id="cTan" checked> 중력이 없을 때의 직진 경로</label>
+
+        <h2>시간 배속</h2>
+        <div class="seg" id="segSp">
+          <button class="segbtn" data-sp="1000">느리게 &nbsp;×1000</button>
+          <button class="segbtn on" data-sp="6000">보통 &nbsp;×6000</button>
+          <button class="segbtn" data-sp="40000">빠르게 &nbsp;×40000</button>
+        </div>
+
+        <h2>상황 불러오기</h2>
+        <div class="presets">
+          <button class="preset" data-pb="1.0625"><b>국제우주정거장</b> · 고도 400 km</button>
+          <button class="preset" data-pb="geo"><b>정지 궤도</b> · <span class="sym">T</span> = 24시간</button>
+          <button class="preset" data-pb="4.1641"><b>내비게이션 위성</b> · 고도 20200 km</button>
+          <button class="preset" data-pb="60.0625"><b>달</b> · 384400 km</button>
+        </div>
+      </div>
+
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        (가)에서 <span class="sym">a</span>를 1.20 AU로 고정하고 이심률을 <span class="sym">e</span> = 0에서 0.60까지 키워 보자.
+        근일점 속력과 원일점 속력의 비 <span class="sym">v</span><sub>근</sub> : <span class="sym">v</span><sub>원</sub>은 어떻게 변하는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">면적 속도가 일정하므로 <span class="sym">r</span><sub>근</sub><span class="sym">v</span><sub>근</sub> =
+          <span class="sym">r</span><sub>원</sub><span class="sym">v</span><sub>원</sub>이고,
+          <span class="sym">v</span><sub>근</sub>/<span class="sym">v</span><sub>원</sub> = (1+<span class="sym">e</span>)/(1−<span class="sym">e</span>)이다.
+          <span class="sym">e</span> = 0이면 1배(원 궤도라 속력이 일정), <span class="sym">e</span> = 0.60이면 1.6/0.4 = <b>4배</b>가 된다.
+          이심률이 커질수록 근일점에서 훨씬 빨라진다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        긴반지름을 <span class="sym">a</span> = 1.00 AU에서 2.00 AU로 <b>2배</b>로 늘리면 공전 주기 <span class="sym">T</span>는 몇 배가 되는가?
+        시뮬레이션의 <span class="sym">T</span> 값으로 확인해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">케플러 제3법칙 <span class="sym">T</span>² ∝ <span class="sym">a</span>³ 이므로
+          <span class="sym">T</span> ∝ <span class="sym">a</span><sup>3/2</sup>, 즉 2<sup>3/2</sup> = <b>약 2.83배</b>이다.
+          실제로 시뮬레이션에서 1.00 AU일 때 1.00년, 2.00 AU일 때 약 2.83년으로 나온다.
+          거리가 2배가 되어도 주기는 2배가 아니라 그보다 더 길어진다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        「국제우주정거장 안의 우주인이 둥둥 떠 있는 것은 그곳에 <b>중력이 작용하지 않기 때문</b>이다.」
+        이 설명은 옳은가? (나) 탭에서 고도 400 km의 중력 가속도를 확인해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>옳지 않다.</b> 고도 400 km에서도 중력 가속도는
+          <span class="sym">a</span> = <span class="sym">GM</span>/<span class="sym">r</span>² = 8.61 m/s²로,
+          지표면의 9.72 m/s²의 <b>약 89 %</b>나 된다. 오히려 이 중력이 <b>구심력 역할</b>을 하기 때문에 위성이 원운동을 한다.
+          우주인이 떠 보이는 까닭은 우주정거장과 사람이 <b>똑같은 가속도로 함께 자유 낙하</b>하고 있어서 서로 밀거나 받치는 힘이
+          0이 되기 때문이다(무중력이 아니라 <b>무중량 상태</b>).</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        방송·기상 위성을 <b>정지 궤도</b>에 올리는 까닭은 무엇인가? 정지 궤도의 반지름과 고도를 시뮬레이션에서 찾아보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">주기가 지구의 자전 주기(24시간)와 같아지려면
+          <span class="sym">r</span> = (<span class="sym">GMT</span>²/4π²)<sup>1/3</sup> ≈ <b>4.2×10⁷ m</b>(지구 반지름의 약 6.6배),
+          즉 고도 <b>약 36000 km</b>이다. 이때 위성은 지상에서 볼 때 <b>하늘의 같은 자리</b>에 머물러 보이므로,
+          안테나를 고정해 두어도 24시간 내내 통신할 수 있다. 시뮬레이션에서 관측소 표시를 켜면 위성과 관측소가 함께 도는 것을 볼 수 있다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        (나)에서 위성의 질량 <span class="sym">m</span>만 200 kg에서 5000 kg으로 바꾸어 보자.
+        궤도 속력과 주기는 어떻게 변하는가? 그 까닭은?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>전혀 변하지 않는다.</b> 중력이 구심력이므로
+          <span class="sym">GMm</span>/<span class="sym">r</span>² = <span class="sym">mv</span>²/<span class="sym">r</span> 에서
+          양변의 <span class="sym">m</span>이 <b>약분</b>되어 <span class="sym">v</span> = √(<span class="sym">GM</span>/<span class="sym">r</span>)가 된다.
+          위성에 작용하는 중력의 크기 <span class="sym">F</span>는 질량에 비례해 커지지만, 같은 비율로 관성(질량)도 커지므로
+          가속도와 속력은 그대로다. 이는 무거운 물체와 가벼운 물체가 같은 가속도로 낙하하는 것과 같은 이유이다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">케플러 법칙과 인공위성 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>{const v=x.toFixed(d);return v==='-0.0'?'0.0':v;};
+
+/* ═════════ 물리 상수 ═════════ */
+const G      = 6.67e-11;
+const M_E    = 5.97e24;          // 지구 질량 (kg)
+const R_E    = 6.4e6;            // 지구 반지름 (m)
+const GM_E   = G*M_E;            // 3.9820e14
+const M_SUN  = 1.989e30;
+const GM_SUN = G*M_SUN;          // 1.3267e20
+const AU     = 1.496e11;         // m
+const YR     = 3.15576e7;        // s (365.25 일)
+const DAY    = 86400;            // s
+const R_GEO  = Math.cbrt(GM_E*DAY*DAY/(4*Math.PI*Math.PI));   // 정지 궤도 반지름 (m)
+const RR_GEO = R_GEO/R_E;
+const RR_MIN = 1.03, RR_MAX = 62;
+
+const st={mode:'a', playing:false,
+          e:0.40, a:1.20, tA:0,           // (가)  tA: 년
+          rr:RR_GEO, m:1000, tB:0, sp:6000,  // (나)  tB: 초(모의 시각)
+          sec:true, vel:true, aux:true,
+          showF:true, showV:true, showRef:true, showSpin:true, showTan:true};
+
+/* ═════════ 도우미 ═════════ */
+function arrowA(x,y,len,angleDeg,color,dark,th=12,hl=20,hw=25){
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function lbl(x,y,main,sub,color,size,anchor){
+  const s=size||22;
+  return `<text x="${x}" y="${y}" fill="${color}" text-anchor="${anchor||'start'}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.6}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+function txt(x,y,s,o){
+  o=o||{};
+  return `<text x="${x}" y="${y}" fill="${o.c||'#5a5245'}" font-size="${o.s||14}"
+   text-anchor="${o.a||'start'}" font-weight="${o.w||400}"
+   font-family="Pretendard, Malgun Gothic, sans-serif"
+   paint-order="stroke" stroke="#fff" stroke-width="${o.st===0?0:(o.st||4.5)}"
+   stroke-linejoin="round">${s}</text>`;
+}
+function num(x,d){ return x.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function fmtT(s){
+  if(s<7200) return fmt(s/60,1)+' 분';
+  if(s<3*DAY) return fmt(s/3600,2)+' 시간';
+  if(s<400*DAY) return fmt(s/DAY,2)+' 일';
+  return fmt(s/YR,2)+' 년';
+}
+/* 케플러 방정식 E − e sinE = M */
+function solveE(M,e){
+  let E=M+e*Math.sin(M);
+  for(let i=0;i<14;i++){
+    const f=E-e*Math.sin(E)-M, fp=1-e*Math.cos(E);
+    if(Math.abs(fp)<1e-9) break;
+    const d=f/fp; E-=d;
+    if(Math.abs(d)<1e-13) break;
+  }
+  return E;
+}
+
+/* ═══════════════════════════════════════════════
+   (가) 행성의 타원 궤도
+   ═══════════════════════════════════════════════ */
+const CXA=328, CYA=258, SA_MAX=150; // 타원 중심 / 1 AU 최대 픽셀
+
+function orbitPeriod(aAU){ return 2*Math.PI*Math.sqrt(Math.pow(aAU*AU,3)/GM_SUN); } // s
+function speedAt(rAU,aAU){ return Math.sqrt(GM_SUN*(2/(rAU*AU)-1/(aAU*AU))); }      // m/s
+
+function sunSVG(x,y,R){
+  let rays='';
+  for(let i=0;i<12;i++){
+    const t=i*Math.PI/6;
+    rays+=`<line x1="${(x+Math.cos(t)*(R+3)).toFixed(1)}" y1="${(y+Math.sin(t)*(R+3)).toFixed(1)}"
+      x2="${(x+Math.cos(t)*(R+11)).toFixed(1)}" y2="${(y+Math.sin(t)*(R+11)).toFixed(1)}"
+      stroke="#f0a63a" stroke-width="3.5" stroke-linecap="round"/>`;
+  }
+  return rays+`<circle cx="${x}" cy="${y}" r="${R}" fill="#fbc24a" stroke="#c9741c" stroke-width="3.2"/>
+    <circle cx="${x-R*0.28}" cy="${y-R*0.28}" r="${R*0.34}" fill="#fdd97e" opacity=".8"/>`;
+}
+function planetSVG(x,y,R){
+  return `<circle cx="${x}" cy="${y}" r="${R}" fill="#7fb8dd" stroke="${OUT}" stroke-width="2.6"/>
+    <path d="M ${x-R*0.8},${y-R*0.2} q ${R*0.5},${-R*0.6} ${R*0.9},${-R*0.05}
+      q ${R*0.2},${R*0.5} ${-R*0.4},${R*0.5} q ${-R*0.5},${R*0.1} ${-R*0.5},${-R*0.45} Z"
+      fill="#6db563"/>
+    <path d="M ${x+R*0.05},${y+R*0.3} q ${R*0.45},${-R*0.25} ${R*0.6},${R*0.25}
+      q ${-R*0.3},${R*0.35} ${-R*0.6},${-R*0.25} Z" fill="#6db563"/>`;
+}
+
+function renderA(){
+  const a=st.a, e=st.e, b=a*Math.sqrt(1-e*e);
+  /* 화면에 꽉 차도록 축척을 정한다(최대 150 px/AU). 축척 막대로 크기를 알 수 있게 한다. */
+  const SA=Math.min(235/a, 215/b, SA_MAX);
+  const aPx=SA*a, bPx=SA*b, cPx=SA*a*e;
+  const sunX=CXA-cPx, sunY=CYA;
+  const Ts=orbitPeriod(a), Ty=Ts/YR;
+
+  const rPer=a*(1-e), rAph=a*(1+e);
+  const vPer=speedAt(rPer,a), vAph=speedAt(rAph,a);
+
+  /* 현재 위치 */
+  const M=2*Math.PI*(((st.tA/Ty)%1)+1)%(2*Math.PI);
+  const E=solveE(M,e);
+  const px=CXA-aPx*Math.cos(E), py=CYA+bPx*Math.sin(E);
+  const rNow=a*(1-e*Math.cos(E));
+  const vNow=speedAt(rNow,a);
+  const vAng=Math.atan2(bPx*Math.cos(E), aPx*Math.sin(E))*180/Math.PI;
+
+  /* 같은 시간 Δt = T/16 동안 쓸고 간 부채꼴 */
+  const NDIV=16, dM=2*Math.PI/NDIV, dt=Ts/NDIV;
+  const areaAU=(a*b/2)*dM;                       // AU²  (E − e sinE = M 이므로 두 부채꼴이 정확히 같다)
+  function sector(Mc){
+    const N=90; let d=`M ${sunX.toFixed(1)} ${sunY.toFixed(1)}`;
+    for(let i=0;i<=N;i++){
+      const Mi=Mc-dM/2+dM*i/N, Ei=solveE(Mi,e);
+      d+=` L ${(CXA-aPx*Math.cos(Ei)).toFixed(1)} ${(CYA+bPx*Math.sin(Ei)).toFixed(1)}`;
+    }
+    return d+' Z';
+  }
+  function arcLen(Mc){
+    const N=200; let L=0,ox=null,oy=null;
+    for(let i=0;i<=N;i++){
+      const Mi=Mc-dM/2+dM*i/N, Ei=solveE(Mi,e);
+      const x=a*Math.cos(Ei), y=b*Math.sin(Ei);
+      if(ox!==null) L+=Math.hypot(x-ox,y-oy);
+      ox=x; oy=y;
+    }
+    return L;      // AU
+  }
+  const l1=arcLen(0), l2=arcLen(Math.PI);
+  const vm1=l1*AU/dt, vm2=l2*AU/dt;              // m/s (평균 속력)
+
+  let o='';
+  /* 부채꼴 */
+  if(st.sec){
+    o+=`<path d="${sector(0)}" fill="#f6c98e" fill-opacity=".62" stroke="#d79a52" stroke-width="2"/>`;
+    o+=`<path d="${sector(Math.PI)}" fill="#f6c98e" fill-opacity=".62" stroke="#d79a52" stroke-width="2"/>`;
+  }
+  /* 궤도 타원 */
+  o+=`<ellipse cx="${CXA}" cy="${CYA}" rx="${aPx.toFixed(1)}" ry="${bPx.toFixed(1)}"
+       fill="none" stroke="#9c9282" stroke-width="2.6"/>`;
+
+  /* 보조선 */
+  const circular = e<0.05;
+  if(st.aux){
+    o+=`<line x1="${(CXA-aPx).toFixed(1)}" y1="${CYA}" x2="${(CXA+aPx).toFixed(1)}" y2="${CYA}"
+         stroke="#b9ad96" stroke-width="1.6" stroke-dasharray="7 6"/>`;
+    if(!circular){
+      o+=`<circle cx="${CXA}" cy="${CYA}" r="4" fill="#7d7263"/>`;
+      o+=`<line x1="${CXA}" y1="${CYA-8}" x2="${CXA}" y2="${CYA-28}" stroke="#9c9282" stroke-width="1.6"/>`;
+      o+=txt(CXA,CYA-34,'타원의 중심',{a:'middle',s:13.5,c:'#7d7263'});
+    }
+    /* 긴반지름 a : 중심 → 원일점 */
+    o+=`<line x1="${CXA}" y1="${CYA-9}" x2="${CXA}" y2="${CYA+9}" stroke="#8a6a3c" stroke-width="2"/>`;
+    o+=arrowA(CXA,CYA,aPx,0,'#c8a56e','#8a6a3c',3.5,11,12);
+    o+=txt(CXA+aPx/2,CYA+30,'긴반지름 a',{a:'middle',s:14,c:'#8a6a3c',w:700});
+  }
+
+  /* 근일점·원일점 표시 */
+  o+=`<circle cx="${(CXA-aPx).toFixed(1)}" cy="${CYA}" r="4.5" fill="${OUT}"/>`;
+  o+=`<circle cx="${(CXA+aPx).toFixed(1)}" cy="${CYA}" r="4.5" fill="${OUT}"/>`;
+  o+=txt(CXA-aPx-12,CYA-8,'근일점',{a:'end',s:15,w:700,c:'#463a2b'});
+  o+=txt(CXA+aPx+12,CYA-8,'원일점',{a:'start',s:15,w:700,c:'#463a2b'});
+
+  /* 부채꼴 이름 */
+  if(st.sec){
+    o+=lbl(sunX-(sunX-(CXA-aPx))*0.55, CYA-15,'S','1','#a56a1e',21,'middle');
+    o+=lbl(sunX+((CXA+aPx)-sunX)*0.55, CYA-15,'S','2','#a56a1e',21,'middle');
+  }
+
+  /* 태양 */
+  o+=sunSVG(sunX,sunY,21);
+  o+=txt(sunX,CYA+50,'태양',{a:'middle',s:14.5,w:700,c:'#b8600f'});
+  o+=txt(sunX,CYA+68,circular?'(초점 = 중심)':'(초점)',{a:'middle',s:13,c:'#a08256'});
+
+  /* 근일점·원일점 속도 화살표 */
+  const vpx=v=>Math.max(16,Math.min(112,v/1000*1.15));
+  if(st.vel){
+    const L1=vpx(vPer), L2=vpx(vAph);
+    o+=arrowA(CXA-aPx,CYA,L1,90,'#d93a2b','#a52a1e',11,18,23);
+    o+=txt(CXA-aPx,CYA+L1+18,fmt(vPer/1000,1)+' km/s',{a:'middle',s:13.5,w:700,c:'#a52a1e'});
+    o+=arrowA(CXA+aPx,CYA,L2,270,'#d93a2b','#a52a1e',11,18,23);
+    o+=txt(CXA+aPx,CYA-L2-12,fmt(vAph/1000,1)+' km/s',{a:'middle',s:13.5,w:700,c:'#a52a1e'});
+  }
+
+  /* 동경(태양–행성) + 행성 + 속도 */
+  o+=`<line x1="${sunX.toFixed(1)}" y1="${sunY}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}"
+       stroke="#c9451f" stroke-width="2" stroke-dasharray="6 5"/>`;
+  o+=arrowA(px,py,vpx(vNow),vAng,'#d93a2b','#a52a1e',11,18,23);
+  o+=planetSVG(px,py,11);
+  o+=lbl(px+14,py-14,'v','','#a52a1e',20);
+
+  /* 축척 막대 (1 AU) */
+  o+=`<line x1="40" y1="498" x2="${(40+SA).toFixed(1)}" y2="498" stroke="#7d7263" stroke-width="3"/>`;
+  o+=`<line x1="40" y1="492" x2="40" y2="504" stroke="#7d7263" stroke-width="3"/>`;
+  o+=`<line x1="${(40+SA).toFixed(1)}" y1="492" x2="${(40+SA).toFixed(1)}" y2="504" stroke="#7d7263" stroke-width="3"/>`;
+  o+=txt(40,486,'1 AU = 1.496×10¹¹ m',{s:12.5,c:'#7d7263',w:700,st:0});
+
+  /* ── 오른쪽: 케플러 제3법칙 그래프 ── */
+  const GX0=706,GX1=964,GY0=262,GY1=104, AX=8.6;
+  const gx=v=>GX0+(GX1-GX0)*v/AX, gy=v=>GY0-(GY0-GY1)*v/AX;
+  o+=`<rect x="640" y="46" width="340" height="254" rx="12" fill="#fdfaf3" stroke="#e0d6c2" stroke-width="1.5"/>`;
+  o+=txt(656,68,'케플러 제3법칙',{s:14.5,w:700,c:'#8a6a3c',st:0});
+  o+=`<text x="964" y="68" text-anchor="end" fill="#b83c17" font-family="Times New Roman, serif"
+       font-size="17" font-weight="700"><tspan font-style="italic">T</tspan>² ∝ <tspan font-style="italic">a</tspan>³</text>`;
+  o+=`<text x="656" y="90" fill="#8a7c68" font-size="12"
+       font-family="Pretendard, Malgun Gothic, sans-serif"><tspan font-family="Times New Roman, serif"
+       font-style="italic" font-size="14">T</tspan>² (년²)</text>`;
+  /* 눈금 */
+  for(let k=2;k<=8;k+=2){
+    o+=`<line x1="${gx(k).toFixed(1)}" y1="${GY0}" x2="${gx(k).toFixed(1)}" y2="${GY1}" stroke="#efe8d9" stroke-width="1"/>`;
+    o+=`<line x1="${GX0}" y1="${gy(k).toFixed(1)}" x2="${GX1}" y2="${gy(k).toFixed(1)}" stroke="#efe8d9" stroke-width="1"/>`;
+    o+=txt(gx(k),GY0+16,''+k,{a:'middle',s:11,c:'#a89b86',st:0});
+    o+=txt(GX0-7,gy(k)+4,''+k,{a:'end',s:11,c:'#a89b86',st:0});
+  }
+  o+=`<line x1="${GX0}" y1="${GY0}" x2="${GX1}" y2="${GY0}" stroke="#9c9282" stroke-width="2"/>`;
+  o+=`<line x1="${GX0}" y1="${GY0}" x2="${GX0}" y2="${GY1}" stroke="#9c9282" stroke-width="2"/>`;
+  o+=`<line x1="${gx(0)}" y1="${gy(0)}" x2="${gx(AX).toFixed(1)}" y2="${gy(AX).toFixed(1)}"
+       stroke="#2f6fd0" stroke-width="2.2" stroke-dasharray="8 5"/>`;
+  const cA3=Math.pow(a,3), cT2=Ty*Ty;
+  if(cA3<=AX){
+    o+=`<circle cx="${gx(cA3).toFixed(1)}" cy="${gy(cT2).toFixed(1)}" r="7" fill="#e8562a" stroke="#b83c17" stroke-width="2.2"/>`;
+  }
+  const PLANETS=[['수성',0.387,0],['금성',0.723,0],['지구',1.000,1],['화성',1.524,1]];
+  PLANETS.forEach(function(p){
+    const A3=Math.pow(p[1],3), T2=Math.pow(orbitPeriod(p[1])/YR,2);
+    if(A3>AX) return;
+    o+=`<circle cx="${gx(A3).toFixed(1)}" cy="${gy(T2).toFixed(1)}" r="4.5" fill="#2ba39b" stroke="#1d7a74" stroke-width="1.8"/>`;
+    if(p[2]) o+=txt(gx(A3)+10,gy(T2)+15,p[0],{s:12,c:'#1d7a74',w:700});
+  });
+  /* 범례 */
+  o+=`<circle cx="742" cy="118" r="4.5" fill="#2ba39b" stroke="#1d7a74" stroke-width="1.8"/>`;
+  o+=txt(753,122,'태양계 행성',{s:12,c:'#1d7a74',w:700});
+  o+=`<circle cx="742" cy="140" r="6" fill="#e8562a" stroke="#b83c17" stroke-width="2"/>`;
+  o+=txt(753,144,'지금 설정한 궤도',{s:12,c:'#b83c17',w:700});
+  o+=`<text x="${GX1}" y="${GY0+32}" text-anchor="end" fill="#8a7c68" font-size="12"
+       font-family="Pretendard, Malgun Gothic, sans-serif"><tspan font-family="Times New Roman, serif"
+       font-style="italic" font-size="14">a</tspan>³ (AU³)</text>`;
+
+  /* ── 오른쪽 아래: 면적 속도 상자 ── */
+  o+=`<rect x="640" y="314" width="340" height="186" rx="12" fill="#fff8ec" stroke="#f0dfc0" stroke-width="1.5"/>`;
+  o+=txt(656,338,'케플러 제2법칙 · 같은 시간 Δt 동안',{s:14,w:700,c:'#8a6a3c',st:0});
+  o+=txt(656,358,'Δt = T/16 = '+fmtT(dt),{s:13,c:'#6b6152',st:0});
+  o+=`<line x1="656" y1="368" x2="964" y2="368" stroke="#f0dfc0" stroke-width="1.5"/>`;
+  o+=`<text x="656" y="390" fill="#a56a1e" font-size="14" font-weight="700"
+      font-family="Pretendard, Malgun Gothic, sans-serif"><tspan font-family="Times New Roman, serif"
+      font-style="italic">S</tspan><tspan font-size="10" dy="4">1</tspan><tspan dy="-4"> = </tspan>
+      <tspan font-family="Times New Roman, serif" font-style="italic">S</tspan><tspan font-size="10" dy="4">2</tspan>
+      <tspan dy="-4"> = ${num(areaAU,4)} AU²</tspan></text>`;
+  o+=txt(656,412,'→ 위치가 달라도 쓸고 간 넓이는 같다.',{s:13,c:'#6b6152',st:0});
+  o+=`<line x1="656" y1="424" x2="964" y2="424" stroke="#f0dfc0" stroke-width="1.5"/>`;
+  o+=txt(656,446,'근일점 쪽 호의 길이 ℓ₁ = '+num(l1,4)+' AU',{s:13,c:'#6b6152',st:0});
+  o+=txt(656,466,'원일점 쪽 호의 길이 ℓ₂ = '+num(l2,4)+' AU',{s:13,c:'#6b6152',st:0});
+  o+=txt(656,488,'평균 속력  '+fmt(vm1/1000,1)+' km/s  vs  '+fmt(vm2/1000,1)+' km/s',
+        {s:13.5,c:'#a52a1e',w:700,st:0});
+
+  stage.innerHTML=o;
+
+  /* 패널 */
+  $('vE').textContent=fmt(e,2);
+  $('vA').textContent=fmt(a,2)+' AU';
+  $('calcA').innerHTML=
+    `<div class="eq"><span class="sym">T</span>&thinsp;² = <span class="sym">a</span>&thinsp;³ &nbsp;→&nbsp;
+       <span class="sym">T</span> = ${fmt(Ty,3)} 년</div>
+     <div class="st">
+       <span class="sym">T</span> = 2π√(<span class="sym">a</span>³/<span class="sym">GM</span>)
+       = 2π√((${fmt(a,2)}×1.496×10¹¹)³ / 1.327×10²⁰) = ${(Ts).toExponential(3).replace('e+','×10')} s<br>
+       <span class="sym">a</span>³ = ${num(cA3,3)} AU³ ,
+       <span class="sym">T</span>² = ${num(cT2,3)} 년² → <b>거의 같다</b><br>
+       근일점 <span class="sym">r</span><sub>근</sub> = <span class="sym">a</span>(1−<span class="sym">e</span>)
+       = ${num(rPer,3)} AU , 원일점 <span class="sym">r</span><sub>원</sub> = ${num(rAph,3)} AU<br>
+       <span class="sym">v</span><sub>근</sub> = ${fmt(vPer/1000,2)} km/s ,
+       <span class="sym">v</span><sub>원</sub> = ${fmt(vAph/1000,2)} km/s ,
+       비 = <b>${fmt(vPer/vAph,2)} : 1</b></div>`;
+  $('liveA').innerHTML=
+    `경과 <b>${fmt(st.tA,2)} 년</b> · 태양까지 <b>${num(rNow,3)} AU</b> ·
+     속력 <b>${fmt(vNow/1000,2)} km/s</b>`;
+  $('caption').innerHTML=
+    `<b>제1법칙</b> 행성은 태양을 한 <b>초점</b>으로 하는 타원 궤도를 따라 운동한다. &nbsp;
+     <b>제2법칙</b> 태양과 행성을 잇는 선분이 같은 시간 동안 쓸고 간 면적은 같다
+     (<span class="fig">S</span><sub>1</sub> = <span class="fig">S</span><sub>2</sub>).
+     따라서 태양에 가까운 <b>근일점에서 빠르고</b> 먼 <b>원일점에서 느리다</b>. &nbsp;
+     <b>제3법칙</b> <span style="white-space:nowrap"><span class="fig">T</span>&thinsp;² ∝
+     <span class="fig">a</span>&thinsp;³ 이다.</span>
+     <span style="white-space:nowrap">(1 AU = 태양과 지구 사이의 평균 거리 = 1.496×10¹¹ m)</span>`;
+}
+
+/* ═══════════════════════════════════════════════
+   (나) 인공위성의 궤도 속력
+   ═══════════════════════════════════════════════ */
+const CXB=330, CYB=262, ORB=220;
+
+function earthSVG(cx,cy,R,spinDeg){
+  const k=R/100, sw=(3.2/k).toFixed(2);
+  return `<defs><clipPath id="ec"><circle cx="0" cy="0" r="100"/></clipPath>
+    <radialGradient id="eg" cx="0.35" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#a9dcf5"/><stop offset="1" stop-color="#6ba6d0"/>
+    </radialGradient></defs>
+   <g transform="translate(${cx},${cy}) scale(${k})">
+     <circle cx="0" cy="0" r="100" fill="url(#eg)"/>
+     <g clip-path="url(#ec)" transform="rotate(${(-spinDeg).toFixed(2)})">
+       <path d="M -86,-38 q 32,-30 68,-10 q 22,12 6,34 q -24,26 -56,12 q -26,-12 -18,-36 Z" fill="#78bb68"/>
+       <path d="M 6,14 q 38,-18 58,10 q 12,22 -16,38 q -34,16 -50,-10 q -10,-20 8,-38 Z" fill="#78bb68"/>
+       <path d="M -52,44 q 26,-12 40,12 q 4,22 -20,28 q -26,2 -30,-18 q -2,-16 10,-22 Z" fill="#78bb68"/>
+       <path d="M 40,-72 q 30,-8 42,14 q 4,18 -20,22 q -28,2 -30,-16 q 0,-16 8,-20 Z" fill="#78bb68"/>
+     </g>
+     <circle cx="0" cy="0" r="100" fill="none" stroke="${OUT}" stroke-width="${sw}"/>
+   </g>`;
+}
+function satSVG(x,y,ang,k){
+  return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${k})">
+    <line x1="-13" y1="0" x2="13" y2="0" stroke="${OUT}" stroke-width="3"/>
+    <rect x="-34" y="-7" width="21" height="14" rx="2.5" fill="#7fb3e8" stroke="${OUT}" stroke-width="3"/>
+    <rect x="13" y="-7" width="21" height="14" rx="2.5" fill="#7fb3e8" stroke="${OUT}" stroke-width="3"/>
+    <rect x="-11" y="-9" width="22" height="18" rx="3" fill="#efe2c4" stroke="${OUT}" stroke-width="3"/>
+    <line x1="0" y1="-9" x2="0" y2="-19" stroke="${OUT}" stroke-width="3"/>
+    <circle cx="0" cy="-21" r="4" fill="#e8d9b8" stroke="${OUT}" stroke-width="2.6"/>
+  </g>`;
+}
+
+function renderB(){
+  const rr=st.rr, r=rr*R_E;
+  const v=Math.sqrt(GM_E/r);
+  const T=2*Math.PI*Math.sqrt(r*r*r/GM_E);
+  const F=GM_E*st.m/(r*r);
+  const ag=GM_E/(r*r);
+  const g0=GM_E/(R_E*R_E);
+  const vEsc0=Math.sqrt(2*GM_E/R_E);
+  const vEscR=Math.sqrt(2*GM_E/r);
+  const alt=r-R_E;
+  const ER=ORB/rr;                                   // 지구 반지름 (px)
+  const isGeo=Math.abs(rr-RR_GEO)/RR_GEO<0.004;
+
+  const th=2*Math.PI*(st.tB/T);                      // 위성 위치각 (rad, 반시계)
+  const thE=2*Math.PI*(st.tB/DAY);                   // 지구 자전각
+  const sx=CXB+ORB*Math.cos(th), sy=CYB-ORB*Math.sin(th);
+
+  let o='';
+  /* 궤도 원 */
+  o+=`<circle cx="${CXB}" cy="${CYB}" r="${ORB}" fill="none"
+       stroke="${isGeo?'#e8562a':'#9c9282'}" stroke-width="${isGeo?3:2.4}"
+       stroke-dasharray="${isGeo?'':'0'}"/>`;
+
+  /* 기준 궤도 */
+  if(st.showRef){
+    const refs=[[1.0625,'국제우주정거장','#8a7c68'],[RR_GEO,'정지 궤도','#c9451f'],[60.0625,'달 궤도','#5b8fd9']];
+    refs.forEach(function(q){
+      const R=ER*q[0];
+      if(R>238||Math.abs(R-ORB)<7) return;
+      o+=`<circle cx="${CXB}" cy="${CYB}" r="${R.toFixed(1)}" fill="none" stroke="${q[2]}"
+           stroke-width="1.6" stroke-dasharray="5 6" opacity=".75"/>`;
+      o+=txt(CXB,CYB-R-7,q[1],{a:'middle',s:11.5,c:q[2],w:700});
+    });
+  }
+
+  /* 지구 */
+  o+=earthSVG(CXB,CYB,ER,thE*180/Math.PI);
+
+  /* 관측소(자전 표시) */
+  if(st.showSpin){
+    const ox=CXB+ER*Math.cos(thE), oy=CYB-ER*Math.sin(thE);
+    o+=`<line x1="${CXB}" y1="${CYB}" x2="${(CXB+(ER+16)*Math.cos(thE)).toFixed(1)}"
+         y2="${(CYB-(ER+16)*Math.sin(thE)).toFixed(1)}" stroke="#c9451f" stroke-width="1.6"
+         stroke-dasharray="4 5" opacity=".8"/>`;
+    o+=`<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="6" fill="#e8562a" stroke="${OUT}" stroke-width="2.2"/>`;
+  }
+
+  /* 중력이 없을 때의 직진 경로(관성) → 실제로는 그만큼 지구 쪽으로 «낙하»한다 */
+  if(st.showTan){
+    const LT=150;
+    const ux=-Math.sin(th), uy=-Math.cos(th);          // 속도(접선) 방향
+    const tx=sx+ux*LT, ty=sy+uy*LT;
+    const dphi=Math.atan2(LT,ORB);
+    const ox2=CXB+ORB*Math.cos(th+dphi), oy2=CYB-ORB*Math.sin(th+dphi);
+    o+=`<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}"
+         stroke="#a89b86" stroke-width="2" stroke-dasharray="8 6"/>`;
+    const fl=Math.hypot(ox2-tx,oy2-ty);
+    o+=arrowA(tx,ty,fl,Math.atan2(oy2-ty,ox2-tx)*180/Math.PI,'#8fd0c9','#1d7a74',8,15,18);
+    const anc = ux>0.3?'start' : (ux<-0.3?'end':'middle');
+    o+=txt(tx+ux*10, ty+uy*10+(Math.abs(uy)<0.3?4:(uy>0?14:-6)),'중력이 없다면 직진',
+           {a:anc,s:13,c:'#8a7c68',w:700});
+    o+=txt((tx+ox2)/2+(ox2-tx)*0.15-(oy2-ty)*0.35, (ty+oy2)/2+(oy2-ty)*0.15+(ox2-tx)*0.35,
+           '낙하',{a:'middle',s:12.5,c:'#1d7a74',w:700});
+  }
+
+  /* 반지름 r */
+  o+=`<line x1="${CXB}" y1="${CYB}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}"
+       stroke="#463a2b" stroke-width="1.8" stroke-dasharray="7 6"/>`;
+  o+=lbl(CXB+ORB*0.5*Math.cos(th)+10, CYB-ORB*0.5*Math.sin(th)-8,'r','','#463a2b',21);
+
+  /* 중력(구심력) — 항상 지구 중심 방향 */
+  if(st.showF){
+    const ang=Math.atan2(CYB-sy,CXB-sx)*180/Math.PI;
+    o+=arrowA(sx,sy,62,ang,'#2f6fd0','#1c4c96',12,20,25);
+    const fx=sx+62*Math.cos(ang*Math.PI/180)*0.62, fy=sy+62*Math.sin(ang*Math.PI/180)*0.62;
+    o+=lbl(fx+12,fy+22,'F','','#1c4c96',21);
+  }
+  /* 속도(접선 방향) */
+  if(st.showV){
+    const vang=Math.atan2(-Math.cos(th),-Math.sin(th))*180/Math.PI;
+    const vl=Math.max(18,Math.min(92,v/1000*11.5));
+    o+=arrowA(sx,sy,vl,vang,'#d93a2b','#a52a1e',11,18,23);
+    o+=lbl(sx-Math.sin(th)*vl-6, sy-Math.cos(th)*vl-12,'v','','#a52a1e',21);
+  }
+  /* 위성 */
+  o+=satSVG(sx,sy,-th*180/Math.PI,0.78);
+  o+=lbl(sx+16,sy+30,'m','','#463a2b',20);
+
+  /* 지구 중심 M */
+  if(ER>=48) o+=lbl(CXB,CYB+8,'M','','#2b2318',22,'middle');
+  else       o+=txt(CXB,CYB+ER+20,'지구 (M)',{a:'middle',s:13.5,w:700,c:'#2b2318'});
+
+  if(isGeo){
+    o+=txt(CXB,CYB+ORB+30,'정지 궤도 — 위성과 관측소가 같은 각속도로 돈다',
+           {a:'middle',s:14,w:700,c:'#c9451f'});
+  }
+
+  /* 축척 막대 */
+  const kmPerPx=6400/ER;
+  const CANDS=[1000,2000,5000,10000,20000,50000,100000,200000,500000];
+  let barKm=CANDS[0], bestD=1e12;
+  CANDS.forEach(function(c){ const d=Math.abs(c/kmPerPx-110); if(d<bestD){bestD=d;barKm=c;} });
+  const barPx=barKm/kmPerPx;
+  o+=`<line x1="34" y1="498" x2="${(34+barPx).toFixed(1)}" y2="498" stroke="#7d7263" stroke-width="3"/>`;
+  o+=`<line x1="34" y1="492" x2="34" y2="504" stroke="#7d7263" stroke-width="3"/>`;
+  o+=`<line x1="${(34+barPx).toFixed(1)}" y1="492" x2="${(34+barPx).toFixed(1)}" y2="504" stroke="#7d7263" stroke-width="3"/>`;
+  o+=txt(34,486,'축척 '+num(barKm,0)+' km',{s:12.5,c:'#7d7263',w:700,st:0});
+
+  /* ── 오른쪽: v–r 그래프 ── */
+  const GX0=706,GX1=962,GY0=284,GY1=104, VMAX=12;
+  const lx=q=>GX0+(GX1-GX0)*Math.log(q)/Math.log(64);
+  const ly=q=>GY0-(GY0-GY1)*q/VMAX;
+  o+=`<rect x="640" y="46" width="340" height="278" rx="12" fill="#fdfaf3" stroke="#e0d6c2" stroke-width="1.5"/>`;
+  o+=txt(656,68,'궤도 반지름과 속력',{s:14.5,w:700,c:'#8a6a3c',st:0});
+  o+=txt(656,90,'속력 (km/s)',{s:12,c:'#8a7c68',st:0});
+  for(let k=3;k<=12;k+=3){
+    o+=`<line x1="${GX0}" y1="${ly(k).toFixed(1)}" x2="${GX1}" y2="${ly(k).toFixed(1)}" stroke="#efe8d9" stroke-width="1"/>`;
+    o+=txt(GX0-7,ly(k)+4,''+k,{a:'end',s:11,c:'#a89b86',st:0});
+  }
+  [1,2,4,8,16,32,64].forEach(function(k){
+    o+=`<line x1="${lx(k).toFixed(1)}" y1="${GY0}" x2="${lx(k).toFixed(1)}" y2="${GY0+5}" stroke="#9c9282" stroke-width="1.6"/>`;
+    o+=txt(lx(k),GY0+18,''+k,{a:'middle',s:11,c:'#a89b86',st:0});
+  });
+  o+=`<line x1="${GX0}" y1="${GY0}" x2="${GX1}" y2="${GY0}" stroke="#9c9282" stroke-width="2"/>`;
+  o+=`<line x1="${GX0}" y1="${GY0}" x2="${GX0}" y2="${GY1}" stroke="#9c9282" stroke-width="2"/>`;
+  let dOrb='',dEsc='';
+  for(let i=0;i<=80;i++){
+    const q=Math.pow(64,i/80), vv=Math.sqrt(GM_E/(q*R_E))/1000;
+    dOrb+=(i?' L ':'M ')+lx(q).toFixed(1)+' '+ly(vv).toFixed(1);
+    dEsc+=(i?' L ':'M ')+lx(q).toFixed(1)+' '+ly(vv*Math.SQRT2).toFixed(1);
+  }
+  o+=`<path d="${dEsc}" fill="none" stroke="#e8562a" stroke-width="2.4" stroke-dasharray="8 5"/>`;
+  o+=`<path d="${dOrb}" fill="none" stroke="#2f6fd0" stroke-width="2.8"/>`;
+  [[1.0625,'ISS','#8a7c68',275,'start',5,GY1+8],
+   [RR_GEO,'정지 궤도','#c9451f',275,'start',5,GY1+8],
+   [60.0625,'달','#5b8fd9',192,'end',-5,204]].forEach(function(q){
+    o+=`<line x1="${lx(q[0]).toFixed(1)}" y1="${GY0}" x2="${lx(q[0]).toFixed(1)}" y2="${q[6]}"
+         stroke="${q[2]}" stroke-width="1.4" stroke-dasharray="4 5" opacity=".85"/>`;
+    o+=txt(lx(q[0])+q[5],q[3],q[1],{a:q[4],s:12,c:q[2],w:700});
+  });
+  o+=txt(GX1-4,124,'탈출 속력 = √2 × 궤도 속력',{a:'end',s:12.5,c:'#b83c17',w:700});
+  o+=txt(GX1-4,150,'궤도 속력  v = √(GM/r)',{a:'end',s:12.5,c:'#1c4c96',w:700});
+  o+=`<circle cx="${lx(Math.min(64,rr)).toFixed(1)}" cy="${ly(v/1000).toFixed(1)}" r="7"
+       fill="#e8562a" stroke="#b83c17" stroke-width="2.2"/>`;
+  o+=`<text x="${GX1}" y="${GY0+34}" text-anchor="end" fill="#8a7c68" font-size="12"
+       font-family="Pretendard, Malgun Gothic, sans-serif"><tspan font-family="Times New Roman, serif"
+       font-style="italic" font-size="14">r</tspan> / <tspan font-family="Times New Roman, serif"
+       font-style="italic" font-size="14">R</tspan> (로그 눈금)</text>`;
+
+  /* ── 오른쪽 아래: 수치 상자 ── */
+  o+=`<rect x="640" y="340" width="340" height="160" rx="12" fill="#fff8ec" stroke="#f0dfc0" stroke-width="1.5"/>`;
+  o+=txt(656,364,'지표면에서',{s:14,w:700,c:'#8a6a3c',st:0});
+  o+=`<text x="656" y="388" fill="#6b6152" font-size="13.5"
+      font-family="Pretendard, Malgun Gothic, sans-serif"><tspan font-family="Times New Roman, serif"
+      font-style="italic">g</tspan> = <tspan font-family="Times New Roman, serif"
+      font-style="italic">GM</tspan>/<tspan font-family="Times New Roman, serif"
+      font-style="italic">R</tspan>² = ${fmt(g0,2)} m/s²</text>`;
+  o+=`<text x="656" y="410" fill="#b83c17" font-size="13.5" font-weight="700"
+      font-family="Pretendard, Malgun Gothic, sans-serif">탈출 속력 <tspan font-family="Times New Roman, serif"
+      font-style="italic">v</tspan><tspan font-size="10" dy="4">e</tspan><tspan dy="-4"> = √(2</tspan><tspan
+      font-family="Times New Roman, serif" font-style="italic">GM</tspan>/<tspan
+      font-family="Times New Roman, serif" font-style="italic">R</tspan><tspan>) = ${fmt(vEsc0/1000,2)} km/s</tspan></text>`;
+  o+=`<line x1="656" y1="422" x2="964" y2="422" stroke="#f0dfc0" stroke-width="1.5"/>`;
+  o+=txt(656,444,'현재 궤도에서의 중력 가속도',{s:14,w:700,c:'#8a6a3c',st:0});
+  o+=`<text x="656" y="468" fill="#6b6152" font-size="13.5"
+      font-family="Pretendard, Malgun Gothic, sans-serif"><tspan font-family="Times New Roman, serif"
+      font-style="italic">a</tspan> = <tspan font-family="Times New Roman, serif"
+      font-style="italic">GM</tspan>/<tspan font-family="Times New Roman, serif"
+      font-style="italic">r</tspan>² = ${fmt(ag,2)} m/s² &#160;(지표면의 ${fmt(ag/g0*100,0)} %)</text>`;
+  o+=txt(656,490,'→ 중력은 0이 아니다. 이 중력이 구심력이다.',{s:13,c:'#a52a1e',w:700,st:0});
+
+  stage.innerHTML=o;
+
+  /* 패널 */
+  $('vR').innerHTML=fmt(rr,2)+' <span class="sym">R</span>';
+  $('vM').textContent=st.m+' kg';
+  $('calcB').className='calc'+(isGeo?' good':'');
+  $('calcB').innerHTML=
+    `<div class="eq"><span class="sym">GMm</span>/<span class="sym">r</span>² =
+      <span class="sym">mv</span>²/<span class="sym">r</span> →
+      <span class="sym">v</span> = √(<span class="sym">GM</span>/<span class="sym">r</span>)</div>
+     <div class="st">
+       <span class="sym">r</span> = ${fmt(rr,2)}<span class="sym">R</span> =
+       ${r.toExponential(3).replace('e+','×10')} m (고도 ${num(alt/1000,0)} km)<br>
+       <span class="sym">v</span> = √(3.982×10¹⁴ / ${r.toExponential(2).replace('e+','×10')})
+       = <b>${fmt(v/1000,2)} km/s</b><br>
+       <span class="sym">T</span> = 2π√(<span class="sym">r</span>³/<span class="sym">GM</span>)
+       = <b>${fmtT(T)}</b>${isGeo?'<br><b>지구 자전 주기와 같다 → 정지 궤도</b>':''}</div>`;
+  $('calcB2').innerHTML=
+    `<div class="eq"><span class="sym">F</span> = <span class="sym">GMm</span>/<span class="sym">r</span>²
+       = ${F<1000?fmt(F,1)+' N':num(F/1000,2)+' kN'}</div>
+     <div class="st">
+       중력 가속도 <span class="sym">a</span> = <span class="sym">F</span>/<span class="sym">m</span>
+       = ${fmt(ag,2)} m/s² (지표면 ${fmt(g0,2)} m/s²의 ${fmt(ag/g0*100,0)} %)<br>
+       이 궤도에서의 탈출 속력 √2<span class="sym">v</span> = ${fmt(vEscR/1000,2)} km/s</div>`;
+  $('liveB').innerHTML=
+    `모의 경과 시간 <b>${fmtT(st.tB)}</b> · 공전 <b>${fmt(st.tB/T,2)} 바퀴</b> ·
+     지구 자전 <b>${fmt(st.tB/DAY,2)} 바퀴</b>`;
+  $('caption').innerHTML=
+    `인공위성에 작용하는 <b>지구 중력이 구심력 역할</b>을 한다.
+     <span class="fig">GMm</span>/<span class="fig">r</span>² = <span class="fig">mv</span>²/<span class="fig">r</span>
+     에서 위성의 질량 <span class="fig">m</span>이 약분되어
+     <b><span class="fig">v</span> = √(<span class="fig">GM</span>/<span class="fig">r</span>)</b> 이다.
+     궤도가 높을수록 속력은 <b>느려지고</b> 주기는 <b>길어진다</b>.
+     (파란 화살표 <span class="fig">F</span>는 <b>방향만</b> 나타낸다. 크기는 오른쪽 아래 수치를 보자.)`;
+}
+
+/* ═════════ 공통 ═════════ */
+function render(){
+  $('panA').style.display = st.mode==='a' ? '' : 'none';
+  $('panB').style.display = st.mode==='b' ? '' : 'none';
+  if(st.mode==='a') renderA(); else renderB();
+  const t=st.playing?'⏸ 멈춤':'▶ 공전';
+  $('playA').textContent=t; $('playB').textContent=t;
+}
+
+let last=0;
+function loop(ts){
+  if(!st.playing){last=0;return;}
+  if(!last)last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){ requestAnimationFrame(loop); return; }
+  if(st.mode==='a') st.tA+=dt*0.25;          // 실제 1초 = 0.25년
+  else              st.tB+=dt*st.sp;         // 시간 배속
+  render();
+  if(st.playing) requestAnimationFrame(loop);
+}
+function toggle(){
+  st.playing=!st.playing;
+  if(st.playing){ last=0; requestAnimationFrame(loop); }
+  render();
+}
+
+/* ═════════ 이벤트 ═════════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); st.mode=t.dataset.mode; render();
+  };
+});
+$('sE').oninput=e=>{st.e=+e.target.value; render();};
+$('sA').oninput=e=>{st.a=+e.target.value; render();};
+$('cSec').onchange=e=>{st.sec=e.target.checked; render();};
+$('cVel').onchange=e=>{st.vel=e.target.checked; render();};
+$('cAux').onchange=e=>{st.aux=e.target.checked; render();};
+$('playA').onclick=toggle;
+$('resetA').onclick=()=>{st.playing=false; st.tA=0; render();};
+
+function u2r(u){ return RR_MIN*Math.pow(RR_MAX/RR_MIN, u/1000); }
+function r2u(x){ return Math.round(1000*Math.log(x/RR_MIN)/Math.log(RR_MAX/RR_MIN)); }
+$('sR').oninput=e=>{st.rr=u2r(+e.target.value); render();};
+$('sM').oninput=e=>{st.m=+e.target.value; render();};
+$('cF').onchange=e=>{st.showF=e.target.checked; render();};
+$('cV2').onchange=e=>{st.showV=e.target.checked; render();};
+$('cRef').onchange=e=>{st.showRef=e.target.checked; render();};
+$('cSpin').onchange=e=>{st.showSpin=e.target.checked; render();};
+$('playB').onclick=toggle;
+$('resetB').onclick=()=>{st.playing=false; st.tB=0; render();};
+document.querySelectorAll('#segSp .segbtn').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#segSp .segbtn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); st.sp=+b.dataset.sp; render();
+  };
+});
+
+document.querySelectorAll('.preset[data-pa]').forEach(b=>{
+  b.onclick=()=>{
+    const p=b.dataset.pa.split(',');
+    st.a=+p[0]; st.e=+p[1]; st.tA=0;
+    $('sA').value=st.a; $('sE').value=st.e;
+    st.mode='a';
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.mode==='a'));
+    render();
+  };
+});
+document.querySelectorAll('.preset[data-pb]').forEach(b=>{
+  b.onclick=()=>{
+    const p=b.dataset.pb;
+    st.rr = (p==='geo') ? RR_GEO : +p;
+    st.tB=0;
+    $('sR').value=r2u(st.rr);
+    st.mode='b';
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.mode==='b'));
+    render();
+  };
+});
+
+$('sR').value=r2u(st.rr);
+render();
+</script>
+</body>
+</html>

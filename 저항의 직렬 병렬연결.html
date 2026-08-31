@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>저항의 직렬연결과 병렬연결</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.v .val{color:#b07414}
+  .ctl.v input[type=range]{accent-color:#e8a13a}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:18px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent)}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>저항의 직렬연결과 병렬연결</h1>
+    <p>두 저항을 연결하는 방법에 따라 전류와 전압이 어떻게 달라지는지 비교해 보자.
+       <span class="tag">물리학 Ⅱ-1 · 77~81쪽 연계</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="series">(가) 직렬연결</button>
+        <button class="tab" data-mode="parallel">(나) 병렬연결</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 430" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>회로 조절</h2>
+      <div class="ctl v">
+        <div class="top"><span>전원의 전압 <span class="sym">V</span></span>
+          <span class="val" id="vV">12 V</span></div>
+        <input type="range" id="sV" min="3" max="24" step="1.5" value="12">
+      </div>
+      <div class="ctl">
+        <div class="top"><span>저항 <span class="sym">R</span><sub>1</sub></span>
+          <span class="val" id="vR1">4 Ω</span></div>
+        <input type="range" id="sR1" min="1" max="12" step="1" value="4">
+      </div>
+      <div class="ctl">
+        <div class="top"><span>저항 <span class="sym">R</span><sub>2</sub></span>
+          <span class="val" id="vR2">8 Ω</span></div>
+        <input type="range" id="sR2" min="1" max="12" step="1" value="8">
+      </div>
+
+      <h2>합성 저항과 전류</h2>
+      <div class="calc" id="calc"></div>
+
+      <div class="btnrow">
+        <button class="b" id="reset">↺ 초기화</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="cDots" checked> 전류(전하의 흐름) 애니메이션</label>
+      <label class="chk"><input type="checkbox" id="cHeat" checked> 소비 전력(발열) 표시</label>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets">
+        <button class="preset" data-p="series,12,4,8">(가) <b>4 Ω + 8 Ω</b> — 전압이 어떻게 나뉠까</button>
+        <button class="preset" data-p="series,12,6,6">(가) 같은 저항 두 개 직렬</button>
+        <button class="preset" data-p="parallel,12,4,8">(나) <b>4 Ω ∥ 8 Ω</b> — 전류가 어떻게 나뉠까</button>
+        <button class="preset" data-p="parallel,12,6,6">(나) 같은 저항 두 개 병렬</button>
+        <button class="preset" data-p="parallel,12,1,12">(나) 1 Ω ∥ 12 Ω — 전류는 어느 길로?</button>
+      </div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        직렬연결에서 두 저항에 흐르는 전류 <span class="sym">I</span><sub>1</sub>, <span class="sym">I</span><sub>2</sub>의 크기를 비교하면?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>같다</b>. 직렬 회로는 전류가 흐르는 길이 하나뿐이므로 모든 지점에서
+          전류의 세기가 같다. 대신 전압은 저항의 크기에 비례해 나뉜다
+          (<span class="sym">V</span><sub>1</sub>:<span class="sym">V</span><sub>2</sub> = <span class="sym">R</span><sub>1</sub>:<span class="sym">R</span><sub>2</sub>).</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        병렬연결에서 두 저항에 걸리는 전압 <span class="sym">V</span><sub>1</sub>, <span class="sym">V</span><sub>2</sub>를 비교하면?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>같다</b>(전원 전압과 같다). 두 저항의 양 끝이 같은 두 지점에 연결되어 있기
+          때문이다. 대신 전류는 저항이 작은 쪽으로 더 많이 흐른다
+          (<span class="sym">I</span><sub>1</sub>:<span class="sym">I</span><sub>2</sub> = <span class="sym">R</span><sub>2</sub>:<span class="sym">R</span><sub>1</sub>).</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        저항을 병렬로 연결할수록 합성 저항이 <b>작아지는</b> 까닭은 무엇일까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">전류가 흐를 수 있는 <b>길이 늘어나기</b> 때문이다. 도로에 차선이 늘어나면
+          전체적으로 차가 더 잘 통하는 것과 같다. 같은 전압에서 전체 전류가 커지므로
+          <span class="sym">R</span> = <span class="sym">V</span>/<span class="sym">I</span> 값, 즉 합성 저항은 작아진다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        가정의 전기 기구들은 직렬과 병렬 중 어떤 방식으로 연결되어 있을까? 왜 그럴까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>병렬</b>로 연결되어 있다. 병렬연결이면 ① 모든 기구에 같은 220 V 전압이 걸리고
+          ② 한 기구를 꺼도 다른 기구가 계속 작동한다. 직렬이면 하나를 끄는 순간
+          회로 전체가 끊어져 모든 기구가 꺼진다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        멀티탭 한 개에 소비 전력이 큰 기구를 여러 개 꽂으면 위험한 까닭을 (나) 회로로 설명해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">병렬로 기구를 추가할수록 합성 저항이 작아져 멀티탭의 <b>원줄에 흐르는
+          전체 전류가 커진다</b>. 전류가 허용값을 넘으면 전선에서 열이 심하게 발생해
+          화재의 위험이 있다. 그래서 소비 전력이 큰 기구는 나누어 꽂아야 한다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">저항의 직렬연결과 병렬연결 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>{
+  const v=x.toFixed(d); return v==='-0.0'?'0.0':v;
+};
+
+const st={mode:'series', V:12, R1:4, R2:8, dots:true, heat:true, offs:{}};
+
+function circuit(){
+  const {V,R1,R2}=st;
+  if(st.mode==='series'){
+    const Rt=R1+R2, I=V/Rt;
+    return {Rt, I, I1:I, I2:I, V1:I*R1, V2:I*R2, P1:I*I*R1, P2:I*I*R2};
+  }
+  const Rt=R1*R2/(R1+R2), I1=V/R1, I2=V/R2;
+  return {Rt, I:I1+I2, I1, I2, V1:V, V2:V, P1:V*I1, P2:V*I2};
+}
+
+/* ── 경로 유틸 ── */
+function pathLen(pts){
+  let L=0; for(let i=1;i<pts.length;i++) L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  return L;
+}
+function pointAt(pts,d){
+  for(let i=1;i<pts.length;i++){
+    const seg=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+    if(d<=seg){
+      const f=d/seg;
+      return [pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f, pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f];
+    }
+    d-=seg;
+  }
+  return pts[pts.length-1];
+}
+
+/* ── 회로 경로 정의 ── */
+function groups(){
+  if(st.mode==='series'){
+    return [{key:'m', pts:[[545,340],[850,340],[850,90],[150,90],[150,340],[456,340]], cur:'I'}];
+  }
+  return [
+    {key:'in',  pts:[[545,340],[850,340],[850,90],[706,90]], cur:'I'},
+    {key:'b1',  pts:[[706,90],[294,90]], cur:'I1'},
+    {key:'b2',  pts:[[706,90],[706,205],[294,205],[294,90]], cur:'I2'},
+    {key:'out', pts:[[294,90],[150,90],[150,340],[456,340]], cur:'I'},
+  ];
+}
+
+function resistorSVG(cx,cy,label,Rval,Vval,glow){
+  const w=100, zw=w-24, n=6, amp=12;
+  let d=`M ${cx-w/2} ${cy} L ${cx-zw/2} ${cy}`;
+  for(let i=0;i<n;i++){
+    const x1=cx-zw/2+zw*(i+0.5)/n;
+    d+=` L ${x1} ${cy+(i%2?amp:-amp)}`;
+  }
+  d+=` L ${cx+zw/2} ${cy} L ${cx+w/2} ${cy}`;
+  let out='';
+  if(st.heat&&glow>0.02)
+    out+=`<ellipse cx="${cx}" cy="${cy}" rx="${58+glow*26}" ry="${26+glow*16}" fill="#f2a13a" opacity="${Math.min(0.5,glow*0.5)}"/>`;
+  out+=`<path d="${d}" fill="none" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>`;
+  out+=`<text x="${cx}" y="${cy-26}" text-anchor="middle" font-size="16" font-weight="700" fill="#3a3226"
+    font-family="Times New Roman,serif" font-style="italic">R<tspan font-size="11" dy="3">${label}</tspan>
+    <tspan dy="-3" font-family="Pretendard,sans-serif" font-style="normal" font-size="13.5"> = ${Rval} Ω</tspan></text>`;
+  /* 전압 표시 */
+  out+=`<path d="M ${cx-w/2} ${cy+22} L ${cx-w/2} ${cy+34} L ${cx+w/2} ${cy+34} L ${cx+w/2} ${cy+22}"
+    fill="none" stroke="#2f6fd0" stroke-width="1.6" stroke-dasharray="4 3"/>
+   <text x="${cx}" y="${cy+54}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1c4c96"
+    font-family="Times New Roman,serif" font-style="italic">V<tspan font-size="10" dy="3">${label}</tspan>
+    <tspan dy="-3" font-family="Pretendard,sans-serif" font-style="normal" font-size="13"> = ${Vval} V</tspan></text>`;
+  return out;
+}
+
+/* dir=+1 : 오른쪽으로 흐름, dir=-1 : 왼쪽으로 흐름 (실제 전류 방향과 반드시 일치시킬 것) */
+function currentLabel(x,y,name,val,dir){
+  const d=dir||1;
+  return `<g>
+   <path d="M ${x-d*26} ${y} L ${x-d*6} ${y}" stroke="#d93a2b" stroke-width="4" stroke-linecap="round"/>
+   <path d="M ${x-d*10} ${y-6.5} L ${x+d*3} ${y} L ${x-d*10} ${y+6.5} Z" fill="#d93a2b"/>
+   <text x="${x+d*12}" y="${y+5}" text-anchor="${d>0?'start':'end'}" font-size="15" font-weight="700" fill="#a52a1e"
+    font-family="Times New Roman,serif" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="4">${name}<tspan font-family="Pretendard,sans-serif" font-style="normal" font-size="12.5"> = ${val} A</tspan></text></g>`;
+}
+
+function render(){
+  const c=circuit();
+  const Pmax=40;
+  let out='';
+
+  /* 도선 */
+  for(const g of groups()){
+    const d=g.pts.map((p,i)=>`${i?'L':'M'} ${p[0]} ${p[1]}`).join(' ');
+    out+=`<path d="${d}" fill="none" stroke="#8b8071" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  /* 접점 */
+  if(st.mode==='parallel'){
+    out+=`<circle cx="294" cy="90" r="7" fill="${OUT}"/><circle cx="706" cy="90" r="7" fill="${OUT}"/>
+     <text x="294" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#5f574a">a</text>
+     <text x="706" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#5f574a">b</text>`;
+  }
+
+  /* 전류 점 */
+  if(st.dots){
+    for(const g of groups()){
+      const L=pathLen(g.pts);
+      const I=c[g.cur];
+      const spacing=34;
+      const off=((st.offs[g.key]||0)%spacing+spacing)%spacing;
+      const rr=Math.min(5.5, 3+I*0.8);
+      for(let d0=off; d0<L; d0+=spacing){
+        const [x,y]=pointAt(g.pts,d0);
+        out+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr}" fill="#f2c96b" stroke="#c9931a" stroke-width="1.4"/>`;
+      }
+    }
+  }
+
+  /* 저항 */
+  if(st.mode==='series'){
+    out+=resistorSVG(350,90,'1',st.R1,fmt(c.V1),c.P1/Pmax);
+    out+=resistorSVG(650,90,'2',st.R2,fmt(c.V2),c.P2/Pmax);
+    out+=currentLabel(772,340,'I',fmt(c.I,2),1);
+    out+=currentLabel(268,340,'I',fmt(c.I,2),1);
+    out+=currentLabel(560,68,'I',fmt(c.I,2),-1);
+  }else{
+    out+=resistorSVG(500,90,'1',st.R1,fmt(c.V1),c.P1/Pmax);
+    out+=resistorSVG(500,205,'2',st.R2,fmt(c.V2),c.P2/Pmax);
+    out+=currentLabel(772,340,'I',fmt(c.I,2),1);
+    out+=currentLabel(628,120,'I',fmt(c.I1,2),-1);
+    out+=currentLabel(628,235,'I',fmt(c.I2,2),-1);
+  }
+
+  /* 전지 */
+  out+=`
+   <line x1="456" y1="340" x2="480" y2="340" stroke="#8b8071" stroke-width="5"/>
+   <line x1="521" y1="340" x2="545" y2="340" stroke="#8b8071" stroke-width="5"/>
+   <line x1="483" y1="316" x2="483" y2="364" stroke="${OUT}" stroke-width="9" stroke-linecap="round"/>
+   <line x1="517" y1="304" x2="517" y2="376" stroke="${OUT}" stroke-width="4" stroke-linecap="round"/>
+   <text x="530" y="392" font-size="17" font-weight="800" fill="#b83c17">＋</text>
+   <text x="458" y="392" font-size="17" font-weight="800" fill="#1c4c96">−</text>
+   <text x="500" y="416" text-anchor="middle" font-size="14.5" font-weight="700" fill="#5f574a">전원
+     <tspan font-family="Times New Roman,serif" font-style="italic"> V</tspan> = ${st.V} V</text>`;
+
+  /* 수식 요약 박스 */
+  const bx=90, by=st.mode==='series'?180:295;
+  out+=`<rect x="${bx-58}" y="${by}" width="0" height="0" fill="none"/>`;
+
+  stage.innerHTML=out;
+
+  /* 잘못 들어간 placeholder 제거 */
+  $('vV').textContent=st.V+' V';
+  $('vR1').textContent=st.R1+' Ω';
+  $('vR2').textContent=st.R2+' Ω';
+
+  if(st.mode==='series'){
+    $('calc').innerHTML=`
+     <div class="eq"><span class="sym">R</span><sub>합성</sub> = <span class="sym">R</span><sub>1</sub>+<span class="sym">R</span><sub>2</sub> = ${st.R1}+${st.R2} = <b>${fmt(c.Rt)} Ω</b></div>
+     <div class="st">전류 <span class="sym">I</span> = <span class="sym">V</span>/<span class="sym">R</span><sub>합성</sub> = ${st.V}/${fmt(c.Rt)} = <b>${fmt(c.I,2)} A</b> (어디서나 같다)<br>
+     전압은 나뉜다: ${fmt(c.V1)} V + ${fmt(c.V2)} V = ${st.V} V<br>
+     소비 전력 <span class="sym">P</span><sub>1</sub> = ${fmt(c.P1)} W, <span class="sym">P</span><sub>2</sub> = ${fmt(c.P2)} W</div>`;
+    $('caption').innerHTML=`<b>(가)</b> 직렬연결에서는 전류가 흐르는 길이 하나이므로
+      <b>전류가 어디서나 같고</b>, 전원 전압이 저항의 크기에 <b>비례해서 나뉜다</b>.
+      저항을 직렬로 연결할수록 합성 저항은 커진다.`;
+  }else{
+    $('calc').innerHTML=`
+     <div class="eq">1/<span class="sym">R</span><sub>합성</sub> = 1/${st.R1}+1/${st.R2} → <b>${fmt(c.Rt,2)} Ω</b></div>
+     <div class="st">두 저항에 걸리는 전압은 <b>${st.V} V로 같다</b><br>
+     전류가 나뉜다: ${fmt(c.I1,2)} A + ${fmt(c.I2,2)} A = <b>${fmt(c.I,2)} A</b><br>
+     소비 전력 <span class="sym">P</span><sub>1</sub> = ${fmt(c.P1)} W, <span class="sym">P</span><sub>2</sub> = ${fmt(c.P2)} W</div>`;
+    $('caption').innerHTML=`<b>(나)</b> 병렬연결에서는 두 저항의 양 끝이 같은 지점(a, b)에 붙어 있어
+      <b>전압이 같고</b>, 전류는 저항이 작은 길로 더 많이 흐르며 <b>나뉜다</b>.
+      저항을 병렬로 연결할수록 합성 저항은 작아진다.`;
+  }
+  $('live').innerHTML= st.mode==='series'
+    ? `노란 알갱이(전하)의 속력이 회로 어디서나 같은 것에 주목!`
+    : `갈림길(a, b)에서 알갱이가 나뉘는 모습에 주목! 저항이 작은 길로 더 많이 흐른다.`;
+}
+
+/* 애니메이션 */
+let last=0;
+function loop(ts){
+  if(!last)last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(st.dots){
+    const c=circuit();
+    for(const g of groups()){
+      st.offs[g.key]=(st.offs[g.key]||0)+c[g.cur]*22*dt;
+    }
+    render();
+  }
+  requestAnimationFrame(loop);
+}
+
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); st.mode=t.dataset.mode; st.offs={}; render();
+  };
+});
+$('sV').oninput=e=>{st.V=+e.target.value;render();};
+$('sR1').oninput=e=>{st.R1=+e.target.value;render();};
+$('sR2').oninput=e=>{st.R2=+e.target.value;render();};
+$('cDots').onchange=e=>{st.dots=e.target.checked;render();};
+$('cHeat').onchange=e=>{st.heat=e.target.checked;render();};
+$('reset').onclick=()=>{
+  st.V=12;st.R1=4;st.R2=8;st.offs={};
+  $('sV').value=12;$('sR1').value=4;$('sR2').value=8;
+  render();
+};
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const [mode,V,R1,R2]=b.dataset.p.split(',');
+    st.mode=mode; st.V=+V; st.R1=+R1; st.R2=+R2; st.offs={};
+    $('sV').value=V;$('sR1').value=R1;$('sR2').value=R2;
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.mode===mode));
+    render();
+  };
+});
+
+render();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>등가속도 운동 분석</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+
+  header.hd{margin-bottom:14px}
+  header.hd h1{
+    font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;
+  }
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{
+    display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px
+  }
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;
+  }
+
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{
+    flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;
+  }
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+
+  #stage{display:block;width:100%;height:auto;background:#fff}
+  .caption{
+    padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;
+    font-size:15px;
+  }
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+
+  .calc{
+    background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;
+  }
+  .calc .eq{
+    font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;
+  }
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{
+    flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;
+  }
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+
+  .live{
+    font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;
+  }
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{
+    text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;
+  }
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{
+    font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;
+  }
+  .q details summary{
+    cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;
+  }
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>등가속도 운동 분석</h1>
+    <p>알짜힘이 일정하면 가속도가 일정하다. 시간에 따라 속도와 위치가 어떻게 변하는지 분석해 보자.
+       <span class="tag">물리학 Ⅰ-1 · 22~29쪽 연계</span><span class="tag">마찰·공기 저항 무시</span></p>
+  </header>
+
+  <div class="layout">
+
+    <!-- ─────────── 무대 ─────────── -->
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="ramp">(가) 빗면을 내려오는 수레</button>
+        <button class="tab" data-mode="brake">(나) 자동차의 제동과 안전거리</button>
+      </div>
+
+      <svg id="stage" viewBox="0 0 1000 430" xmlns="http://www.w3.org/2000/svg"></svg>
+
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <!-- ─────────── 조작 패널 ─────────── -->
+    <div class="card panel">
+      <div id="panelRamp">
+        <h2>실험 조건</h2>
+        <div class="ctl">
+          <div class="top"><span>빗면의 각도 <span class="sym">θ</span></span>
+            <span class="val" id="vAng">5.0°</span></div>
+          <input type="range" id="sAng" min="3" max="15" step="0.5" value="5">
+        </div>
+
+        <h2>분석 결과</h2>
+        <div class="calc" id="calcRamp"></div>
+      </div>
+
+      <div id="panelBrake" style="display:none">
+        <h2>주행 조건</h2>
+        <div class="ctl">
+          <div class="top"><span>자동차의 속력 <span class="sym">v</span><sub>0</sub></span>
+            <span class="val" id="vV0">60 km/h</span></div>
+          <input type="range" id="sV0" min="30" max="120" step="10" value="60">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>반응 시간 <span class="sym">t</span><sub>반응</sub></span>
+            <span class="val" id="vTr">1.0 초</span></div>
+          <input type="range" id="sTr" min="0.6" max="1.5" step="0.1" value="1">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>제동 감속도 <span class="sym">a</span></span>
+            <span class="val" id="vDec">6.0 m/s²</span></div>
+          <input type="range" id="sDec" min="3" max="9" step="0.5" value="6">
+        </div>
+
+        <h2>정지 거리 계산</h2>
+        <div class="calc" id="calcBrake"></div>
+      </div>
+
+      <div class="btnrow">
+        <button class="b pri" id="play">▶ 출발</button>
+        <button class="b" id="reset">↺ 처음으로</button>
+      </div>
+
+      <div class="live" id="live"></div>
+
+      <div id="optRamp">
+        <label class="chk"><input type="checkbox" id="cStrobe" checked> 0.2초 간격 위치 점 찍기</label>
+        <label class="chk"><input type="checkbox" id="cVec" checked> 속도 화살표 보기</label>
+      </div>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets" id="presets"></div>
+    </div>
+
+  <!-- ─────────── 탐구 활동 ─────────── -->
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        빗면의 각도를 두 배로 하면 수레가 내려오는 데 걸리는 시간은 절반이 될까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">아니다. 가속도는 <span class="sym">a</span> = <span class="sym">g</span> sin<span class="sym">θ</span> 이고,
+          같은 거리를 내려올 때 걸리는 시간은 <span class="sym">t</span> = √(2<span class="sym">s</span>/<span class="sym">a</span>) 이다.
+          각도가 작을 때 sin<span class="sym">θ</span>는 대략 <span class="sym">θ</span>에 비례하므로 가속도는 약 2배,
+          시간은 약 1/√2 ≈ 0.71배가 된다. 시뮬레이션에서 5°와 10°를 비교해 보자.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        속도-시간 그래프에서 <b>직선의 기울기</b>와 <b>그래프 아래의 넓이</b>는 각각 무엇을 뜻할까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">기울기는 <b>가속도</b>(속도가 변하는 빠르기), 그래프 아래 넓이는 <b>변위</b>(이동 거리)이다.
+          정지 상태에서 출발한 등가속도 운동은 원점을 지나는 직선이 되고,
+          아래 넓이는 삼각형이므로 <span class="sym">s</span> = ½<span class="sym">at</span>² 이 된다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        0.2초 간격으로 찍힌 위치 점들의 <b>간격</b>은 시간이 지날수록 어떻게 변하는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">점점 넓어진다. 속도가 일정하게 빨라지므로 같은 시간(0.2초) 동안 이동한 거리가
+          점점 커지기 때문이다. 정지에서 출발하면 각 구간의 이동 거리는 1 : 3 : 5 : 7 : … 의
+          비(홀수 비)를 이룬다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        (나)에서 자동차의 속력을 60 km/h에서 120 km/h로 <b>2배</b> 올리면 정지 거리는 몇 배가 될까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">2배보다 훨씬 크다. 공주 거리(반응하는 동안 가는 거리) <span class="sym">v</span><sub>0</sub><span class="sym">t</span><sub>반응</sub>은 2배가 되지만,
+          제동 거리는 2<span class="sym">as</span> = <span class="sym">v</span><sub>0</sub>² 에서 <span class="sym">s</span> = <span class="sym">v</span><sub>0</sub>²/2<span class="sym">a</span> 이므로 <b>4배</b>가 된다.
+          속도가 빠를수록 안전거리를 훨씬 더 길게 확보해야 하는 까닭이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        비가 와서 감속도가 6 m/s²에서 3 m/s²로 줄면 제동 거리는 어떻게 될까? 시뮬레이션으로 확인해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">제동 거리 <span class="sym">s</span> = <span class="sym">v</span><sub>0</sub>²/2<span class="sym">a</span> 는 감속도에 반비례하므로 <b>2배</b>로 길어진다.
+          빗길에서는 같은 속력이라도 훨씬 긴 안전거리가 필요하다.</div>
+      </details>
+    </div>
+  </div>
+  </div><!-- /layout -->
+
+  <div class="foot">등가속도 운동 분석 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+/* ═══════════════ 공통 ═══════════════ */
+const OUT = '#463a2b';
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+const G = 9.8;
+const fmt = (x,d=1) => x.toFixed(d);
+
+const st = {
+  mode:'ramp',
+  ang:5, v0:60, tr:1.0, dec:6,
+  strobe:true, vec:true,
+  playing:false, t:0, done:false,
+  strobePts:[],       // {t,s}
+  graphS:[], graphV:[] // 그래프 궤적
+};
+
+/* ── 화살표 path (수평/각도) ── */
+function arrowPath(x, y, len, angleDeg, th, hl, hw){
+  const L = Math.max(0, len);
+  if (L < 2) return '';
+  const h = Math.min(hl, L*0.6);
+  const k = Math.max(h/hl, 0.45);
+  const w = hw*k, t = th*k;
+  const rad = angleDeg*Math.PI/180;
+  const ux = Math.cos(rad), uy = Math.sin(rad);
+  const px = -uy, py = ux;
+  const bx = x, by = y;
+  const sx = x + ux*(L-h), sy = y + uy*(L-h);
+  const tx = x + ux*L, ty = y + uy*L;
+  const p = (a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `M ${p(bx+px*t/2, by+py*t/2)} L ${p(sx+px*t/2, sy+py*t/2)}
+          L ${p(sx+px*w/2, sy+py*w/2)} L ${p(tx,ty)}
+          L ${p(sx-px*w/2, sy-py*w/2)} L ${p(sx-px*t/2, sy-py*t/2)}
+          L ${p(bx-px*t/2, by-py*t/2)} Z`;
+}
+function symLbl(x,y,main,sub,color,size){
+  const s = size||22;
+  return `<text x="${x}" y="${y}" fill="${color}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+
+/* ═══════════════ (가) 빗면 ═══════════════ */
+const RAMP = { topX:70, topY:0, L:3.0, pxPerM:230 };   // topY는 각도에 따라 계산
+
+function rampGeom(){
+  const rad = st.ang*Math.PI/180;
+  const runPx = RAMP.L*RAMP.pxPerM;
+  const baseY = 330;
+  const topY = baseY - Math.sin(rad)*runPx;
+  return {rad, runPx, baseY, topY,
+    dirX:Math.cos(rad), dirY:Math.sin(rad)};
+}
+function rampAccel(){ return G*Math.sin(st.ang*Math.PI/180); }
+function rampDuration(){ return Math.sqrt(2*RAMP.L/rampAccel()); }
+
+/* 수레 그림 (로컬: 바퀴 바닥 y=0, 중심 x=0) */
+function cartSVG(){
+  return `
+   <rect x="-34" y="-30" width="68" height="22" rx="4" fill="#bcd9ec" stroke="${OUT}" stroke-width="3"/>
+   <rect x="-26" y="-42" width="30" height="14" rx="3" fill="#e8563f" stroke="${OUT}" stroke-width="3"/>
+   <circle cx="-18" cy="-6" r="8" fill="#5f574a" stroke="${OUT}" stroke-width="3"/>
+   <circle cx="18"  cy="-6" r="8" fill="#5f574a" stroke="${OUT}" stroke-width="3"/>
+   <circle cx="-18" cy="-6" r="2.6" fill="#efe8d9"/>
+   <circle cx="18"  cy="-6" r="2.6" fill="#efe8d9"/>`;
+}
+
+function drawRamp(){
+  const g = rampGeom();
+  const s = Math.min(st.t>0 ? 0.5*rampAccel()*st.t*st.t : 0, RAMP.L);
+  const v = Math.min(rampAccel()*st.t, rampAccel()*rampDuration());
+  const px = RAMP.pxPerM;
+
+  /* 빗면 */
+  const x0=RAMP.topX, y0=g.topY, x1=RAMP.topX+g.dirX*g.runPx, y1=g.baseY;
+  let out = `
+   <!-- 바닥 -->
+   <line x1="20" y1="${g.baseY+34}" x2="640" y2="${g.baseY+34}" stroke="#c9bda6" stroke-width="3" stroke-linecap="round"/>
+   <line x1="20" y1="${g.baseY+40}" x2="640" y2="${g.baseY+40}" stroke="#e6dcc8" stroke-width="2" stroke-linecap="round"/>
+   <!-- 빗면 받침 -->
+   <path d="M ${x0} ${y0+6} L ${x1} ${y1+6} L ${x0} ${y1+6} Z" fill="#f2e7d2" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>
+   <!-- 레일 -->
+   <line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#8b8071" stroke-width="7" stroke-linecap="round"/>
+   <line x1="${x0}" y1="${y0-4}" x2="${x1}" y2="${y1-4}" stroke="#d8cdb8" stroke-width="2" stroke-linecap="round"/>`;
+
+  /* 각도 표시 */
+  out += `<path d="M ${x0+108} ${y1+6} A 108 108 0 0 0 ${x0+108*Math.cos(g.rad)} ${y1+6-108*Math.sin(g.rad)}"
+            fill="none" stroke="#b83c17" stroke-width="2"/>
+          ${symLbl(x0+120, y1-6, 'θ','', '#b83c17', 20)}
+          <text x="${x0+150}" y="${y1-6}" font-size="14" fill="#6b6152">= ${fmt(st.ang)}°</text>`;
+
+  /* 0.2초 간격 점 */
+  if (st.strobe){
+    for (const p of st.strobePts){
+      const sx = x0+g.dirX*p.s*px, sy = y0+g.dirY*p.s*px;
+      out += `<circle cx="${sx}" cy="${sy-14}" r="4.5" fill="#e8562a" stroke="#fff" stroke-width="1.5"/>`;
+      if (p.i%2===0)
+        out += `<text x="${sx}" y="${sy-24}" font-size="11.5" fill="#8a7c68" text-anchor="middle">${p.t.toFixed(1)}초</text>`;
+    }
+  }
+
+  /* 수레 */
+  const cx = x0+g.dirX*s*px, cy = y0+g.dirY*s*px;
+  out += `<g transform="translate(${cx},${cy-4}) rotate(${st.ang})">${cartSVG()}</g>`;
+
+  /* 속도 화살표 */
+  if (st.vec && v>0.02){
+    out += `<path d="${arrowPath(cx+g.dirX*30, cy-40+g.dirY*30, v*46, st.ang, 9, 18, 22)}"
+              fill="#d93a2b" stroke="#a52a1e" stroke-width="1.6" stroke-linejoin="round"/>`;
+    out += symLbl(cx+g.dirX*40+8, cy-52+g.dirY*40, 'v','', '#a52a1e', 21);
+  }
+
+  /* ── 그래프 두 개 ── */
+  out += graphPanel(668, 22, '위치-시간', 's (m)', 3.0, st.graphS, '#1c4c96', RAMP.tMax, 'parab');
+  out += graphPanel(668, 226, '속도-시간', 'v (m/s)', 4.0, st.graphV, '#b83c17', RAMP.tMax, 'line');
+  return out;
+}
+
+RAMP.tMax = 3.6;
+
+function graphPanel(gx, gy, title, ylab, ymax, pts, color, tmax, kind){
+  const W=300, H=178, padL=44, padB=26, padT=26, padR=10;
+  const iw = W-padL-padR, ih = H-padT-padB;
+  const X = t => gx+padL + (t/tmax)*iw;
+  const Y = v => gy+padT + ih - (v/ymax)*ih;
+  let out = `<rect x="${gx}" y="${gy}" width="${W}" height="${H}" rx="10" fill="#fbf8f1" stroke="#e0d6c2"/>
+   <text x="${gx+12}" y="${gy+18}" font-size="13.5" font-weight="700" fill="#5f574a">${title}</text>`;
+  /* 축 */
+  out += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(tmax)}" y2="${Y(0)}" stroke="#8b8071" stroke-width="1.5"/>
+          <line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${gy+padT-6}" stroke="#8b8071" stroke-width="1.5"/>`;
+  for(let t=1;t<=Math.floor(tmax);t++)
+    out += `<line x1="${X(t)}" y1="${Y(0)}" x2="${X(t)}" y2="${Y(0)+4}" stroke="#8b8071"/>
+            <text x="${X(t)}" y="${Y(0)+16}" font-size="10.5" fill="#8a7c68" text-anchor="middle">${t}</text>`;
+  out += `<text x="${X(tmax)-4}" y="${Y(0)+16}" font-size="10.5" fill="#8a7c68">t(s)</text>`;
+  for(let yv=0; yv<=ymax; yv+= ymax<=3?1:1){
+    out += `<line x1="${X(0)-4}" y1="${Y(yv)}" x2="${X(0)}" y2="${Y(yv)}" stroke="#8b8071"/>
+            <text x="${X(0)-8}" y="${Y(yv)+4}" font-size="10.5" fill="#8a7c68" text-anchor="end">${yv}</text>`;
+  }
+  out += `<text x="${gx+10}" y="${gy+H-8}" font-size="11" fill="#8a7c68">${ylab}</text>`;
+  /* 곡선 */
+  if (pts.length>1){
+    const d = pts.map((p,i)=>`${i?'L':'M'} ${X(p.t).toFixed(1)} ${Y(Math.min(p.y,ymax)).toFixed(1)}`).join(' ');
+    out += `<path d="${d}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
+    const last = pts[pts.length-1];
+    out += `<circle cx="${X(last.t)}" cy="${Y(Math.min(last.y,ymax))}" r="4.5" fill="${color}"/>`;
+  }
+  /* 스트로브 점 표시 */
+  if (st.strobe && st.mode==='ramp'){
+    for(const p of st.strobePts){
+      const yv = kind==='parab' ? p.s : rampAccel()*p.t;
+      out += `<circle cx="${X(p.t)}" cy="${Y(Math.min(yv,ymax))}" r="3" fill="#e8562a" opacity=".85"/>`;
+    }
+  }
+  return out;
+}
+
+/* ═══════════════ (나) 제동 ═══════════════ */
+function brakeCalc(){
+  const v0 = st.v0/3.6;              // m/s
+  const d1 = v0*st.tr;               // 공주 거리
+  const d2 = v0*v0/(2*st.dec);       // 제동 거리
+  const t2 = v0/st.dec;
+  return {v0, d1, d2, total:d1+d2, t2, tTotal:st.tr+t2};
+}
+function brakeState(t){
+  const {v0,d1,d2,t2} = brakeCalc();
+  if (t<=st.tr) return {x:v0*t, v:v0, phase:'react'};
+  const tb = Math.min(t-st.tr, t2);
+  return {x:d1 + v0*tb - 0.5*st.dec*tb*tb,
+          v:Math.max(0, v0-st.dec*tb),
+          phase: tb>=t2?'stop':'brake'};
+}
+
+function carSVG(scale){
+  return `<g transform="scale(${scale})">
+   <path d="M -46 -14 L -38 -30 Q -34 -36 -26 -36 L 18 -36 Q 28 -36 34 -28 L 44 -15 Q 48 -13 48 -8 L 48 -2 Q 48 2 44 2 L -42 2 Q -46 2 -46 -2 Z"
+     fill="#e8563f" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M -30 -30 L -24 -16 L -4 -16 L -4 -30 Z" fill="#dff0fa" stroke="${OUT}" stroke-width="2.5"/>
+   <path d="M 2 -30 L 2 -16 L 24 -16 L 16 -30 Z" fill="#dff0fa" stroke="${OUT}" stroke-width="2.5"/>
+   <circle cx="-28" cy="4" r="10" fill="#463a2b"/><circle cx="-28" cy="4" r="4.5" fill="#cfc4ae"/>
+   <circle cx="30" cy="4" r="10" fill="#463a2b"/><circle cx="30" cy="4" r="4.5" fill="#cfc4ae"/>
+  </g>`;
+}
+
+function drawBrake(){
+  const {v0,d1,d2,total} = brakeCalc();
+  const roadY = 250;
+  const margin = 60;
+  const scalePx = (1000-2*margin)/(total*1.12);
+  const X = m => margin + m*scalePx;
+  const bs = brakeState(st.t);
+
+  let out = `
+   <!-- 도로 -->
+   <rect x="0" y="${roadY}" width="1000" height="64" fill="#efe9db"/>
+   <line x1="0" y1="${roadY}" x2="1000" y2="${roadY}" stroke="#c9bda6" stroke-width="3"/>
+   <line x1="0" y1="${roadY+64}" x2="1000" y2="${roadY+64}" stroke="#c9bda6" stroke-width="3"/>`;
+  for(let x=14;x<1000;x+=72)
+    out += `<line x1="${x}" y1="${roadY+32}" x2="${x+34}" y2="${roadY+32}" stroke="#d8cdb8" stroke-width="4"/>`;
+
+  /* 위험 표지(정지 목표 지점) */
+  out += `<g transform="translate(${X(total)+40},${roadY-6})">
+     <line x1="0" y1="0" x2="0" y2="-58" stroke="#8b8071" stroke-width="5"/>
+     <path d="M 0 -58 L 0 -96 L 33 -77 Z" fill="#e8562a" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>
+     <text x="6" y="-66" font-size="13" fill="#6b6152">장애물</text></g>`;
+
+  /* 구간 표시 */
+  const bary = roadY+96;
+  out += `
+   <line x1="${X(0)}" y1="${bary}" x2="${X(d1)}" y2="${bary}" stroke="#e8a13a" stroke-width="9" stroke-linecap="butt"/>
+   <line x1="${X(d1)}" y1="${bary}" x2="${X(total)}" y2="${bary}" stroke="#2f6fd0" stroke-width="9" stroke-linecap="butt"/>
+   <line x1="${X(0)}" y1="${bary-12}" x2="${X(0)}" y2="${bary+12}" stroke="#8b8071" stroke-width="2"/>
+   <line x1="${X(d1)}" y1="${bary-12}" x2="${X(d1)}" y2="${bary+12}" stroke="#8b8071" stroke-width="2"/>
+   <line x1="${X(total)}" y1="${bary-12}" x2="${X(total)}" y2="${bary+12}" stroke="#8b8071" stroke-width="2"/>
+   <text x="${(X(0)+X(d1))/2}" y="${bary+30}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b07414">공주 거리 ${fmt(d1)} m</text>
+   <text x="${(X(d1)+X(total))/2}" y="${bary+30}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1c4c96">제동 거리 ${fmt(d2)} m</text>
+   <text x="${(X(0)+X(total))/2}" y="${bary+52}" text-anchor="middle" font-size="14" font-weight="700" fill="#b83c17">정지 거리 ${fmt(total)} m</text>`;
+
+  /* 단계 라벨 */
+  const phaseTxt = st.t===0 ? '' :
+    bs.phase==='react' ? '⚠ 위험 발견! 반응하는 중… (속력 그대로)' :
+    bs.phase==='brake' ? '🛑 브레이크 작동! 일정하게 느려진다' : '정지 완료';
+  out += `<text x="500" y="60" text-anchor="middle" font-size="16.5" font-weight="700" fill="${bs.phase==='react'?'#b07414':'#1c4c96'}">${phaseTxt}</text>`;
+
+  /* 자동차 */
+  out += `<g transform="translate(${X(bs.x)},${roadY+18})">${carSVG(0.9)}</g>`;
+
+  /* 속도 화살표 */
+  if (bs.v>0.05){
+    out += `<path d="${arrowPath(X(bs.x)+50, roadY-24, bs.v*7.5, 0, 10, 20, 24)}"
+             fill="#d93a2b" stroke="#a52a1e" stroke-width="1.6"/>`;
+    out += `<text x="${X(bs.x)+56+bs.v*7.5}" y="${roadY-30}" font-size="14" font-weight="700" fill="#a52a1e"
+             paint-order="stroke" stroke="#fff" stroke-width="4">${fmt(bs.v*3.6,0)} km/h</text>`;
+  }
+  if (bs.phase==='brake')
+    out += `<g opacity=".8">
+      <path d="M ${X(bs.x)-58} ${roadY+22} q -10 -6 -20 0" stroke="#8b8071" stroke-width="3" fill="none"/>
+      <path d="M ${X(bs.x)-54} ${roadY+10} q -12 -6 -24 0" stroke="#8b8071" stroke-width="3" fill="none"/></g>`;
+
+  return out;
+}
+
+/* ═══════════════ 렌더 ═══════════════ */
+function render(){
+  stage.innerHTML = st.mode==='ramp' ? drawRamp() : drawBrake();
+
+  /* 패널 */
+  $('panelRamp').style.display  = st.mode==='ramp'?'':'none';
+  $('optRamp').style.display    = st.mode==='ramp'?'':'none';
+  $('panelBrake').style.display = st.mode==='brake'?'':'none';
+
+  $('vAng').textContent = fmt(st.ang)+'°';
+  $('vV0').textContent = st.v0+' km/h';
+  $('vTr').textContent = fmt(st.tr)+' 초';
+  $('vDec').textContent = fmt(st.dec)+' m/s²';
+
+  if (st.mode==='ramp'){
+    const a = rampAccel();
+    const T = rampDuration();
+    $('calcRamp').innerHTML = `
+      <div class="eq"><span class="sym">a</span> = <span class="sym">g</span> sin<span class="sym">θ</span> = ${fmt(a,2)} m/s²</div>
+      <div class="st">빗면 길이 3.0 m를 내려오는 데 걸리는 시간<br>
+      <span class="sym">t</span> = √(2<span class="sym">s</span>/<span class="sym">a</span>) = <b>${fmt(T,2)} 초</b>,
+      끝에서의 속력 <span class="sym">v</span> = <span class="sym">at</span> = <b>${fmt(a*T,2)} m/s</b></div>`;
+    const s = Math.min(0.5*a*st.t*st.t, RAMP.L);
+    $('live').innerHTML = (st.playing||st.t>0)
+      ? `시간 <b>${fmt(st.t,2)} s</b> · 이동 거리 <b>${fmt(s,2)} m</b> · 속력 <b>${fmt(Math.min(a*st.t,a*T),2)} m/s</b>`
+      : '«출발»을 누르면 수레가 정지 상태에서 미끄러져 내려온다.';
+    $('caption').innerHTML = `<b>(가)</b> 빗면에서 수레에 작용하는 알짜힘이 일정하므로 수레는
+      가속도 <span class="fig">a</span> = <span class="fig">g</span> sin<span class="fig">θ</span> 인 <b>등가속도 운동</b>을 한다.
+      위치-시간 그래프는 <b>포물선</b>, 속도-시간 그래프는 <b>원점을 지나는 직선</b>이 된다.`;
+  } else {
+    const {v0,d1,d2,total} = brakeCalc();
+    $('calcBrake').innerHTML = `
+      <div class="eq">${fmt(d1)} + ${fmt(d2)} = <b>${fmt(total)} m</b></div>
+      <div class="st">공주 거리 = <span class="sym">v</span><sub>0</sub><span class="sym">t</span><sub>반응</sub> = ${fmt(v0,1)}×${fmt(st.tr)} = ${fmt(d1)} m<br>
+      제동 거리 = <span class="sym">v</span><sub>0</sub>²/2<span class="sym">a</span> = ${fmt(v0,1)}²/(2×${fmt(st.dec)}) = ${fmt(d2)} m</div>`;
+    const bs = brakeState(st.t);
+    $('live').innerHTML = (st.playing||st.t>0)
+      ? `시간 <b>${fmt(st.t,2)} s</b> · 이동 <b>${fmt(bs.x,1)} m</b> · 속력 <b>${fmt(bs.v*3.6,0)} km/h</b>`
+      : '«출발»을 누르면 장애물을 발견한 순간부터의 운동을 보여 준다.';
+    $('caption').innerHTML = `<b>(나)</b> 운전자가 위험을 <b>발견하고 반응하는 동안</b>은 속력이 그대로인 등속 운동(공주 거리),
+      <b>브레이크가 작동하는 동안</b>은 등가속도 운동(제동 거리)을 한다.
+      정지 거리 = 공주 거리 + 제동 거리.`;
+  }
+}
+
+/* ═══════════════ 애니메이션 ═══════════════ */
+let last=0, rafId=0;
+function loop(ts){
+  if (!st.playing) { last=0; return; }
+  if (!last) last=ts;
+  const dt = Math.min(0.05,(ts-last)/1000); last=ts;
+  st.t += dt;
+
+  if (st.mode==='ramp'){
+    /* 스트로브 기록 */
+    const a = rampAccel();
+    while (st.strobePts.length*0.2 <= st.t){
+      const tS = st.strobePts.length*0.2;
+      const sS = Math.min(0.5*a*tS*tS, RAMP.L);
+      st.strobePts.push({t:tS, s:sS, i:st.strobePts.length});
+      if (sS>=RAMP.L) break;
+    }
+    st.graphS.push({t:st.t, y:Math.min(0.5*a*st.t*st.t, RAMP.L)});
+    st.graphV.push({t:st.t, y:Math.min(a*st.t, a*rampDuration())});
+    if (st.t >= rampDuration()){
+      st.t = rampDuration(); st.playing=false; st.done=true;
+      $('play').textContent='▶ 출발';
+    }
+  } else {
+    if (st.t >= brakeCalc().tTotal){
+      st.t = brakeCalc().tTotal; st.playing=false; st.done=true;
+      $('play').textContent='▶ 출발';
+    }
+  }
+  render();
+  if (st.playing) rafId=requestAnimationFrame(loop);
+}
+function stop(){ st.playing=false; last=0; $('play').textContent='▶ 출발'; }
+function resetMotion(){
+  stop(); st.t=0; st.done=false;
+  st.strobePts=[]; st.graphS=[{t:0,y:0}]; st.graphV=[{t:0,y:0}];
+  render();
+}
+
+/* ═══════════════ 이벤트 ═══════════════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+    st.mode=t.dataset.mode;
+    buildPresets();
+    resetMotion();
+  };
+});
+$('sAng').oninput=e=>{ st.ang=+e.target.value; resetMotion(); };
+$('sV0').oninput=e=>{ st.v0=+e.target.value; resetMotion(); };
+$('sTr').oninput=e=>{ st.tr=+e.target.value; resetMotion(); };
+$('sDec').oninput=e=>{ st.dec=+e.target.value; resetMotion(); };
+$('cStrobe').onchange=e=>{ st.strobe=e.target.checked; render(); };
+$('cVec').onchange=e=>{ st.vec=e.target.checked; render(); };
+
+$('play').onclick=()=>{
+  if (st.playing){ stop(); render(); return; }
+  if (st.done) resetMotion();
+  st.playing=true; $('play').textContent='⏸ 멈춤';
+  requestAnimationFrame(loop);
+};
+$('reset').onclick=resetMotion;
+
+const PRESETS = {
+  ramp: [
+    ['ramp','5','완만한 빗면 <b>5°</b> — 기본 실험'],
+    ['ramp','10','<b>10°</b> — 가속도 약 2배?'],
+    ['ramp','15','가파른 빗면 <b>15°</b>'],
+  ],
+  brake: [
+    ['brake','60,1,6','<b>60 km/h</b> · 마른 노면'],
+    ['brake','120,1,6','<b>120 km/h</b> · 속도 2배면 제동 거리는?'],
+    ['brake','60,1,3','<b>60 km/h</b> · 빗길(감속도 ½)'],
+    ['brake','100,1.5,6','<b>100 km/h</b> · 한눈판 운전자(반응 1.5초)'],
+  ]
+};
+function buildPresets(){
+  $('presets').innerHTML = PRESETS[st.mode].map((p,i)=>
+    `<button class="preset" data-i="${i}">${p[2]}</button>`).join('');
+  document.querySelectorAll('.preset').forEach(b=>{
+    b.onclick=()=>{
+      const p = PRESETS[st.mode][+b.dataset.i];
+      if (st.mode==='ramp'){ st.ang=+p[1]; $('sAng').value=p[1]; }
+      else {
+        const [v0,tr,dec]=p[1].split(',').map(Number);
+        st.v0=v0; st.tr=tr; st.dec=dec;
+        $('sV0').value=v0; $('sTr').value=tr; $('sDec').value=dec;
+      }
+      resetMotion();
+    };
+  });
+}
+
+buildPresets();
+resetMotion();
+</script>
+</body>
+</html>

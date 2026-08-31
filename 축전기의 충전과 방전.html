@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>축전기의 충전과 방전</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>축전기의 충전과 방전</h1>
+    <p>전지에 연결한 축전기에 전하가 쌓이는 과정과, 다시 빠져나가는 과정을 관찰해 보자.
+       <span class="tag">교과서 82~85쪽 · 그림 Ⅱ-10</span><span class="tag">극판 간격 2.0 mm 가정</span><span class="tag">전하 알갱이는 관례 전류(+) 방향</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="circuit">(가) 회로와 극판</button>
+        <button class="tab" data-mode="graph">(나) 시간 그래프 자세히</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 720" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>회로 값</h2>
+
+      <div class="ctl">
+        <div class="top"><span>전원 전압 <span class="sym">V</span></span>
+          <span class="val" id="vV">9.0 V</span></div>
+        <input type="range" id="sV" min="3" max="12" step="0.5" value="9">
+      </div>
+
+      <div class="ctl">
+        <div class="top"><span>전기 용량 <span class="sym">C</span></span>
+          <span class="val" id="vC">680 μF</span></div>
+        <input type="range" id="sC" min="100" max="1000" step="20" value="680">
+      </div>
+
+      <div class="ctl m">
+        <div class="top"><span>저항 <span class="sym">R</span></span>
+          <span class="val" id="vR">3.5 kΩ</span></div>
+        <input type="range" id="sR" min="1" max="10" step="0.5" value="3.5">
+      </div>
+
+      <h2>스위치 위치</h2>
+      <div class="seg" id="seg">
+        <button class="segbtn on" data-s="a">a — 전원에 연결 (충전)</button>
+        <button class="segbtn" data-s="b">b — 전원 없이 연결 (방전)</button>
+        <button class="segbtn" data-s="open">열림 — 회로가 끊김</button>
+      </div>
+
+      <h2>시간 상수</h2>
+      <div class="calc" id="calc"></div>
+
+      <h2>지금 이 순간</h2>
+      <div class="calc" id="calc2"></div>
+
+      <div class="btnrow">
+        <button class="b pri" id="play">▶ 시작</button>
+        <button class="b" id="skip">≫ τ 진행</button>
+        <button class="b" id="reset">↺ 처음</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="cQ" checked> 극판의 전하 기호 보기</label>
+      <label class="chk"><input type="checkbox" id="cE" checked> 극판 사이 전기장 보기</label>
+      <label class="chk"><input type="checkbox" id="cTh" checked> 이론 곡선(점선) 보기</label>
+      <label class="chk"><input type="checkbox" id="cTau" checked> 시간 상수 τ 보조선 보기</label>
+      <label class="chk"><input type="checkbox" id="cFast"> 빠르게 보기 (3배속)</label>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets">
+        <button class="preset" data-p="9,680,3.5">기본 · 9 V, 680 μF, 3.5 kΩ <b>(τ = 2.38 s)</b></button>
+        <button class="preset" data-p="6,100,1">아주 빠른 충전 · 100 μF, 1 kΩ <b>(τ = 0.1 s)</b></button>
+        <button class="preset" data-p="6,1000,10">아주 느린 충전 · 1000 μF, 10 kΩ <b>(τ = 10 s)</b></button>
+        <button class="preset" data-p="12,1000,1">카메라 플래시 · 12 V, 1000 μF <b>(U = 72 mJ)</b></button>
+        <button class="preset" data-p="9,1000,3.5">전기 용량만 키우기 <b>(C 만 1000 μF)</b></button>
+      </div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        <span class="sym">R</span> = 3.5 kΩ, <span class="sym">C</span> = 680 μF 일 때 시간 상수
+        <span class="sym">τ</span>는 얼마인가? 또 충전을 시작한 뒤 <span class="sym">t</span> = <span class="sym">τ</span> 인 순간
+        축전기 전압은 전원 전압의 몇 %인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">τ</span> = <span class="sym">RC</span>
+          = (3.5×10³ Ω)(6.8×10⁻⁴ F) = <b>2.38 s</b> 이다.
+          <span class="sym">V</span><sub>C</sub> = <span class="sym">V</span>(1 − e<sup>−1</sup>)
+          = 0.632<span class="sym">V</span> 이므로 <b>약 63 %</b>(9 V 의 5.69 V)까지 충전된다.
+          ⏩ 버튼으로 정확히 <span class="sym">τ</span> 만큼 진행시켜 그래프의 보조선과 맞는지 확인해 보자.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        <span class="sym">V</span>, <span class="sym">R</span>는 그대로 두고 전기 용량
+        <span class="sym">C</span>만 680 μF → 1000 μF 로 키우면 시간 상수와 최종 전하량은 각각 어떻게 되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">τ</span> = <span class="sym">RC</span> 이므로 2.38 s → <b>3.50 s</b> 로 길어져
+          충전이 더 <b>느려진다</b>. 최종 전하량은 <span class="sym">Q</span> = <span class="sym">CV</span> 이므로
+          6.12 mC → <b>9.00 mC</b> 로 늘어난다. 그러나 <b>최종 전압은 9 V 로 똑같다</b>.
+          축전기는 전원 전압과 같아질 때까지만 충전되기 때문이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        충전이 다 끝난 뒤에도 전지 → 저항 → 축전기 회로에는 전류가 <b>계속</b> 흐르고 있을까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>흐르지 않는다.</b> 축전기 전압이 전원 전압과 같아지면
+          (<span class="sym">V</span><sub>C</sub> = <span class="sym">V</span>) 저항 양쪽의 전위차가 0 이 되어
+          <span class="sym">I</span> = (<span class="sym">V</span> − <span class="sym">V</span><sub>C</sub>)/<span class="sym">R</span>
+          = 0 이 된다. 시뮬레이션에서도 도선의 전하 알갱이가 점점 느려지다가 <b>완전히 멈춘다</b>.
+          다만 전류가 0 이라고 해서 전하가 사라진 것은 아니다. 극판에는 <span class="sym">Q</span> = <span class="sym">CV</span> 만큼의
+          전하가 그대로 <b>저장</b>되어 있고, 스위치를 열어 두어도 유지된다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        카메라 플래시나 자동 심장 충격기(AED)는 왜 전지를 곧바로 쓰지 않고 축전기를 거쳐서 사용할까?
+        «카메라 플래시» 프리셋으로 확인해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">전지는 작은 전류밖에 내보내지 못하므로, 시간을 들여 축전기에
+          <span class="sym">U</span> = ½<span class="sym">CV</span>² = ½(1000 μF)(12 V)² = <b>72 mJ</b> 의 에너지를 모아 둔다.
+          방전할 때는 저항이 아주 작아 <span class="sym">τ</span> = <span class="sym">RC</span> 가 매우 짧아지므로,
+          모아 둔 에너지를 <b>짧은 시간에 큰 전류</b>로 한꺼번에 내보낼 수 있다.
+          «전기 에너지를 저장했다가 빠르게 방출»하는 것이 축전기의 역할이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        완전히 충전된 축전기를 방전시킬 때, <span class="sym">t</span> = 2<span class="sym">τ</span> 인 순간
+        남아 있는 <b>에너지</b>는 처음의 몇 %인가? 전압이 줄어드는 비율과 비교해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">방전에서 <span class="sym">V</span><sub>C</sub> = <span class="sym">V</span>e<sup>−t/τ</sup> 이므로
+          <span class="sym">t</span> = 2<span class="sym">τ</span> 에서 전압은 e<sup>−2</sup> = <b>13.5 %</b> 로 줄어든다.
+          그런데 에너지는 <span class="sym">U</span> = ½<span class="sym">CV</span><sub>C</sub>² 로 전압의 <b>제곱</b>에 비례하므로
+          e<sup>−4</sup> = <b>1.8 %</b> 만 남는다. 에너지가 전압보다 훨씬 빨리 줄어드는 것을
+          오른쪽 «저장 에너지» 막대에서 확인할 수 있다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">축전기의 충전과 방전 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const WIRE='#8b8071';
+const CPOS='#e0655a', CNEG='#5b8fd9';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const neg=s=>String(s).replace('-','−');
+
+/* ── 화살표·라벨 헬퍼 (템플릿) ───────────────────────── */
+function arrowH(x,y,len,color,dark,th=13,hl=22,hw=27){
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function arrowA(x,y,len,angleDeg,color,dark,th=12,hl=20,hw=25){
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function lbl(x,y,main,sub,color,size){
+  const s=size||22;
+  return `<text x="${x}" y="${y}" fill="${color}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+
+/* ══════════════════════════════════════════════════════
+   상태
+   ══════════════════════════════════════════════════════ */
+const st={
+  mode:'circuit',
+  V:9, C:680, R:3.5,          /* V[V], C[μF], R[kΩ] */
+  sw:'a', lastSw:'a',
+  playing:false, done:false, phase:true,
+  t:0, tp:0, t0:0, vc:0, vc0:0, off:0,
+  hist:[],
+  showQ:true, showE:true, showTheory:true, showTau:true, fast:false
+};
+const D_GAP=0.002;                       /* 극판 간격 2.0 mm */
+
+const rOhm =()=>st.R*1000;
+const cFar =()=>st.C*1e-6;
+const tau  =()=>rOhm()*cFar();           /* s */
+const I0mA =()=>st.V/st.R;               /* V / kΩ = mA */
+const curA =()=> st.sw==='a' ? (st.V-st.vc)/rOhm()
+              : st.sw==='b' ? -st.vc/rOhm() : 0;
+const curmA=()=>curA()*1000;
+const QmC  =()=>st.C*st.vc*1e-3;         /* μF·V = μC → mC */
+const UmJ  =()=>0.5*st.C*st.vc*st.vc*1e-3;
+const EkVm =()=>st.vc/D_GAP/1000;        /* V/m → kV/m */
+
+function fmtT(x){ return x<1 ? x.toFixed(3) : x.toFixed(2); }
+function fmtI(x){ return Math.abs(x)>=1 ? x.toFixed(2) : x.toFixed(3); }
+function pushPt(){ st.hist.push({t:st.t, vc:st.vc, i:curmA()}); }
+function Tmax(){ const T=tau(); return Math.max(5*T, st.phase? st.t0+5*T : 0, st.t); }
+
+/* ══════════════════════════════════════════════════════
+   회로 좌표
+   ══════════════════════════════════════════════════════ */
+const TOP_Y=78, MID_Y=138, BOT_Y=340;
+const BATT_X=95, BATT_Y=250;
+const AX=215, AY=78, BX=215, BY=198;
+const PX=305, PY=138;
+const BB_X=160;
+const RX1=410, RX2=530;
+const CX=640, PW=100;
+const PT1=180, PT2=192, PB1=286, PB2=298;
+
+/* 전하 알갱이가 지나는 경로(전류 방향 순서) */
+const PATH_A=[ [[BATT_X,BATT_Y-9],[BATT_X,TOP_Y],[AX,AY],[PX,PY],[CX,PY],[CX,PT1]],
+               [[CX,PB2],[CX,BOT_Y],[BATT_X,BOT_Y],[BATT_X,BATT_Y+9]] ];
+const PATH_B=[ [[CX,PT1],[CX,PY],[PX,PY],[BX,BY],[BB_X,BY],[BB_X,BOT_Y],[CX,BOT_Y],[CX,PB2]] ];
+
+function wire(pts,w){
+  let d='M '+pts[0][0]+' '+pts[0][1];
+  for(let i=1;i<pts.length;i++) d+=' L '+pts[i][0]+' '+pts[i][1];
+  return `<path d="${d}" fill="none" stroke="${WIRE}" stroke-width="${w||5}"
+    stroke-linejoin="round" stroke-linecap="round"/>`;
+}
+function resistor(x1,x2,y){
+  const lead=10, A=15, n=6;
+  const a=x1+lead, b=x2-lead, w=(b-a)/n;
+  let d=`M ${x1} ${y} L ${a} ${y}`;
+  for(let i=0;i<n;i++) d+=` L ${(a+(i+0.5)*w).toFixed(1)} ${y+(i%2?A:-A)}`;
+  d+=` L ${b} ${y} L ${x2} ${y}`;
+  return `<path d="${d}" fill="none" stroke="${WIRE}" stroke-width="5"
+    stroke-linejoin="round" stroke-linecap="round"/>`;
+}
+function polyPts(poly){
+  const seg=[]; let tot=0;
+  for(let i=0;i<poly.length-1;i++){
+    const L=Math.hypot(poly[i+1][0]-poly[i][0], poly[i+1][1]-poly[i][1]);
+    seg.push({a:poly[i],b:poly[i+1],L:L,s:tot}); tot+=L;
+  }
+  return {seg:seg, tot:tot};
+}
+function atLen(P,d){
+  for(const s of P.seg){
+    if(d<=s.s+s.L){
+      const f=(d-s.s)/s.L;
+      return [s.a[0]+(s.b[0]-s.a[0])*f, s.a[1]+(s.b[1]-s.a[1])*f];
+    }
+  }
+  const l=P.seg[P.seg.length-1]; return l.b;
+}
+/* 저항 지그재그 위에는 알갱이를 그리지 않는다 */
+function inResistor(x,y){ return x>RX1-8 && x<RX2+8 && y>MID_Y-24 && y<MID_Y+24; }
+
+function particles(){
+  const paths = st.sw==='a'?PATH_A : st.sw==='b'?PATH_B : null;
+  if(!paths) return '';
+  const i=Math.abs(curmA());
+  if(i<0.0015) return '';
+  const op=(0.35+0.65*Math.min(1,i/I0mA())).toFixed(2);
+  const SP=44;
+  let o='';
+  for(const poly of paths){
+    const P=polyPts(poly);
+    for(let d=st.off%SP; d<P.tot; d+=SP){
+      const p=atLen(P,d);
+      if(inResistor(p[0],p[1])) continue;
+      o+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="5.2"
+          fill="${CPOS}" stroke="#b83c17" stroke-width="1.6" opacity="${op}"/>`;
+    }
+  }
+  return o;
+}
+
+/* ══════════════════════════════════════════════════════
+   회로 그림
+   ══════════════════════════════════════════════════════ */
+function circuitSVG(){
+  let o='';
+  const charging=st.sw==='a', discharging=st.sw==='b';
+
+  /* 상태 배지 */
+  const badge = charging ? ['충전 중','#f8d8d2','#e3a99f','#b0271d']
+              : discharging ? ['방전 중','#fdeac9','#e6c48a','#9d6a12']
+              : ['스위치 열림','#efe9dc','#d8cdb6','#7d7263'];
+  o+=`<rect x="30" y="26" width="116" height="32" rx="16" fill="${badge[1]}" stroke="${badge[2]}" stroke-width="2"/>
+      <text x="88" y="48" text-anchor="middle" font-size="15" font-weight="800" fill="${badge[3]}">${badge[0]}</text>`;
+
+  /* ── 도선 (직각으로만) ── */
+  o+=wire([[BATT_X,TOP_Y],[AX,AY]]);                       /* a 가지 윗선 */
+  o+=wire([[BATT_X,TOP_Y],[BATT_X,BATT_Y-9]]);             /* 전지 위 */
+  o+=wire([[BATT_X,BATT_Y+9],[BATT_X,BOT_Y]]);             /* 전지 아래 */
+  o+=wire([[BX,BY],[BB_X,BY],[BB_X,BOT_Y]]);               /* b 가지 */
+  o+=wire([[BATT_X,BOT_Y],[CX,BOT_Y]]);                    /* 아래 도선 */
+  o+=wire([[PX,PY],[RX1,MID_Y]]);
+  o+=resistor(RX1,RX2,MID_Y);
+  o+=wire([[RX2,MID_Y],[CX,MID_Y],[CX,PT1]]);
+  o+=wire([[CX,PB2],[CX,BOT_Y]]);
+  o+=`<circle cx="${BB_X}" cy="${BOT_Y}" r="7" fill="${OUT}"/>`;   /* 분기점 */
+
+  /* ── 전지 ── */
+  o+=`<line x1="${BATT_X-26}" y1="${BATT_Y-9}" x2="${BATT_X+26}" y2="${BATT_Y-9}"
+        stroke="${OUT}" stroke-width="4" stroke-linecap="round"/>
+      <line x1="${BATT_X-13}" y1="${BATT_Y+9}" x2="${BATT_X+13}" y2="${BATT_Y+9}"
+        stroke="${OUT}" stroke-width="8" stroke-linecap="round"/>
+      <text x="42" y="${BATT_Y}" text-anchor="middle" font-family="Times New Roman,serif"
+        font-style="italic" font-size="25" font-weight="700" fill="#3a3226">V</text>
+      <text x="42" y="${BATT_Y+26}" text-anchor="middle" font-size="13.5" fill="#7d7263">${st.V.toFixed(1)} V</text>
+      <text x="128" y="${BATT_Y-8}" font-size="17" font-weight="800" fill="${CPOS}">+</text>
+      <text x="128" y="${BATT_Y+22}" font-size="17" font-weight="800" fill="${CNEG}">−</text>`;
+
+  /* ── 스위치 ── */
+  const tgt = charging?[AX,AY] : discharging?[BX,BY] : [PX-108,PY];
+  o+=`<line x1="${PX}" y1="${PY}" x2="${tgt[0]}" y2="${tgt[1]}"
+        stroke="${WIRE}" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="${tgt[0]}" cy="${tgt[1]}" r="7" fill="#c9bda6" stroke="${OUT}" stroke-width="2.6"/>
+      <circle cx="${AX}" cy="${AY}" r="6.5" fill="#f7f2e6" stroke="${OUT}" stroke-width="3"/>
+      <circle cx="${BX}" cy="${BY}" r="6.5" fill="#f7f2e6" stroke="${OUT}" stroke-width="3"/>
+      <circle cx="${PX}" cy="${PY}" r="7" fill="${OUT}"/>
+      <text x="${AX-6}" y="${AY-14}" text-anchor="end" font-family="Times New Roman,serif"
+        font-style="italic" font-size="20" font-weight="700" fill="#5f574a"
+        paint-order="stroke" stroke="#fff" stroke-width="4">a</text>
+      <text x="${BX-6}" y="${BY+26}" text-anchor="end" font-family="Times New Roman,serif"
+        font-style="italic" font-size="20" font-weight="700" fill="#5f574a"
+        paint-order="stroke" stroke="#fff" stroke-width="4">b</text>
+      <text x="292" y="176" text-anchor="middle" font-size="13" fill="#8a7c68">스위치</text>`;
+
+  /* ── 저항 라벨 ── */
+  o+=`<text x="470" y="182" text-anchor="middle" font-size="15" fill="#5f574a">
+        <tspan font-family="Times New Roman,serif" font-style="italic" font-size="20" font-weight="700">R</tspan>
+        = ${st.R.toFixed(1)} kΩ</text>`;
+
+  /* ── 전류 화살표 ── */
+  const im=curmA();
+  if(Math.abs(im)>0.0015){
+    const dir = im>0 ? 1 : -1;
+    const AL = 26+52*Math.min(1,Math.abs(im)/I0mA());   /* 화살표 길이 ∝ 전류 */
+    o+= dir>0 ? arrowH(589-AL/2,106,AL,'#d93a2b','#a52a1e',11,20,24)
+              : arrowH(589+AL/2,106,-AL,'#d93a2b','#a52a1e',11,20,24);
+    o+=`<text x="589" y="88" text-anchor="middle" font-family="Times New Roman,serif"
+          font-style="italic" font-size="22" font-weight="700" fill="#a52a1e"
+          paint-order="stroke" stroke="#fff" stroke-width="4">I</text>`;
+    /* 아래 도선의 전류 (같은 세기, 반대쪽으로 돌아 나간다) */
+    o+= dir>0 ? arrowH(420+AL/2,370,-AL,'#d93a2b','#a52a1e',11,20,24)
+              : arrowH(420-AL/2,370,AL,'#d93a2b','#a52a1e',11,20,24);
+    o+=`<text x="${dir>0?420+AL/2+13:420-AL/2-13}" y="377" text-anchor="${dir>0?'start':'end'}"
+          font-family="Times New Roman,serif" font-style="italic" font-size="22" font-weight="700"
+          fill="#a52a1e" paint-order="stroke" stroke="#fff" stroke-width="4">I</text>`;
+  }else{
+    o+=`<text x="589" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#8a7c68"
+          paint-order="stroke" stroke="#fff" stroke-width="4">
+          <tspan font-family="Times New Roman,serif" font-style="italic" font-size="20">I</tspan> = 0</text>`;
+  }
+
+  /* ── 축전기 극판 ── */
+  o+=`<rect x="${CX-PW}" y="${PT1}" width="${2*PW}" height="${PT2-PT1}" rx="3"
+        fill="#dcd5c7" stroke="${OUT}" stroke-width="3"/>
+      <rect x="${CX-PW}" y="${PB1}" width="${2*PW}" height="${PB2-PB1}" rx="3"
+        fill="#dcd5c7" stroke="${OUT}" stroke-width="3"/>
+      <text x="${CX-PW-14}" y="${(PT2+PB1)/2+6}" text-anchor="end" font-size="15" fill="#5f574a">
+        <tspan font-family="Times New Roman,serif" font-style="italic" font-size="20" font-weight="700">C</tspan>
+        = ${st.C} μF</text>`;
+
+  /* 전하 기호 */
+  const Qm=QmC();
+  const n = Qm<=1e-9 ? 0 : Math.max(1, Math.min(12, Math.round(Qm/1.0)));
+  if(st.showQ && n>0){
+    const s=Math.min(19,190/Math.max(1,n-1));
+    const x0=CX-s*(n-1)/2;
+    let p='',m='';
+    for(let k=0;k<n;k++){
+      const x=(x0+k*s).toFixed(1);
+      p+=`<text x="${x}" y="215" text-anchor="middle" font-size="21" font-weight="800" fill="${CPOS}">+</text>`;
+      m+=`<text x="${x}" y="278" text-anchor="middle" font-size="21" font-weight="800" fill="${CNEG}">−</text>`;
+    }
+    o+=p+m;
+  }
+
+  /* 균일한 전기장 (선 간격 ∝ E) */
+  if(st.showE){
+    const nE=Math.max(0,Math.min(8,Math.round(8*st.vc/12)));
+    if(nE>0){
+      for(let k=0;k<nE;k++){
+        const x = nE>1 ? 562+k*156/(nE-1) : CX;
+        o+=arrowA(x,224,36,90,CNEG,'#2f6fd0',7,13,15);
+      }
+      o+=`<text x="${CX+PW+16}" y="${(PT2+PB1)/2+2}" font-family="Times New Roman,serif"
+            font-style="italic" font-size="21" font-weight="700" fill="#2f6fd0"
+            paint-order="stroke" stroke="#fff" stroke-width="4">E</text>`;
+    }
+  }
+
+  /* 알갱이 */
+  o+=particles();
+
+  /* ── 오른쪽 정보 카드 ── */
+  const Uf=0.5*st.C*st.V*st.V*1e-3;
+  const frac=Uf>0?Math.min(1,UmJ()/Uf):0;
+  const row=(y,sym,sub,val)=>`
+    <text x="806" y="${y}" font-size="14" fill="#5f574a">
+      <tspan font-family="Times New Roman,serif" font-style="italic" font-size="17" font-weight="700">${sym}</tspan>${
+      sub?`<tspan font-size="11" dy="4">${sub}</tspan><tspan dy="-4"></tspan>`:''}</text>
+    <text x="974" y="${y}" text-anchor="end" font-size="14.5" font-weight="700" fill="#c9451f">${val}</text>`;
+  o+=`<rect x="790" y="62" width="200" height="238" rx="12" fill="#fbf8f1" stroke="#e0d6c2" stroke-width="1.5"/>
+      <text x="890" y="88" text-anchor="middle" font-size="13.5" font-weight="800" fill="#8a7c68">축전기의 상태</text>
+      ${row(122,'V','C',st.vc.toFixed(2)+' V')}
+      ${row(152,'Q','',QmC().toFixed(2)+' mC')}
+      ${row(182,'E','',EkVm().toFixed(2)+' kV/m')}
+      ${row(212,'U','',UmJ().toFixed(1)+' mJ')}
+      <rect x="806" y="224" width="168" height="18" rx="9" fill="#f1ece0" stroke="#e0d6c2"/>
+      <rect x="806" y="224" width="${(168*frac).toFixed(1)}" height="18" rx="9" fill="#f0975f"/>
+      <text x="806" y="258" font-size="10.5" fill="#8a7c68">저장 에너지 (최대 ${Uf.toFixed(1)} mJ 대비)</text>
+      <text x="806" y="282" font-size="10.5" fill="#8a7c68">전하 기호 1개 ≈ 1.0 mC</text>`;
+
+  /* 구분선 */
+  o+=`<line x1="30" y1="396" x2="970" y2="396" stroke="#efe8d9" stroke-width="2"/>`;
+  return o;
+}
+
+/* ══════════════════════════════════════════════════════
+   그래프
+   ══════════════════════════════════════════════════════ */
+function theoryAt(dt){
+  const T=tau();
+  if(st.lastSw==='a') return st.V+(st.vc0-st.V)*Math.exp(-dt/T);
+  return st.vc0*Math.exp(-dt/T);
+}
+function theoryI(v){ return (st.lastSw==='a' ? (st.V-v)/rOhm() : -v/rOhm())*1000; }
+const canTheory=()=>st.phase && st.sw!=='open';
+
+function gridX(L,R,T0,B,TM,T,fs,big){
+  let o='';
+  const nT=Math.floor(TM/T+1e-9), every=nT>6?2:1;
+  o+=`<text x="${L}" y="${B+(big?21:16)}" text-anchor="middle" font-size="${fs}" fill="#8a7c68">0</text>`;
+  for(let k=1;k<=nT;k++){
+    const x=L+(k*T/TM)*(R-L); if(x>R+0.5)break;
+    o+=`<line x1="${x.toFixed(1)}" y1="${T0}" x2="${x.toFixed(1)}" y2="${B}" stroke="#f0e9da" stroke-width="1"/>`;
+    if(k%every===0)
+      o+=`<text x="${x.toFixed(1)}" y="${B+(big?21:16)}" text-anchor="middle" font-size="${fs}" fill="#8a7c68">${k>1?k:''}<tspan font-family="Times New Roman,serif" font-style="italic">τ</tspan></text>`;
+  }
+  return o;
+}
+
+function gV(L,R,T0,B,big){
+  const T=tau(), TM=Tmax(), Vm=st.V, Va=Vm*1.09, fs=big?12.5:10.5;
+  const X=t=>L+(t/TM)*(R-L), Y=v=>B-(v/Va)*(B-T0);
+  let o=`<rect x="${L}" y="${T0}" width="${R-L}" height="${B-T0}" fill="#fffdf7" stroke="#e6dcc8" stroke-width="1.5"/>`;
+  o+=gridX(L,R,T0,B,TM,T,fs,big);
+  [0,0.5,1].forEach(f=>{
+    const y=Y(f*Vm);
+    o+=`<line x1="${L}" y1="${y.toFixed(1)}" x2="${R}" y2="${y.toFixed(1)}" stroke="#f0e9da" stroke-width="1"/>
+        <text x="${L-7}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="${fs}" fill="#8a7c68">${(f*Vm).toFixed(1)}</text>`;
+  });
+
+  /* τ 보조선 */
+  if(st.showTau && canTheory()){
+    const vT=theoryAt(T), xT=X(st.t0+T), yT=Y(vT);
+    if(xT<=R+0.5){
+      o+=`<line x1="${xT.toFixed(1)}" y1="${B}" x2="${xT.toFixed(1)}" y2="${yT.toFixed(1)}"
+            stroke="#c9451f" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <line x1="${L}" y1="${yT.toFixed(1)}" x2="${xT.toFixed(1)}" y2="${yT.toFixed(1)}"
+            stroke="#c9451f" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <text x="${(xT+7).toFixed(1)}" y="${(yT+(st.lastSw==='a'?17:-8)).toFixed(1)}" font-size="${big?12.5:10.5}"
+            font-weight="700" fill="#c9451f"
+            paint-order="stroke" stroke="#fff" stroke-width="3">${st.lastSw==='a'?'63 %':'37 %'} · ${vT.toFixed(2)} V</text>`;
+    }
+  }
+  /* 이론 곡선 */
+  if(st.showTheory && canTheory()){
+    let d='';
+    for(let k=0;k<=140;k++){
+      const dt=(k/140)*5*T, tt=st.t0+dt;
+      if(tt>TM)break;
+      d+=(k?' L ':'M ')+X(tt).toFixed(1)+' '+Y(theoryAt(dt)).toFixed(1);
+    }
+    o+=`<path d="${d}" fill="none" stroke="#2f6fd0" stroke-width="2" stroke-dasharray="6 5" opacity=".55"/>`;
+  }
+  /* 실제 곡선 */
+  let d='';
+  for(let k=0;k<st.hist.length;k++){
+    const h=st.hist[k];
+    d+=(k?' L ':'M ')+X(h.t).toFixed(1)+' '+Y(h.vc).toFixed(1);
+  }
+  if(st.hist.length>1) o+=`<path d="${d}" fill="none" stroke="#2f6fd0" stroke-width="3.2" stroke-linejoin="round"/>`;
+  o+=`<circle cx="${X(st.t).toFixed(1)}" cy="${Y(st.vc).toFixed(1)}" r="${big?6:5}" fill="#2f6fd0" stroke="#fff" stroke-width="2"/>`;
+
+  /* 축 */
+  o+=`<line x1="${L}" y1="${T0}" x2="${L}" y2="${B}" stroke="#c9bda6" stroke-width="2"/>
+      <line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#c9bda6" stroke-width="2"/>`;
+  o+=`<text x="${L}" y="${T0-(big?18:13)}" font-size="${big?15:13}" font-weight="800" fill="#5f574a">
+        축전기 전압 <tspan font-family="Times New Roman,serif" font-style="italic">V</tspan><tspan font-size="${big?11:10}" dy="4">C</tspan><tspan dy="-4"> (V)</tspan></text>`;
+  o+=`<text x="${(L+R)/2}" y="${B+(big?43:35)}" text-anchor="middle" font-size="${big?13:11.5}" fill="#8a7c68">
+        시간 <tspan font-family="Times New Roman,serif" font-style="italic">t</tspan>
+        &#160;(<tspan font-family="Times New Roman,serif" font-style="italic">τ</tspan> = ${fmtT(T)} s)</text>`;
+  if(big){
+    o+=`<text x="${R-12}" y="${T0+26}" text-anchor="end" font-family="Times New Roman,serif" font-size="19" fill="#1c4c96">
+          <tspan font-style="italic">V</tspan><tspan font-size="12" dy="4">C</tspan><tspan dy="-4"> = </tspan>${
+          st.lastSw==='a'
+          ? '<tspan font-style="italic">V</tspan>(1 − e<tspan font-size="13" dy="-6">−t/τ</tspan>)'
+          : '<tspan font-style="italic">V</tspan><tspan font-size="12" dy="4">0</tspan><tspan dy="-4"> e</tspan><tspan font-size="13" dy="-6">−t/τ</tspan>'}</text>`;
+  }
+  return o;
+}
+
+function gI(L,R,T0,B,big){
+  const T=tau(), TM=Tmax(), Im=I0mA(), Ia=Im*1.12, fs=big?12.5:10.5;
+  const X=t=>L+(t/TM)*(R-L), Y=i=>B-((i+Ia)/(2*Ia))*(B-T0);
+  let o=`<rect x="${L}" y="${T0}" width="${R-L}" height="${B-T0}" fill="#fffdf7" stroke="#e6dcc8" stroke-width="1.5"/>`;
+  o+=gridX(L,R,T0,B,TM,T,fs,big);
+  [1,0.5,0,-0.5,-1].forEach(f=>{
+    const y=Y(f*Im);
+    o+=`<line x1="${L}" y1="${y.toFixed(1)}" x2="${R}" y2="${y.toFixed(1)}"
+          stroke="${f===0?'#c9bda6':'#f0e9da'}" stroke-width="${f===0?1.6:1}"/>
+        <text x="${L-7}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="${fs}" fill="#8a7c68">${neg((f*Im).toFixed(2))}</text>`;
+  });
+
+  if(st.showTau && canTheory()){
+    const iT=theoryI(theoryAt(T)), xT=X(st.t0+T), yT=Y(iT);
+    if(xT<=R+0.5){
+      o+=`<line x1="${xT.toFixed(1)}" y1="${Y(0).toFixed(1)}" x2="${xT.toFixed(1)}" y2="${yT.toFixed(1)}"
+            stroke="#c9451f" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <line x1="${L}" y1="${yT.toFixed(1)}" x2="${xT.toFixed(1)}" y2="${yT.toFixed(1)}"
+            stroke="#c9451f" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <text x="${(xT+7).toFixed(1)}" y="${(yT+(iT>=0?-7:16)).toFixed(1)}" font-size="${big?12.5:10.5}" font-weight="700" fill="#c9451f"
+            paint-order="stroke" stroke="#fff" stroke-width="3">37 % · ${neg(iT.toFixed(2))} mA</text>`;
+    }
+  }
+  if(st.showTheory && canTheory()){
+    let d='';
+    for(let k=0;k<=140;k++){
+      const dt=(k/140)*5*T, tt=st.t0+dt;
+      if(tt>TM)break;
+      d+=(k?' L ':'M ')+X(tt).toFixed(1)+' '+Y(theoryI(theoryAt(dt))).toFixed(1);
+    }
+    o+=`<path d="${d}" fill="none" stroke="#d93a2b" stroke-width="2" stroke-dasharray="6 5" opacity=".55"/>`;
+  }
+  let d='';
+  for(let k=0;k<st.hist.length;k++){
+    const h=st.hist[k];
+    d+=(k?' L ':'M ')+X(h.t).toFixed(1)+' '+Y(h.i).toFixed(1);
+  }
+  if(st.hist.length>1) o+=`<path d="${d}" fill="none" stroke="#d93a2b" stroke-width="3.2" stroke-linejoin="round"/>`;
+  o+=`<circle cx="${X(st.t).toFixed(1)}" cy="${Y(curmA()).toFixed(1)}" r="${big?6:5}" fill="#d93a2b" stroke="#fff" stroke-width="2"/>`;
+
+  o+=`<line x1="${L}" y1="${T0}" x2="${L}" y2="${B}" stroke="#c9bda6" stroke-width="2"/>`;
+  o+=`<text x="${L}" y="${T0-(big?18:13)}" font-size="${big?15:13}" font-weight="800" fill="#5f574a">
+        회로에 흐르는 전류 <tspan font-family="Times New Roman,serif" font-style="italic">I</tspan> (mA)</text>`;
+  o+=`<text x="${(L+R)/2}" y="${B+(big?43:35)}" text-anchor="middle" font-size="${big?13:11.5}" fill="#8a7c68">
+        시간 <tspan font-family="Times New Roman,serif" font-style="italic">t</tspan>
+        &#160;· 위쪽(+)은 충전 방향, 아래쪽(−)은 방전 방향</text>`;
+  if(big){
+    o+=`<text x="${R-12}" y="${T0+26}" text-anchor="end" font-family="Times New Roman,serif" font-size="19" fill="#a52a1e">
+          <tspan font-style="italic">I</tspan> = ${st.lastSw==='a'?'':'−'}(<tspan font-style="italic">V</tspan>${
+          st.lastSw==='a'?'':'<tspan font-size="12" dy="4">0</tspan><tspan dy="-4"></tspan>'}/<tspan font-style="italic">R</tspan>) e<tspan font-size="13" dy="-6">−t/τ</tspan></text>`;
+  }
+  return o;
+}
+
+function legend(x,y){
+  return `<rect x="${x}" y="${y}" width="248" height="34" rx="9" fill="#fbf8f1" stroke="#e0d6c2"/>
+    <line x1="${x+14}" y1="${y+17}" x2="${x+46}" y2="${y+17}" stroke="#2f6fd0" stroke-width="3.2"/>
+    <text x="${x+52}" y="${y+22}" font-size="12" fill="#5f574a">실제 값</text>
+    <line x1="${x+112}" y1="${y+17}" x2="${x+144}" y2="${y+17}" stroke="#2f6fd0" stroke-width="2" stroke-dasharray="6 5" opacity=".6"/>
+    <text x="${x+150}" y="${y+22}" font-size="12" fill="#5f574a">이론 곡선</text>`;
+}
+
+/* ══════════════════════════════════════════════════════
+   그리기
+   ══════════════════════════════════════════════════════ */
+function render(){
+  let out='';
+  if(st.mode==='circuit'){
+    out = circuitSVG() + gV(118,470,452,668,false) + gI(618,970,452,668,false);
+  }else{
+    out = gV(130,950,100,306,true) + gI(130,950,436,642,true) + legend(700,52);
+  }
+  stage.innerHTML=out;
+  updatePanel();
+}
+
+function updatePanel(){
+  const T=tau(), Qf=st.C*st.V*1e-3, Uf=0.5*st.C*st.V*st.V*1e-3, i0=I0mA();
+  $('vV').textContent=st.V.toFixed(1)+' V';
+  $('vC').textContent=st.C+' μF';
+  $('vR').textContent=st.R.toFixed(1)+' kΩ';
+
+  $('calc').innerHTML=
+    `<div class="eq"><i>τ</i> = <i>RC</i> = ${fmtT(T)} s</div>
+     <div class="st">(${st.R.toFixed(1)}×10³ Ω) × (${st.C}×10⁻⁶ F) = ${fmtT(T)} s<br>
+       완전히 충전되면 <span class="sym">Q</span> = <span class="sym">CV</span> = <b>${Qf.toFixed(2)} mC</b>,
+       <span class="sym">U</span> = ½<span class="sym">CV</span>² = <b>${Uf.toFixed(1)} mJ</b><br>
+       충전 시작 순간 <span class="sym">I</span><sub>0</sub> = <span class="sym">V</span>/<span class="sym">R</span>
+       = <b>${fmtI(i0)} mA</b></div>`;
+
+  const c2=$('calc2'), dt=st.t-st.t0, im=curmA();
+  let eq,stx,cls='';
+  if(st.sw==='a'){
+    eq=`<i>V</i><sub>C</sub> = <i>V</i>(1 − e<sup>−<i>t</i>/<i>τ</i></sup>) = ${st.vc.toFixed(2)} V`;
+    stx=`= ${st.V.toFixed(1)} × (1 − e<sup>−${dt.toFixed(2)}/${fmtT(T)}</sup>) = <b>${st.vc.toFixed(2)} V</b><br>
+      <span class="sym">I</span> = (<span class="sym">V</span> − <span class="sym">V</span><sub>C</sub>)/<span class="sym">R</span>
+      = (${st.V.toFixed(1)} − ${st.vc.toFixed(2)}) / ${st.R.toFixed(1)} kΩ = <b>${fmtI(im)} mA</b><br>
+      <span class="sym">Q</span> = <span class="sym">CV</span><sub>C</sub>
+      = ${st.C} μF × ${st.vc.toFixed(2)} V = <b>${QmC().toFixed(2)} mC</b>`;
+    if(st.done){ cls=' good'; stx+='<br><b>충전 완료</b> — 5<span class="sym">τ</span> 가 지나 99.3 %까지 채워졌고 전류는 거의 0 이다.'; }
+  }else if(st.sw==='b'){
+    eq=`<i>V</i><sub>C</sub> = <i>V</i><sub>0</sub> e<sup>−<i>t</i>/<i>τ</i></sup> = ${st.vc.toFixed(2)} V`;
+    stx=`= ${st.vc0.toFixed(2)} × e<sup>−${dt.toFixed(2)}/${fmtT(T)}</sup> = <b>${st.vc.toFixed(2)} V</b><br>
+      <span class="sym">I</span> = −<span class="sym">V</span><sub>C</sub>/<span class="sym">R</span>
+      = −${st.vc.toFixed(2)} / ${st.R.toFixed(1)} kΩ = <b>${neg(fmtI(im))} mA</b> (충전과 반대 방향)<br>
+      <span class="sym">U</span> = ½<span class="sym">CV</span><sub>C</sub>²
+      = <b>${UmJ().toFixed(1)} mJ</b>`;
+    cls=' bad';
+    if(st.done) stx+='<br><b>방전 완료</b> — 극판의 전하가 거의 모두 빠져나갔다.';
+  }else{
+    eq=`<i>I</i> = 0`;
+    stx=`스위치가 열려 회로가 끊겼다. 전하가 이동할 길이 없으므로 전류는 0 이다.<br>
+      축전기는 <span class="sym">V</span><sub>C</sub> = <b>${st.vc.toFixed(2)} V</b>,
+      <span class="sym">Q</span> = <b>${QmC().toFixed(2)} mC</b> 를 그대로 저장하고 있다.`;
+  }
+  c2.className='calc'+cls;
+  c2.innerHTML=`<div class="eq">${eq}</div><div class="st">${stx}</div>`;
+
+  $('live').innerHTML=
+    `<span class="sym">t</span> = <b>${st.t.toFixed(2)} s</b> (${(st.t/T).toFixed(2)}<span class="sym">τ</span>) ·
+     <span class="sym">V</span><sub>C</sub> = <b>${st.vc.toFixed(2)} V</b> ·
+     <span class="sym">I</span> = <b>${neg(fmtI(im))} mA</b> ·
+     <span class="sym">U</span> = <b>${UmJ().toFixed(1)} mJ</b>`;
+
+  $('play').textContent = st.playing ? '⏸ 멈춤' : '▶ 시작';
+
+  $('caption').innerHTML = st.mode==='circuit'
+    ? (st.sw==='a'
+      ? `<b>(가) 충전</b> — 스위치를 <span class="fig">a</span>에 놓으면 전지의 (+)극에서 나온 전하가 저항
+         <span class="fig">R</span>를 지나 위쪽 금속판에 모이고, 아래쪽 금속판에는 같은 양의 (−)전하가 모인다.
+         두 금속판 사이 전위차가 커질수록 <span class="fig">I</span> = (<span class="fig">V</span> −
+         <span class="fig">V</span><sub>C</sub>)/<span class="fig">R</span> 가 <b>점점 작아진다</b>.`
+      : st.sw==='b'
+      ? `<b>(나) 방전</b> — 스위치를 <span class="fig">b</span>에 놓으면 전원이 없는 고리가 되어, 금속판에 모여 있던
+         전하가 저항을 지나 빠져나간다. 전류의 방향이 충전 때와 <b>반대</b>이고 전하량·전압·전기장이 모두
+         지수함수적으로 줄어든다.`
+      : `<b>스위치 열림</b> — 회로가 끊겨 전류가 흐르지 않는다. 축전기는 이미 모아 둔 전하를 <b>그대로 저장</b>하고
+         있으므로 두 금속판 사이의 전기장도 그대로 유지된다.`)
+    : `<b>(나) 시간 그래프</b> — 충전에서는 <span class="fig">V</span><sub>C</sub>가 <b>0에서 <span class="fig">V</span>로</b>,
+       전류는 <b><span class="fig">V</span>/<span class="fig">R</span>에서 0으로</b> 지수함수 꼴로 변한다.
+       두 그래프 모두 <span class="fig">t</span> = <span class="fig">τ</span> 에서 전체 변화량의 <b>63 %</b>가 진행된다
+       (전류는 처음 값의 37 %가 남는다).`;
+}
+
+/* ══════════════════════════════════════════════════════
+   시뮬레이션
+   ══════════════════════════════════════════════════════ */
+let last=0;
+function loop(ts){
+  if(!st.playing){ last=0; return; }
+  if(!last) last=ts;
+  let dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){ requestAnimationFrame(loop); return; }
+  if(st.fast) dt*=3;
+
+  const T=tau(), rem=5*T-st.tp;
+  if(rem<=0){ st.playing=false; st.done=true; render(); return; }
+  if(dt>rem) dt=rem;
+
+  if(st.sw==='a')      st.vc = st.V + (st.vc-st.V)*Math.exp(-dt/T);
+  else if(st.sw==='b') st.vc = st.vc*Math.exp(-dt/T);
+  st.t+=dt; st.tp+=dt;
+  st.off += Math.abs(curmA())*40*dt;
+
+  if(st.t - st.hist[st.hist.length-1].t >= T*5/400) pushPt();
+  if(st.tp >= 5*T-1e-9){ st.playing=false; st.done=true; pushPt(); }
+  render();
+  if(st.playing) requestAnimationFrame(loop);
+}
+function start(){ if(!st.playing){ st.playing=true; last=0; requestAnimationFrame(loop); } }
+function stop(){ st.playing=false; last=0; }
+
+/* τ 만큼(또는 원하는 시간만큼) 즉시 진행 — 캡처·수업용 */
+function ff(sec){
+  if(st.sw==='open') return;
+  const T=tau();
+  let rem=Math.min(sec, 5*T-st.tp);
+  if(rem<=1e-9) return;
+  const N=Math.max(1,Math.ceil(rem/(T/80))), dt=rem/N;
+  for(let k=0;k<N;k++){
+    if(st.sw==='a') st.vc = st.V + (st.vc-st.V)*Math.exp(-dt/T);
+    else            st.vc = st.vc*Math.exp(-dt/T);
+    st.t+=dt; st.tp+=dt; st.off+=Math.abs(curmA())*40*dt;
+    if(st.t - st.hist[st.hist.length-1].t >= T*5/400) pushPt();
+  }
+  pushPt();
+  if(st.tp>=5*T-1e-9){ st.playing=false; st.done=true; }
+  render();
+}
+
+function resetAll(){
+  stop();
+  st.t=0; st.tp=0; st.t0=0; st.vc=0; st.vc0=0; st.off=0;
+  st.done=false; st.phase=true; st.sw='a'; st.lastSw='a';
+  st.hist=[]; pushPt(); updSeg(); render();
+}
+
+function setSw(s){
+  if(s===st.sw) return;
+  if(s==='open'){
+    st.sw='open'; stop(); pushPt();
+  }else{
+    const target = (s==='a')? st.V : 0;
+    st.sw=s; st.lastSw=s;
+    if(Math.abs(st.vc-target) > 1e-3*st.V){
+      st.vc0=st.vc; st.t0=st.t; st.tp=0; st.phase=true; st.done=false;
+      pushPt(); updSeg(); start(); render(); return;
+    }else{ st.done=true; stop(); pushPt(); }
+  }
+  updSeg(); render();
+}
+function updSeg(){
+  document.querySelectorAll('#seg .segbtn').forEach(b=>
+    b.classList.toggle('on', b.dataset.s===st.sw));
+}
+
+/* ══════════════════════════════════════════════════════
+   이벤트
+   ══════════════════════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); st.mode=t.dataset.mode; render();
+  };
+});
+document.querySelectorAll('#seg .segbtn').forEach(b=>{ b.onclick=()=>setSw(b.dataset.s); });
+
+$('sV').oninput=e=>{ st.V=+e.target.value; resetAll(); };
+$('sC').oninput=e=>{ st.C=+e.target.value; resetAll(); };
+$('sR').oninput=e=>{ st.R=+e.target.value; resetAll(); };
+
+$('play').onclick=()=>{
+  if(st.playing){ stop(); render(); return; }
+  if(st.sw==='open'){ setSw('a'); return; }
+  if(st.done){ resetAll(); }
+  start();
+};
+$('reset').onclick=resetAll;
+$('skip').onclick=()=>{ stop(); ff(tau()); };
+
+$('cQ').onchange  =e=>{ st.showQ=e.target.checked; render(); };
+$('cE').onchange  =e=>{ st.showE=e.target.checked; render(); };
+$('cTh').onchange =e=>{ st.showTheory=e.target.checked; render(); };
+$('cTau').onchange=e=>{ st.showTau=e.target.checked; render(); };
+$('cFast').onchange=e=>{ st.fast=e.target.checked; };
+
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const p=b.dataset.p.split(',');
+    st.V=+p[0]; st.C=+p[1]; st.R=+p[2];
+    $('sV').value=st.V; $('sC').value=st.C; $('sR').value=st.R;
+    resetAll(); start();
+  };
+});
+
+pushPt();
+updSeg();
+render();
+</script>
+</body>
+</html>

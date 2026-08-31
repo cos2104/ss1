@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>터널 효과</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>터널 효과</h1>
+    <p>고전 물리학으로는 넘을 수 없는 퍼텐셜 장벽을 전자가 확률적으로 통과한다.
+       <span class="tag">교과서 102~105쪽 연계</span><span class="tag">사각 퍼텐셜 장벽 근사</span><span class="tag">전자 1개</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="a">(가) 퍼텐셜 장벽과 파동 함수</button>
+        <button class="tab" data-mode="b">(나) 주사 터널링 현미경(STM)</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 648" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+
+      <!-- ───── (가) 패널 ───── -->
+      <div id="pA">
+        <h2>전자와 장벽 조절</h2>
+        <div class="ctl">
+          <div class="top"><span>전자의 에너지 <span class="sym">E</span></span>
+            <span class="val" id="vE">1.0 eV</span></div>
+          <input type="range" id="sE" min="0.5" max="5" step="0.1" value="1.0">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>장벽 높이 <span class="sym">U</span></span>
+            <span class="val" id="vU">3.0 eV</span></div>
+          <input type="range" id="sU" min="1" max="6" step="0.1" value="3.0">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>장벽 두께 <span class="sym">L</span></span>
+            <span class="val" id="vL">0.30 nm</span></div>
+          <input type="range" id="sL" min="0.1" max="1" step="0.05" value="0.3">
+        </div>
+
+        <h2>투과 확률 계산</h2>
+        <div class="calc" id="calcA"></div>
+
+        <div class="btnrow">
+          <button class="b pri" id="playA">⏸ 멈춤</button>
+          <button class="b" id="resetA">↺ 처음으로</button>
+        </div>
+        <div class="live" id="liveA"></div>
+
+        <label class="chk"><input type="checkbox" id="cEnv" checked> 진폭 포락선 e<sup>−κx</sup> 보기</label>
+        <label class="chk"><input type="checkbox" id="cLam"> 파장 <span class="sym">λ</span> 표시</label>
+
+        <h2>상황 불러오기</h2>
+        <div class="presets" id="presetsA">
+          <button class="preset" data-p="1.0,3.0,0.20">얇은 장벽 <b>L = 0.20 nm</b></button>
+          <button class="preset" data-p="1.0,3.0,0.40">두께 2배 <b>L = 0.40 nm</b> → T가 제곱</button>
+          <button class="preset" data-p="2.5,3.0,0.40">에너지가 장벽에 가까움 <b>E = 2.5 eV</b></button>
+          <button class="preset" data-p="1.0,6.0,0.40">아주 높은 장벽 <b>U = 6.0 eV</b></button>
+          <button class="preset" data-p="4.0,3.0,0.40"><b>E &gt; U</b> · 고전적으로도 통과</button>
+        </div>
+      </div>
+
+      <!-- ───── (나) 패널 ───── -->
+      <div id="pB" style="display:none">
+        <h2>탐침 조절</h2>
+        <div class="ctl">
+          <div class="top"><span>탐침의 위치 <span class="sym">x</span></span>
+            <span class="val" id="vX">1.40 nm</span></div>
+          <input type="range" id="sX" min="0" max="4.9" step="0.01" value="1.4">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>탐침 높이(원자 위에서) <span class="sym">h</span></span>
+            <span class="val" id="vH">0.60 nm</span></div>
+          <input type="range" id="sH" min="0.4" max="0.85" step="0.01" value="0.6">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>일함수 <span class="sym">Φ</span></span>
+            <span class="val" id="vP">4.0 eV</span></div>
+          <input type="range" id="sP" min="3" max="6" step="0.1" value="4.0">
+        </div>
+
+        <h2>터널링 전류 계산</h2>
+        <div class="calc" id="calcB"></div>
+
+        <div class="btnrow">
+          <button class="b pri" id="playB">▶ 자동 스캔</button>
+          <button class="b" id="resetB">↺ 다시 스캔</button>
+        </div>
+        <div class="live" id="liveB"></div>
+
+        <h2>시료 표면 고르기</h2>
+        <div class="seg" id="segS">
+          <button class="segbtn on" data-s="flat">완전한 표면</button>
+          <button class="segbtn" data-s="vac">원자 하나가 빠진 표면</button>
+          <button class="segbtn" data-s="ad">원자 하나가 더 붙은 표면</button>
+        </div>
+
+        <h2>상황 불러오기</h2>
+        <div class="presets" id="presetsB">
+          <button class="preset" data-q="0.50,4.0">간격을 <b>0.10 nm 좁힘</b> (h = 0.50 nm)</button>
+          <button class="preset" data-q="0.60,4.0">기준 상태 <b>h = 0.60 nm, 1.00 nA</b></button>
+          <button class="preset" data-q="0.70,4.0">간격을 <b>0.10 nm 넓힘</b> (h = 0.70 nm)</button>
+          <button class="preset" data-q="0.60,5.05">일함수 <b>Φ = 5.05 eV</b> → 0.1 nm 당 10배</button>
+        </div>
+      </div>
+
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        <span class="sym">E</span> = 1.0 eV, <span class="sym">U</span> = 3.0 eV 로 놓고 장벽 두께를
+        <span class="sym">L</span> = 0.20 nm 에서 0.40 nm 로 <b>2배</b>로 늘려 보자. 투과 확률은 몇 배가 되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">κ = √(2<span class="sym">m</span>(<span class="sym">U</span>−<span class="sym">E</span>))/ℏ
+          = 5.123 × √2.0 = 7.24 nm⁻¹ 이다.
+          <span class="sym">T</span>(0.20) = e<sup>−2×7.24×0.20</sup> = e<sup>−2.90</sup> = <b>5.51 %</b>,
+          <span class="sym">T</span>(0.40) = e<sup>−5.80</sup> = <b>0.303 %</b> 이다.
+          지수가 2배가 되므로 <b><span class="sym">T</span>(2<span class="sym">L</span>) = <span class="sym">T</span>(<span class="sym">L</span>)²</b>,
+          곧 약 1/18배로 줄어든다. 두께가 조금만 두꺼워져도 확률은 지수적으로 급격히 작아진다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        <span class="sym">E</span> = 1.0 eV, <span class="sym">L</span> = 0.40 nm 로 두고 장벽 높이를
+        <span class="sym">U</span> = 2.0 eV → 5.0 eV 로 바꾸면 κ와 <span class="sym">T</span>는 어떻게 변하는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">κ는 √(<span class="sym">U</span>−<span class="sym">E</span>)에 비례하므로
+          <span class="sym">U</span>−<span class="sym">E</span>가 1.0 eV → 4.0 eV 로 4배가 되면 κ는
+          5.12 nm⁻¹ → 10.25 nm⁻¹ 로 <b>2배</b>가 된다.
+          <span class="sym">T</span> = e<sup>−2<span class="sym">L</span>κ</sup> 는
+          e<sup>−4.10</sup> = 1.66 % 에서 e<sup>−8.20</sup> = 0.0275 % 로 <b>약 1/60배</b>가 된다.
+          장벽이 높을수록 파동 함수가 더 빠르게 감쇠하기 때문이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        터널 효과는 전자가 장벽을 <b>부수고</b> 지나가거나, 어디선가 에너지를 얻어 장벽을
+        <b>넘어가는</b> 현상인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>둘 다 아니다.</b> 장벽은 그대로 있고, 통과한 전자의 에너지도 여전히
+          <span class="sym">E</span>(&lt; <span class="sym">U</span>) 그대로이다.
+          전자의 위치는 <b>확률로만</b> 정해지는데, 파동 함수의 진폭이 장벽 안에서
+          e<sup>−κx</sup> 로 지수적으로 감소하지만 <b>0이 되지는 않기</b> 때문에
+          장벽 너머에서 전자를 발견할 확률이 0이 아닐 뿐이다.
+          (가) 탭의 오른쪽 파동을 확대해 보면 진폭이 아주 작지만 분명히 0이 아님을 확인할 수 있다.
+          고전 물리의 공은 <span class="sym">E</span> &lt; <span class="sym">U</span> 이면
+          투과 확률이 <b>정확히 0</b>이라는 점과 비교해 보자.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        터널 효과가 실제로 쓰이거나 나타나는 예를 들어 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>주사 터널링 현미경(STM)</b>은 탐침과 시료 사이의 빈 공간을 퍼텐셜 장벽으로 삼아,
+          터널링 전류로 표면을 원자 크기까지 관찰한다.
+          <b>알파 붕괴</b>는 핵력이 만든 높은 퍼텐셜 장벽을 알파 입자가 터널 효과로 빠져나오는 현상이고,
+          <b>태양의 핵융합</b>도 양성자 사이의 전기적 반발력 장벽을 터널 효과로 통과하기에 일어난다.
+          반도체 회로가 아주 얇아지면 전자가 정해진 길을 벗어나 통과하는
+          <b>누설 전류</b>가 생겨 전력 소모와 발열이 커진다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        (나) 탭에서 탐침 높이를 0.60 nm → 0.70 nm 로 바꾸어 보자. 전류는 몇 배가 되는가?
+        STM이 원자 한 개의 요철을 구별할 수 있는 까닭은 무엇인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">Φ = 4.0 eV 이면 κ = 5.123 × √4.0 = 10.25 nm⁻¹ 이므로
+          간격이 0.10 nm 늘면 전류는 e<sup>−2×10.25×0.10</sup> = e<sup>−2.05</sup> = <b>약 1/7.8배</b>가 된다.
+          (Φ = 5.05 eV 로 하면 정확히 1/10배이다.)
+          전류가 간격에 <b>지수적으로</b> 의존하므로, 원자의 요철 0.1 nm 정도의 차이가
+          전류의 <b>약 10배</b> 차이로 증폭되어 나타난다. 그래서 전류 값만으로 표면의
+          원자 하나하나를 그림으로 그려 낼 수 있다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">터널 효과 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>{const v=x.toFixed(d);return v==='-0.0'?'0.0':v;};
+
+/* ══════════ 물리 상수 ══════════ */
+const HBAR=1.054571817e-34, ME=9.1093837015e-31, QE=1.602176634e-19;
+/* √(2m·1eV)/ħ 를 nm⁻¹ 단위로 = 5.1230 nm⁻¹ */
+const KU=Math.sqrt(2*ME*QE)/HBAR/1e9;
+const kap=dE=>dE>0?KU*Math.sqrt(dE):0;      // eV → nm⁻¹
+
+const SUP={'-':'⁻','−':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴',
+           '5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','.':'·'};
+const sup=n=>String(n).split('').map(c=>SUP[c]||c).join('');
+
+/* 백분율 표기 (HTML / SVG) */
+function pctH(T){
+  const p=T*100;
+  if(p>=1)   return p.toFixed(1)+' %';
+  if(p>=0.01)return p.toFixed(3)+' %';
+  if(p<=0)   return '0 %';
+  const e=Math.floor(Math.log10(p)), m=p/Math.pow(10,e);
+  return m.toFixed(1)+' × 10<sup>'+String(e).replace('-','−')+'</sup> %';
+}
+function pctS(T){
+  const p=T*100;
+  if(p>=1)   return p.toFixed(1)+' %';
+  if(p>=0.01)return p.toFixed(3)+' %';
+  if(p<=0)   return '0 %';
+  const e=Math.floor(Math.log10(p)), m=p/Math.pow(10,e);
+  return m.toFixed(1)+'×10'+sup(e)+' %';
+}
+function bigS(M){
+  if(M<10000) return Math.round(M).toLocaleString('en-US');
+  const e=Math.floor(Math.log10(M)), m=M/Math.pow(10,e);
+  return m.toFixed(1)+'×10'+sup(e);
+}
+
+/* ══════════ 상태 ══════════ */
+const st={mode:'a', E:1.0, U:3.0, L:0.30, env:true, lam:false,
+          x:1.40, h:0.60, phi:4.0, surf:'flat', scanned:4.9,
+          playing:true, t:0};
+
+/* ══════════ 헬퍼 ══════════ */
+function arrowH(x,y,len,color,dark,th=13,hl=22,hw=27){
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function arrowA(x,y,len,angleDeg,color,dark,th=12,hl=20,hw=25){
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function lbl(x,y,main,sub,color,size){
+  const s=size||22;
+  return `<text x="${x}" y="${y}" fill="${color}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+/* 한글 라벨(흰 테두리) */
+function ko(x,y,txt,color,size,anchor,halo){
+  return `<text x="${x}" y="${y}" fill="${color||'#5f574a'}" font-size="${size||15}"
+    text-anchor="${anchor||'start'}" font-weight="600"
+    paint-order="stroke" stroke="${halo||'#fff'}" stroke-width="4" stroke-linejoin="round">${txt}</text>`;
+}
+function elec(cx,cy,r,op){
+  return `<g opacity="${op===undefined?1:op}">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#4a8fd6" stroke="${OUT}" stroke-width="3"/>
+    <rect x="${cx-r*0.5}" y="${cy-2}" width="${r}" height="4" rx="2" fill="#fff"/></g>`;
+}
+
+/* ══════════ (가) 좌표계 ══════════ */
+const AX_L=68, AX_R=952, XC=510, PXNM=150;
+const Y0=244, ESC=30;
+const WT=270, WB=444, YW=364, AMP=56;
+
+function Texact(){
+  const E=st.E,U=st.U,L=st.L;
+  if(Math.abs(E-U)<1e-6) return 1/(1+ME*U*QE*(L*1e-9)*(L*1e-9)/(2*HBAR*HBAR));
+  if(E<U){
+    const k=kap(U-E), xx=k*L;
+    if(xx>25) return 16*E*(U-E)/(U*U)*Math.exp(-2*xx);
+    const sh=Math.sinh(xx);
+    return 1/(1+U*U*sh*sh/(4*E*(U-E)));
+  }
+  const k2=kap(E-U), s=Math.sin(k2*L);
+  return 1/(1+U*U*s*s/(4*E*(E-U)));
+}
+
+function renderA(){
+  const E=st.E, U=st.U, L=st.L;
+  const bx1=XC-L*PXNM/2, bx2=XC+L*PXNM/2;
+  const yEl=Y0-E*ESC, yUl=Y0-U*ESC;
+  const k1=kap(E), kk=E<U?kap(U-E):0, k2=E>U?kap(E-U):0;
+  const T=E<U?Math.exp(-2*kk*L):Texact();
+  const ph=st.t*7;
+  let o='';
+
+  /* ── 배경 프레임 ── */
+  o+=`<rect x="${AX_L}" y="26" width="${AX_R-AX_L}" height="${Y0-26}" fill="#fdfbf6" stroke="#e8dfcd" stroke-width="1.5"/>`;
+  o+=`<rect x="${AX_L}" y="${WT}" width="${AX_R-AX_L}" height="${WB-WT}" fill="#fdfbf6" stroke="#e8dfcd" stroke-width="1.5"/>`;
+
+  /* ── 에너지 눈금 ── */
+  for(let e=1;e<=7;e++){
+    const y=Y0-e*ESC; if(y<30) break;
+    o+=`<line x1="${AX_L}" y1="${y}" x2="${AX_R}" y2="${y}" stroke="#efe7d6" stroke-width="1"/>`;
+    o+=`<text x="${AX_L-9}" y="${y+5}" text-anchor="end" font-size="14" fill="#a89b86">${e}</text>`;
+  }
+  o+=`<text x="${AX_L-9}" y="${Y0+5}" text-anchor="end" font-size="14" fill="#a89b86">0</text>`;
+  o+=`<text transform="translate(26,150) rotate(-90)" text-anchor="middle" font-size="15" fill="#7d7263" font-weight="600">에너지 (eV)</text>`;
+
+  /* ── 장벽 경계 안내선 ── */
+  o+=`<line x1="${bx1}" y1="${yUl}" x2="${bx1}" y2="${WB}" stroke="#b9a3dc" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+  o+=`<line x1="${bx2}" y1="${yUl}" x2="${bx2}" y2="${WB}" stroke="#b9a3dc" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+
+  /* ── 퍼텐셜 장벽 ── */
+  o+=`<rect x="${bx1}" y="${yUl}" width="${bx2-bx1}" height="${Y0-yUl}" fill="#d5c4ec" stroke="#7c62ad" stroke-width="2.5"/>`;
+  o+=`<line x1="${AX_L}" y1="${yUl}" x2="${bx1}" y2="${yUl}" stroke="#7c62ad" stroke-width="2" stroke-dasharray="7 5"/>`;
+  o+=`<text x="${AX_L+12}" y="${yUl-11}" font-size="19" font-weight="700" fill="#5f4a8c"
+        paint-order="stroke" stroke="#fff" stroke-width="4"><tspan font-family="Times New Roman,serif" font-style="italic">U</tspan> = ${U.toFixed(1)} eV</text>`;
+  o+=ko(XC, Math.max(46,yUl-14), '퍼텐셜 장벽', '#5f4a8c', 17, 'middle');
+
+  /* ── 전자의 에너지 준위 ── */
+  o+=`<line x1="${AX_L}" y1="${yEl}" x2="${AX_R}" y2="${yEl}" stroke="#2f6fd0" stroke-width="3"/>`;
+  o+=`<text x="${AX_R-8}" y="${yEl-11}" text-anchor="end" font-size="19" font-weight="700" fill="#1c4c96"
+        paint-order="stroke" stroke="#fff" stroke-width="4"><tspan font-family="Times New Roman,serif" font-style="italic">E</tspan> = ${E.toFixed(1)} eV</text>`;
+  o+=elec(AX_L+40, yEl, 15);
+  o+=arrowH(AX_L+62, yEl, 56, '#2f6fd0', '#1c4c96', 11, 19, 24);
+  o+=ko(AX_L+128, yEl+5, '전자', '#1c4c96', 15, 'start');
+  /* 장벽을 통과한 전자 (희미하게) */
+  const xtr=(bx2+AX_R)/2;
+  o+=`<g opacity="${E<U?0.5:0.9}">${elec(xtr, yEl, 14)}
+      ${arrowH(xtr+20, yEl, 48, '#2f6fd0', '#1c4c96', 10, 17, 21)}</g>`;
+
+  /* ── 위치 눈금 ── */
+  for(let n=-2;n<=2;n++){
+    const x=XC+n*PXNM;
+    o+=`<line x1="${x}" y1="${Y0}" x2="${x}" y2="${Y0+6}" stroke="${OUT}" stroke-width="2"/>`;
+    o+=`<text x="${x}" y="${Y0+22}" text-anchor="middle" font-size="14" fill="#a89b86">${n}</text>`;
+  }
+  o+=`<text x="${AX_R-2}" y="${Y0+22}" text-anchor="end" font-size="14.5" fill="#7d7263" font-weight="600">위치 (nm)</text>`;
+  o+=`<line x1="${AX_L}" y1="26" x2="${AX_L}" y2="${Y0}" stroke="${OUT}" stroke-width="2.5"/>`;
+  o+=`<line x1="${AX_L}" y1="${Y0}" x2="${AX_R}" y2="${Y0}" stroke="${OUT}" stroke-width="2.5"/>`;
+
+  /* ══ 파동 함수 패널 ══ */
+  o+=`<rect x="${bx1}" y="${WT}" width="${bx2-bx1}" height="${WB-WT}" fill="#efe6fa"/>`;
+  o+=`<line x1="${AX_L}" y1="${YW}" x2="${AX_R}" y2="${YW}" stroke="#ddd3bf" stroke-width="1.5"/>`;
+
+  const AR = E<U ? AMP*Math.exp(-kk*L) : AMP;
+  const nm1=-L/2, nm2=L/2;
+  function psi(x){
+    const nm=(x-XC)/PXNM;
+    if(x<bx1) return AMP*Math.sin(k1*(nm-nm1)-ph);
+    if(x<=bx2) return E<U ? AMP*Math.exp(-kk*(nm-nm1))*Math.sin(-ph)
+                          : AMP*Math.sin(k2*(nm-nm1)-ph);
+    const off = E<U ? 0 : k2*L;
+    return AR*Math.sin(off+k1*(nm-nm2)-ph);
+  }
+  /* 포락선 */
+  if(st.env){
+    let up='', dn='';
+    for(let x=AX_L;x<=AX_R;x+=3){
+      let a;
+      const nm=(x-XC)/PXNM;
+      if(x<bx1) a=AMP;
+      else if(x<=bx2) a= E<U ? AMP*Math.exp(-kk*(nm-nm1)) : AMP;
+      else a=AR;
+      up+=(up?' L ':'M ')+x.toFixed(1)+' '+(YW-a).toFixed(1);
+      dn+=(dn?' L ':'M ')+x.toFixed(1)+' '+(YW+a).toFixed(1);
+    }
+    o+=`<path d="${up}" fill="none" stroke="#c9451f" stroke-width="2" stroke-dasharray="7 5" opacity=".75"/>`;
+    o+=`<path d="${dn}" fill="none" stroke="#c9451f" stroke-width="2" stroke-dasharray="7 5" opacity=".75"/>`;
+  }
+  /* 파동 함수 본체 */
+  let d='';
+  for(let x=AX_L;x<=AX_R;x+=1.5){
+    d+=(d?' L ':'M ')+x.toFixed(1)+' '+(YW-psi(x)).toFixed(1);
+  }
+  o+=`<path d="${d}" fill="none" stroke="#2fb1cd" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+  /* 투과파 확대 표시 */
+  let magNote='';
+  if(E<U && AR<22){
+    const M=26/AR;
+    let dm='';
+    for(let x=bx2;x<=AX_R;x+=1.5){
+      const nm=(x-XC)/PXNM;
+      const y=YW-26*Math.sin(k1*(nm-nm2)-ph);
+      dm+=(dm?' L ':'M ')+x.toFixed(1)+' '+y.toFixed(1);
+    }
+    o+=`<path d="${dm}" fill="none" stroke="#2fb1cd" stroke-width="2.4" stroke-dasharray="8 6" opacity=".8"/>`;
+    magNote=`점선: 투과파의 진폭을 ×${bigS(M)} 확대`;
+  }
+
+  /* 파장 표시 */
+  if(st.lam){
+    const lam=2*Math.PI/k1*PXNM;
+    const x0=bx1-lam-14;
+    if(x0>AX_L+6){
+      o+=`<line x1="${x0}" y1="${YW-AMP-14}" x2="${x0+lam}" y2="${YW-AMP-14}" stroke="#8a7c68" stroke-width="2"/>`;
+      o+=`<line x1="${x0}" y1="${YW-AMP-20}" x2="${x0}" y2="${YW-AMP-8}" stroke="#8a7c68" stroke-width="2"/>`;
+      o+=`<line x1="${x0+lam}" y1="${YW-AMP-20}" x2="${x0+lam}" y2="${YW-AMP-8}" stroke="#8a7c68" stroke-width="2"/>`;
+      o+=lbl(x0+lam/2-8, YW-AMP-20, 'λ','', '#6b6152', 19);
+    }
+  }
+
+  o+=ko((AX_L+bx1)/2, WT+22, '전자의 파동 함수 ψ', '#1d8ba3', 16, 'middle');
+  o+=ko(XC, WT+22, '장벽 안에서 지수적으로 감소', '#5f4a8c', 15, 'middle');
+  o+=ko((bx2+AX_R)/2, WT+22, '장벽을 통과한 파동 (진폭 ≠ 0)', '#1d8ba3', 16, 'middle');
+  if(magNote) o+=ko(AX_R-6, WB-14, magNote, '#8a7c68', 14, 'end');
+
+  /* ══ 아래 왼쪽 : 고전 물리 비교 ══ */
+  const HGY=618, HXC=292, HW=92, HH=88;
+  const hillY=x=>HGY-HH*Math.exp(-Math.pow((x-HXC)/HW,2));
+  o+=`<rect x="60" y="462" width="438" height="178" rx="11" fill="#fffdf7" stroke="#e0d6c2" stroke-width="1.5"/>`;
+  o+=`<text x="78" y="491" font-size="16.5" font-weight="700" fill="#6b6152">고전 물리라면?</text>`;
+  const cls = E<U;
+  o+=`<text x="480" y="491" text-anchor="end" font-size="18.5" font-weight="700" fill="${cls?'#b0271d':'#1d7a50'}">
+        <tspan font-family="Times New Roman,serif" font-style="italic">T</tspan> = ${cls?'0 (정확히 0)':'1 (그냥 넘어감)'}</text>`;
+  let hp='M 88 '+HGY.toFixed(1);
+  for(let x=88;x<=492;x+=4) hp+=' L '+x+' '+hillY(x).toFixed(1);
+  hp+=` L 492 ${HGY} Z`;
+  o+=`<path d="${hp}" fill="#e9dcc0" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>`;
+  o+=`<line x1="82" y1="${HGY}" x2="492" y2="${HGY}" stroke="#c9bda6" stroke-width="3" stroke-linecap="round"/>`;
+  o+=`<line x1="90" y1="${HGY-HH}" x2="486" y2="${HGY-HH}" stroke="#7c62ad" stroke-width="2" stroke-dasharray="6 5"/>`;
+  o+=lbl(94, HGY-HH-7, 'U','', '#5f4a8c', 18);
+  const frac=Math.min(E/U,1);
+  const yEc=HGY-HH*frac;
+  o+=`<line x1="90" y1="${yEc}" x2="486" y2="${yEc}" stroke="#2f6fd0" stroke-width="2" stroke-dasharray="6 5"/>`;
+  o+=lbl(94, yEc-7, 'E','', '#1c4c96', 18);
+  let bx, msg;
+  if(E<U){
+    const xt=HXC-HW*Math.sqrt(Math.log(1/frac));
+    const x0=Math.min(112,xt-38);
+    const th=st.t*2.0;
+    bx=x0+(xt-x0)*(1-Math.cos(th))/2;
+    msg='↩ 되돌아온다';
+    o+=ko(Math.min(xt+16,392), hillY(xt)-34, msg, '#b0271d', 15.5, 'start');
+  }else{
+    bx=104+((st.t*78)%390);
+    o+=ko(330, hillY(330)-40, '↷ 언덕을 넘어간다', '#1d7a50', 15.5, 'middle');
+  }
+  const by=hillY(bx)-16;
+  o+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="15" fill="#f0975f" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<circle cx="${(bx-4.5).toFixed(1)}" cy="${(by-5).toFixed(1)}" r="4" fill="#fff" opacity=".8"/>`;
+  o+=ko(88, 634, '고전 입자(공)는 E < U 이면 결코 넘지 못한다', '#8a7c68', 13.5, 'start');
+
+  /* ══ 아래 오른쪽 : T–L 그래프 ══ */
+  const GX0=592, GX1=938, GY0=508, GY1=598, DEC=12;
+  o+=`<rect x="522" y="462" width="438" height="178" rx="11" fill="#fffdf7" stroke="#e0d6c2" stroke-width="1.5"/>`;
+  o+=`<text x="540" y="491" font-size="16.5" font-weight="700" fill="#6b6152">장벽 두께에 따른 투과 확률 (로그 눈금)</text>`;
+  const ylog=v=>GY0+(-v)/DEC*(GY1-GY0);
+  const xL=Lv=>GX0+Lv/1.2*(GX1-GX0);
+  for(let e=0;e>=-DEC;e-=3){
+    const y=ylog(e);
+    o+=`<line x1="${GX0}" y1="${y.toFixed(1)}" x2="${GX1}" y2="${y.toFixed(1)}" stroke="#efe7d6" stroke-width="1"/>`;
+    o+=`<text x="${GX0-7}" y="${(y+5).toFixed(1)}" text-anchor="end" font-size="13.5" fill="#a89b86">${e===0?'1':'10'+sup(e)}</text>`;
+  }
+  for(let Lv=0;Lv<=1.2001;Lv+=0.3){
+    const x=xL(Lv);
+    o+=`<line x1="${x.toFixed(1)}" y1="${GY1}" x2="${x.toFixed(1)}" y2="${GY1+5}" stroke="${OUT}" stroke-width="1.8"/>`;
+    o+=`<text x="${x.toFixed(1)}" y="${GY1+19}" text-anchor="middle" font-size="13.5" fill="#a89b86">${Lv.toFixed(1)}</text>`;
+  }
+  o+=`<line x1="${GX0}" y1="${GY0-6}" x2="${GX0}" y2="${GY1}" stroke="${OUT}" stroke-width="2.2"/>`;
+  o+=`<line x1="${GX0}" y1="${GY1}" x2="${GX1}" y2="${GY1}" stroke="${OUT}" stroke-width="2.2"/>`;
+  o+=`<text x="${GX1}" y="${GY1+36}" text-anchor="end" font-size="14" fill="#7d7263" font-weight="600">장벽 두께 <tspan font-family="Times New Roman,serif" font-style="italic">L</tspan> (nm)</text>`;
+  if(E<U){
+    const slope=-2*kk/Math.LN10;
+    let lp='';
+    for(let Lv=0;Lv<=1.2001;Lv+=0.02){
+      const v=slope*Lv; if(v<-DEC) break;
+      lp+=(lp?' L ':'M ')+xL(Lv).toFixed(1)+' '+ylog(v).toFixed(1);
+    }
+    o+=`<path d="${lp}" fill="none" stroke="#c9451f" stroke-width="3"/>`;
+    const mark=(Lv,col,txt)=>{
+      const v=slope*Lv; if(Lv>1.2||v<-DEC) return '';
+      const x=xL(Lv), y=ylog(v);
+      const ty=Math.min(Math.max(y-9,GY0+13),GY1-8);
+      const tx2=Math.min(x+9,GX1-96);
+      return `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${GY1}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${col}" stroke="#fff" stroke-width="2"/>
+        <text x="${tx2.toFixed(1)}" y="${ty.toFixed(1)}" font-size="14" font-weight="700" fill="${col}"
+          paint-order="stroke" stroke="#fff" stroke-width="4">${txt}</text>`;
+    };
+    o+=mark(L,'#1c4c96','L: '+pctS(T));
+    o+=mark(2*L,'#b0271d','2L: '+pctS(T*T));
+  }else{
+    o+=ko((GX0+GX1)/2, (GY0+GY1)/2, 'E ≥ U 이므로 터널 효과가 아니다', '#8a7c68', 15, 'middle');
+  }
+
+  stage.innerHTML=o;
+
+  /* ── 패널 숫자 ── */
+  $('vE').textContent=E.toFixed(1)+' eV';
+  $('vU').textContent=U.toFixed(1)+' eV';
+  $('vL').textContent=L.toFixed(2)+' nm';
+
+  const c=$('calcA');
+  if(E<U){
+    const ex=2*kk*L;
+    c.className='calc';
+    c.innerHTML=`<div class="eq"><span class="sym">T</span> ≈ e<sup>−2<span class="sym">L</span>κ</sup> ,
+        κ = √(2<span class="sym">m</span>(<span class="sym">U</span>−<span class="sym">E</span>)) / ℏ</div>
+      <div class="st">κ = 5.123 × √(${(U-E).toFixed(1)}) = <b>${kk.toFixed(2)} nm⁻¹</b><br>
+        2<span class="sym">L</span>κ = 2 × ${L.toFixed(2)} × ${kk.toFixed(2)} = <b>${ex.toFixed(2)}</b><br>
+        <span class="sym">T</span> ≈ e<sup>−${ex.toFixed(2)}</sup> = <b>${pctH(Math.exp(-ex))}</b></div>`;
+    $('liveA').innerHTML=`<span class="sym">λ</span> = <b>${(2*Math.PI/k1).toFixed(3)} nm</b> ·
+      1/κ = <b>${(1/kk).toFixed(3)} nm</b><br>정확한 계산으로는
+      <span class="sym">T</span> = <b>${pctH(Texact())}</b>`;
+  }else{
+    c.className='calc good';
+    c.innerHTML=`<div class="eq"><span class="sym">E</span> ≥ <span class="sym">U</span> — 터널 효과가 아니다</div>
+      <div class="st">전자의 에너지가 장벽보다 크므로 고전 물리로도 통과할 수 있다.<br>
+        장벽 안에서 파장만 길어질 뿐 진폭은 줄지 않는다.<br>
+        정확한 계산 <span class="sym">T</span> = <b>${pctH(Texact())}</b></div>`;
+    $('liveA').innerHTML=`장벽 밖 파장 <b>${(2*Math.PI/k1).toFixed(3)} nm</b> →
+      장벽 안 파장 <b>${(2*Math.PI/k2).toFixed(3)} nm</b><br>
+      <span class="sym">E</span>를 <span class="sym">U</span>보다 작게 낮추면 터널 효과를 볼 수 있다.`;
+  }
+
+  $('caption').innerHTML= E<U
+    ? `<b>(가)</b> 전자의 에너지 <span class="fig">E</span> = ${E.toFixed(1)} eV 가 장벽 높이
+       <span class="fig">U</span> = ${U.toFixed(1)} eV 보다 작지만, 파동 함수의 진폭이 장벽 안에서
+       e<sup>−κx</sup> 로 줄어들 뿐 <b>0이 되지 않으므로</b> 장벽 너머에서도 전자가 발견된다.
+       투과 확률은 <b>${pctH(T)}</b> 이다.`
+    : `<b>(가)</b> <span class="fig">E</span> = ${E.toFixed(1)} eV ≥ <span class="fig">U</span> = ${U.toFixed(1)} eV
+       이므로 고전 물리로도 장벽을 넘어간다. 이때는 <b>터널 효과가 아니다.</b>`;
+}
+
+/* ══════════ (나) 좌표계 ══════════ */
+const XL2=90, PX2=178, XMAX=4.9, YB=282, SLB=360;
+const FL=78, FR=974;
+const AA=0.35, AR2=0.20;
+const X2=nm=>XL2+nm*PX2;
+
+function atomList(){
+  const A=[];
+  for(let i=0;i<14;i++){
+    if(st.surf==='vac'&&i===7) continue;
+    A.push({x:AA*(i+0.5), y:0, r:AR2});
+  }
+  if(st.surf==='ad') A.push({x:AA*8, y:0.19, r:0.13, ad:true});
+  return A;
+}
+function surfTop(xnm,AT){
+  let h=0;
+  for(const a of AT){
+    const dx=xnm-a.x;
+    if(Math.abs(dx)<a.r){ const v=a.y+Math.sqrt(a.r*a.r-dx*dx); if(v>h) h=v; }
+  }
+  return h;
+}
+const gapAt=(xnm,AT)=>st.h+AR2-surfTop(xnm,AT);
+const curAt=(xnm,AT)=>Math.exp(-2*kap(st.phi)*(gapAt(xnm,AT)-0.60));
+
+function renderB(){
+  const AT=atomList();
+  const kf=kap(st.phi);
+  const tx=X2(st.x), YTIP=YB-(st.h+AR2)*PX2;
+  const d=gapAt(st.x,AT), I=curAt(st.x,AT);
+  let o='';
+
+  o+=`<defs><radialGradient id="gA" cx="0.35" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#bfe0f7"/><stop offset="1" stop-color="#3c82c4"/></radialGradient>
+      <radialGradient id="gAd" cx="0.35" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#ffe3b0"/><stop offset="1" stop-color="#d98b2b"/></radialGradient>
+      <linearGradient id="gTip" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#dcd6c9"/><stop offset="0.45" stop-color="#b6ae9e"/>
+      <stop offset="1" stop-color="#8e8676"/></linearGradient>
+      <clipPath id="cSlab"><rect x="${FL}" y="${YB}" width="${FR-FL}" height="${SLB-YB}"/></clipPath></defs>`;
+
+  /* ── 무대 1 : 옆에서 본 모습 ── */
+  o+=`<rect x="${FL}" y="20" width="${FR-FL}" height="${SLB-20}" rx="10" fill="#fbfcfe" stroke="#e8dfcd" stroke-width="1.5"/>`;
+
+  /* 시료 덩어리 */
+  o+=`<rect x="${FL}" y="${YB}" width="${FR-FL}" height="${SLB-YB}" fill="#3f79b0"/>`;
+  /* 아래층 원자 */
+  o+=`<g clip-path="url(#cSlab)">`;
+  for(let i=0;i<15;i++){
+    const cx=X2(AA*i), cy=YB+52;
+    o+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${AR2*PX2}" fill="#2e6493" stroke="#20486d" stroke-width="2.5"/>`;
+  }
+  o+=`</g>`;
+  /* 표면 원자 */
+  for(const a of AT){
+    if(a.ad) continue;
+    o+=`<circle cx="${X2(a.x).toFixed(1)}" cy="${(YB-a.y*PX2).toFixed(1)}" r="${(a.r*PX2).toFixed(1)}"
+        fill="url(#gA)" stroke="${OUT}" stroke-width="2.6"/>`;
+  }
+  for(const a of AT){
+    if(!a.ad) continue;
+    o+=`<circle cx="${X2(a.x).toFixed(1)}" cy="${(YB-a.y*PX2).toFixed(1)}" r="${(a.r*PX2).toFixed(1)}"
+        fill="url(#gAd)" stroke="${OUT}" stroke-width="2.6"/>`;
+    o+=ko(X2(a.x)+42, YB-a.y*PX2-30, '흡착 원자', '#a35f12', 14.5, 'start');
+  }
+  if(st.surf==='vac') o+=ko(X2(AA*7.5), YB+50, '원자가 빠진 자리', '#fff', 14.5, 'middle', '#24507a');
+
+  /* 탐침 */
+  const tw=32, taper=Math.max(38, YTIP-70);
+  o+=`<path d="M ${tx-tw} 26 L ${tx+tw} 26 L ${tx+tw} ${taper.toFixed(1)}
+      L ${(tx+12).toFixed(1)} ${(YTIP-16).toFixed(1)} L ${(tx-12).toFixed(1)} ${(YTIP-16).toFixed(1)}
+      L ${tx-tw} ${taper.toFixed(1)} Z" fill="url(#gTip)" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>`;
+  o+=`<circle cx="${tx.toFixed(1)}" cy="${(YTIP-11).toFixed(1)}" r="11" fill="#7f7768" stroke="${OUT}" stroke-width="3"/>`;
+  o+=ko(tx+tw+10, 44, '탐침', '#5f574a', 16, 'start');
+
+  /* 간격 표시 */
+  const ysurf=YB-surfTop(st.x,AT)*PX2;
+  const gp=ysurf-YTIP;
+  const gx=tx+tw+26;
+  o+=`<line x1="${tx.toFixed(1)}" y1="${YTIP.toFixed(1)}" x2="${(gx+16).toFixed(1)}" y2="${YTIP.toFixed(1)}" stroke="#b0a795" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  o+=`<line x1="${tx.toFixed(1)}" y1="${ysurf.toFixed(1)}" x2="${(gx+16).toFixed(1)}" y2="${ysurf.toFixed(1)}" stroke="#b0a795" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  if(gp>26){
+    o+=arrowA(gx,YTIP+1,gp/2-1,90,'#e8562a','#b83c17',5,11,13);
+    o+=arrowA(gx,ysurf-1,gp/2-1,-90,'#e8562a','#b83c17',5,11,13);
+  }
+  o+=`<text x="${(gx+14).toFixed(1)}" y="${(YTIP+gp/2+6).toFixed(1)}" font-size="17" font-weight="700" fill="#b83c17"
+      paint-order="stroke" stroke="#fff" stroke-width="4"><tspan font-family="Times New Roman,serif" font-style="italic">d</tspan> = ${d.toFixed(3)} nm</text>`;
+
+  /* 터널링 전자 */
+  if(gp>26){
+    const n=3;
+    for(let i=0;i<n;i++){
+      const f=((st.t*2.4+i/n)%1);
+      const y=YTIP+4+f*(gp-8);
+      o+=`<circle cx="${tx.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#4a8fd6" stroke="${OUT}" stroke-width="2"/>`;
+    }
+  }
+  o+=ko(tx-tw-14, YTIP+gp/2+6, '터널링 전류', '#1c4c96', 15.5, 'end');
+  o+=ko(FL+14, SLB-14, '시료 표면', '#fff', 15.5, 'start', '#24507a');
+
+  /* ── 무대 2 : 전류 그래프 ── */
+  const GY0=378, GY1=516;
+  let lo=1e9, hi=-1e9;
+  for(let xn=0;xn<=XMAX;xn+=0.01){
+    const v=Math.log10(curAt(xn,AT));
+    if(v<lo) lo=v; if(v>hi) hi=v;
+  }
+  lo=Math.floor(lo-0.25); hi=Math.ceil(hi+0.25);
+  if(hi-lo<2) hi=lo+2;
+  const yI=v=>GY1-8-(v-lo)/(hi-lo)*(GY1-GY0-34);
+  o+=`<rect x="${FL}" y="${GY0}" width="${FR-FL}" height="${GY1-GY0}" fill="#fdfbf6" stroke="#e8dfcd" stroke-width="1.5"/>`;
+  for(let e=lo;e<=hi;e++){
+    const y=yI(e); if(y<GY0+2) continue;
+    o+=`<line x1="${FL}" y1="${y.toFixed(1)}" x2="${FR}" y2="${y.toFixed(1)}" stroke="#efe7d6" stroke-width="1"/>`;
+    const t = e===0?'1' : (e===1?'10' : (e===2?'100' : (e===-1?'0.1' : (e===-2?'0.01' : '10'+sup(e)))));
+    o+=`<text x="${FL-8}" y="${(y+5).toFixed(1)}" text-anchor="end" font-size="13.5" fill="#a89b86">${t}</text>`;
+  }
+  o+=ko(FL+10, GY0+19, '터널링 전류 (nA) — 세로는 로그 눈금, 한 칸이 10배', '#7d7263', 14.5, 'start');
+  let cp='';
+  for(let xn=0;xn<=st.scanned+1e-9;xn+=0.01){
+    const y=yI(Math.log10(curAt(xn,AT)));
+    cp+=(cp?' L ':'M ')+X2(xn).toFixed(1)+' '+y.toFixed(1);
+  }
+  if(cp) o+=`<path d="${cp}" fill="none" stroke="#d93a2b" stroke-width="3.2" stroke-linejoin="round"/>`;
+  const yNow=yI(Math.log10(I));
+  o+=`<line x1="${tx.toFixed(1)}" y1="${SLB}" x2="${tx.toFixed(1)}" y2="${GY1}" stroke="#c9451f" stroke-width="1.5" stroke-dasharray="6 5" opacity=".65"/>`;
+  o+=`<circle cx="${tx.toFixed(1)}" cy="${yNow.toFixed(1)}" r="7" fill="#d93a2b" stroke="#fff" stroke-width="2.5"/>`;
+  o+=`<text x="${(tx+12).toFixed(1)}" y="${(yNow-10).toFixed(1)}" font-size="16" font-weight="700" fill="#a52a1e"
+      paint-order="stroke" stroke="#fff" stroke-width="4"><tspan font-family="Times New Roman,serif" font-style="italic">I</tspan> = ${I<0.001?I.toExponential(2):I.toPrecision(3)} nA</text>`;
+
+  /* ── 무대 3 : 표면 이미지 ── */
+  const SY0=550, SY1=600;
+  o+=ko(FL, 542, '터널링 전류로 그린 표면 이미지 (밝을수록 전류가 크다)', '#7d7263', 14.5, 'start');
+  o+=`<rect x="${XL2}" y="${SY0}" width="${X2(XMAX)-XL2}" height="${SY1-SY0}" fill="#14203a" stroke="#c9bda6" stroke-width="1.5"/>`;
+  const STOP=[[0.0,[18,32,58]],[0.55,[184,80,31]],[1.0,[255,233,168]]];
+  function cmap(t){
+    t=Math.max(0,Math.min(1,t));
+    for(let i=0;i<STOP.length-1;i++){
+      const [p0,c0]=STOP[i],[p1,c1]=STOP[i+1];
+      if(t<=p1){ const f=(t-p0)/(p1-p0);
+        return `rgb(${Math.round(c0[0]+(c1[0]-c0[0])*f)},${Math.round(c0[1]+(c1[1]-c0[1])*f)},${Math.round(c0[2]+(c1[2]-c0[2])*f)})`; }
+    }
+    return 'rgb(255,233,168)';
+  }
+  const step=0.012;
+  for(let xn=0;xn<st.scanned;xn+=step){
+    const v=Math.log10(curAt(xn+step/2,AT));
+    o+=`<rect x="${X2(xn).toFixed(1)}" y="${SY0+1}" width="${(step*PX2+1.2).toFixed(1)}" height="${SY1-SY0-2}"
+        fill="${cmap((v-lo)/(hi-lo))}"/>`;
+  }
+  o+=`<rect x="${XL2}" y="${SY0}" width="${X2(XMAX)-XL2}" height="${SY1-SY0}" fill="none" stroke="#c9bda6" stroke-width="1.5"/>`;
+  o+=`<line x1="${tx.toFixed(1)}" y1="${SY0-6}" x2="${tx.toFixed(1)}" y2="${SY1+6}" stroke="#c9451f" stroke-width="2"/>`;
+  for(let n=0;n<=4;n++){
+    const x=X2(n);
+    o+=`<line x1="${x.toFixed(1)}" y1="${SY1}" x2="${x.toFixed(1)}" y2="${SY1+6}" stroke="${OUT}" stroke-width="1.8"/>`;
+    o+=`<text x="${x.toFixed(1)}" y="${SY1+22}" text-anchor="middle" font-size="13.5" fill="#a89b86">${n}</text>`;
+  }
+  o+=`<text x="${X2(XMAX)}" y="${SY1+22}" text-anchor="end" font-size="14" fill="#7d7263" font-weight="600">위치 (nm)</text>`;
+
+  stage.innerHTML=o;
+
+  /* ── 패널 숫자 ── */
+  $('vX').textContent=st.x.toFixed(2)+' nm';
+  $('vH').textContent=st.h.toFixed(2)+' nm';
+  $('vP').textContent=(Math.round(st.phi*100)%10===0?st.phi.toFixed(1):st.phi.toFixed(2))+' eV';
+  $('calcB').className='calc';
+  $('calcB').innerHTML=`<div class="eq"><span class="sym">I</span> = <span class="sym">I</span><sub>0</sub> e<sup>−2κ<span class="sym">d</span></sup> ,
+      κ = √(2<span class="sym">m</span><span class="sym">Φ</span>) / ℏ</div>
+    <div class="st">κ = 5.123 × √${st.phi.toFixed(2)} = <b>${kf.toFixed(2)} nm⁻¹</b><br>
+      <span class="sym">d</span> = ${(st.h+AR2).toFixed(3)} − ${surfTop(st.x,AT).toFixed(3)} = <b>${d.toFixed(3)} nm</b><br>
+      <span class="sym">I</span> = 1.00 × e<sup>−2×${kf.toFixed(2)}×(${d.toFixed(3)}−0.600)</sup><br>
+      &nbsp;&nbsp;= <b>${I<0.001?I.toExponential(2):I.toPrecision(3)} nA</b>
+      <span style="color:#a89b86">(간격 0.600 nm에서 1.00 nA로 규격화)</span></div>`;
+  const r10=Math.exp(2*kf*0.10);
+  $('liveB').innerHTML=`간격이 <b>0.10 nm</b> 넓어지면 전류는 <b>1/${r10.toFixed(1)}배</b>로 준다.<br>
+    (<span class="sym">Φ</span> = 5.05 eV 이면 정확히 <b>1/10배</b>)`;
+
+  $('caption').innerHTML=`<b>(나)</b> 탐침과 시료 사이의 빈 공간이 <b>퍼텐셜 장벽</b> 노릇을 한다.
+    간격 <span class="fig">d</span> = ${d.toFixed(3)} nm 일 때 터널링 전류는
+    <b>${I<0.001?I.toExponential(2):I.toPrecision(3)} nA</b> 이다.
+    간격이 <b>0.1 nm</b>만 달라져도 전류는 <b>약 ${r10.toFixed(0)}배</b> 달라지므로,
+    전류 값만으로 원자 하나하나의 요철을 그려 낼 수 있다.`;
+}
+
+function render(){ if(st.mode==='a') renderA(); else renderB(); }
+
+/* ══════════ 애니메이션 ══════════ */
+let last=0;
+function loop(ts){
+  if(!st.playing){ last=0; return; }
+  if(!last) last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){ requestAnimationFrame(loop); return; }
+  st.t+=dt;
+  if(st.mode==='b'){
+    st.x+=dt*0.95;
+    if(st.x>XMAX){ st.x=XMAX; st.scanned=XMAX; stopPlay(); }
+    if(st.x>st.scanned) st.scanned=st.x;
+    $('sX').value=st.x;
+  }
+  render();
+  if(st.playing) requestAnimationFrame(loop);
+}
+function stopPlay(){
+  st.playing=false; last=0;
+  $('playA').textContent='▶ 파동 애니메이션';
+  $('playB').textContent='▶ 자동 스캔';
+}
+function startPlay(){
+  if(st.playing) return;
+  st.playing=true; last=0;
+  $('playA').textContent='⏸ 멈춤';
+  $('playB').textContent='⏸ 멈춤';
+  requestAnimationFrame(loop);
+}
+
+/* ══════════ 이벤트 ══════════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); st.mode=t.dataset.mode;
+    $('pA').style.display = st.mode==='a' ? '' : 'none';
+    $('pB').style.display = st.mode==='b' ? '' : 'none';
+    if(st.mode==='b'){ stopPlay(); st.scanned=XMAX; }
+    else startPlay();
+    render();
+  };
+});
+
+$('sE').oninput=e=>{st.E=+e.target.value;render();};
+$('sU').oninput=e=>{st.U=+e.target.value;render();};
+$('sL').oninput=e=>{st.L=+e.target.value;render();};
+$('cEnv').onchange=e=>{st.env=e.target.checked;render();};
+$('cLam').onchange=e=>{st.lam=e.target.checked;render();};
+$('playA').onclick=()=>{ st.playing?stopPlay():startPlay(); render(); };
+$('resetA').onclick=()=>{ st.t=0; render(); };
+
+$('sX').oninput=e=>{ st.x=+e.target.value; if(st.x>st.scanned) st.scanned=st.x; render(); };
+$('sH').oninput=e=>{ st.h=+e.target.value; render(); };
+$('sP').oninput=e=>{ st.phi=+e.target.value; render(); };
+$('playB').onclick=()=>{
+  if(st.playing){ stopPlay(); render(); return; }
+  if(st.x>=XMAX-0.01){ st.x=0; st.scanned=0; $('sX').value=0; }
+  startPlay();
+};
+$('resetB').onclick=()=>{ stopPlay(); st.x=0; st.scanned=0; $('sX').value=0; render(); };
+
+document.querySelectorAll('#segS .segbtn').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#segS .segbtn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); st.surf=b.dataset.s; render();
+  };
+});
+document.querySelectorAll('#presetsA .preset').forEach(b=>{
+  b.onclick=()=>{
+    const [E,U,L]=b.dataset.p.split(',').map(Number);
+    st.E=E; st.U=U; st.L=L;
+    $('sE').value=E; $('sU').value=U; $('sL').value=L;
+    render();
+  };
+});
+document.querySelectorAll('#presetsB .preset').forEach(b=>{
+  b.onclick=()=>{
+    const [h,p]=b.dataset.q.split(',').map(Number);
+    st.h=h; st.phi=p;
+    $('sH').value=h; $('sP').value=p;
+    render();
+  };
+});
+
+render();
+startPlay();
+</script>
+</body>
+</html>

@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이상 기체 법칙과 분자 운동</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>이상 기체 법칙과 분자 운동</h1>
+    <p>실린더 속 분자의 운동을 보면서 보일 · 샤를 · 게이뤼삭 법칙이 모두
+       <span class="sym">PV</span> = <span class="sym">nRT</span> 하나에서 나옴을 확인해 보자.
+       <span class="tag">교과서 58~63쪽 · 그림 Ⅱ-11</span><span class="tag">이상 기체 가정</span><span class="tag">그림 속 분자는 26개로 고정</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="boyle">① 보일 법칙 <span style="font-weight:400">(온도 일정)</span></button>
+        <button class="tab" data-mode="charles">② 샤를 법칙 <span style="font-weight:400">(압력 일정)</span></button>
+        <button class="tab" data-mode="gay">③ 게이뤼삭 법칙 <span style="font-weight:400">(부피 일정)</span></button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 724" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>조작</h2>
+
+      <div class="ctl" id="ctlP">
+        <div class="top"><span>압력 <span class="sym">P</span><span class="tag" id="tgP">조절</span></span>
+          <span class="val" id="vP">1.23 기압</span></div>
+        <input type="range" id="sP" min="0.5" max="3" step="0.05" value="1.23">
+      </div>
+
+      <div class="ctl" id="ctlV">
+        <div class="top"><span>부피 <span class="sym">V</span><span class="tag" id="tgV">조절</span></span>
+          <span class="val" id="vV">2.00 L</span></div>
+        <input type="range" id="sV" min="0.8" max="5" step="0.05" value="2">
+      </div>
+
+      <div class="ctl m" id="ctlT">
+        <div class="top"><span>온도 <span class="sym">T</span><span class="tag" id="tgT">일정</span></span>
+          <span class="val" id="vT">300 K</span></div>
+        <input type="range" id="sT" min="100" max="600" step="1" value="300">
+      </div>
+
+      <div class="ctl m" id="ctlN">
+        <div class="top"><span>기체의 양 <span class="sym">n</span><span class="tag">일정</span></span>
+          <span class="val" id="vN">0.100 mol</span></div>
+        <input type="range" id="sN" min="0.05" max="0.2" step="0.005" value="0.1">
+      </div>
+
+      <div class="live" id="hint"></div>
+
+      <h2>선택한 법칙</h2>
+      <div class="calc" id="calcLaw"></div>
+
+      <h2>이상 기체 상태 방정식</h2>
+      <div class="calc good" id="calcEq"></div>
+
+      <div class="btnrow">
+        <button class="b pri" id="play">⏸ 분자 멈춤</button>
+        <button class="b" id="reset">↺ 처음으로</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="c1" checked> 압력 화살표 보기</label>
+      <label class="chk"><input type="checkbox" id="c2" checked> 그래프에 지나온 경로 남기기</label>
+      <label class="chk" id="lb3"><input type="checkbox" id="c3" checked> 반비례 보조선 (<span class="sym">P</span>, 2<span class="sym">P</span>, 4<span class="sym">P</span>)</label>
+
+      <h2>실생활 상황</h2>
+      <div class="presets" id="presets"></div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        ① 보일 법칙에서 <span class="sym">n</span> = 0.100 mol, <span class="sym">T</span> = 300 K 으로 두고
+        부피를 2.00 L 에서 1.00 L 로 줄여 보자. 압력은 몇 배가 되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">PV</span> = <span class="sym">nRT</span> = 0.100 × 8.31 × 300 = 249.3 J 이므로
+          <span class="sym">P</span> = 249.3 ÷ (<span class="sym">V</span> × 10<sup>−3</sup>) 이다.
+          <span class="sym">V</span> = 2.00 L 일 때 <span class="sym">P</span> = 1.25 × 10<sup>5</sup> Pa = <b>1.23 기압</b>,
+          <span class="sym">V</span> = 1.00 L 일 때 <span class="sym">P</span> = 2.49 × 10<sup>5</sup> Pa = <b>2.46 기압</b> 이다.
+          부피가 <span class="sym">½</span> 배가 되면 압력은 정확히 <b>2 배</b>가 된다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        ② 샤를 법칙에서 <span class="sym">P</span> = 1.0 기압, <span class="sym">n</span> = 0.100 mol 로 두고
+        온도를 300 K 에서 600 K 으로 올리면 부피는 어떻게 되는가? 섭씨온도로는 27 ℃ → 327 ℃ 이다.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">V</span> = <span class="sym">nRT</span>/<span class="sym">P</span> 이므로
+          300 K 에서 <b>2.46 L</b>, 600 K 에서 <b>4.92 L</b> 로 <b>정확히 2 배</b>가 된다.
+          <span class="sym">V</span>/<span class="sym">T</span> = 8.2 × 10<sup>−3</sup> L/K 로 일정하다.
+          섭씨온도로는 27 ℃ → 327 ℃ 로 12 배가 되었지만 부피는 12 배가 아니라 2 배이다.
+          비례하는 것은 섭씨온도가 아니라 <b>절대 온도</b>이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        <b>[흔한 오개념]</b> "기체의 부피를 절반으로 줄이면 압력도 절반이 된다."
+        이 말은 옳은가? 시뮬레이션으로 확인해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>옳지 않다.</b> 온도가 일정할 때 압력과 부피는 <b>비례가 아니라 반비례</b>한다.
+          부피가 <span class="sym">½</span> 배가 되면 압력은 <b>2 배</b>가 된다(<span class="sym">PV</span> = 일정).
+          분자 운동으로 보면 이유가 분명하다. 부피를 줄여도 분자 수와 속력은 그대로인데
+          벽까지 가는 거리가 짧아져 <b>같은 시간에 벽에 부딪히는 횟수가 늘어나므로</b> 압력이 커진다.
+          시뮬레이션에서 부피를 2.00 L → 1.00 L 로 줄이면 벽 충돌 횟수가 약 2 배로 늘어나는 것을 볼 수 있다.
+          «압력과 부피가 함께 줄어드는» 경우는 온도까지 함께 내려갈 때뿐이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        겨울 아침 0 ℃ 에서 타이어의 공기압이 2.00 기압이었다.
+        고속도로를 달려 타이어 속 공기가 60 ℃ 가 되면 공기압은 얼마가 되는가?
+        (타이어의 부피는 변하지 않는다고 본다.)</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">부피가 일정하므로 <b>게이뤼삭 법칙</b> <span class="sym">P</span>/<span class="sym">T</span> = 일정을 쓴다.
+          절대 온도로 바꾸면 273 K → 333 K 이므로
+          <span class="sym">P</span><sub>2</sub> = 2.00 × 333/273 = <b>2.44 기압</b> 이다.
+          섭씨온도로 0 ℃ → 60 ℃ 라고 «60배»를 곱하면 안 되고, 반드시 <b>절대 온도의 비</b>로 계산해야 한다.
+          여름철에 공기압이 저절로 올라가는 이유가 이것이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        ② 샤를 법칙 그래프의 직선을 왼쪽으로 늘여 보면 −273 ℃ 에서 부피가 0 이 된다.
+        실제 기체도 −273 ℃ 에서 부피가 0 이 되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">되지 않는다. 이 직선은 <b>이상 기체</b>를 가정한 외삽선이다.
+          실제 기체는 온도를 내리면 그 전에 <b>액체나 고체로 상태가 변해</b> 직선에서 벗어나며,
+          분자 자체의 부피도 있어 부피가 0 이 될 수는 없다.
+          다만 여러 기체의 직선이 모두 <b>−273.15 ℃ 라는 한 점</b>에서 만난다는 사실은
+          그보다 낮은 온도가 존재하지 않음을 뜻하며, 이 온도를 <b>절대 영도(0 K)</b>로 정하여
+          절대 온도 눈금 <span class="sym">T</span>(K) = <span class="sym">t</span>(℃) + 273 이 만들어졌다.</div>
+      </details>
+    </div>
+  </div>
+  </div><!-- /layout -->
+
+  <div class="foot">이상 기체 법칙과 분자 운동 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   상수 — 모든 수치는 이 값들로 실제 계산한다
+   ══════════════════════════════════════════════════════════════ */
+const OUT   = '#463a2b';
+const R     = 8.31;          // J/(mol·K)
+const PATM  = 1.013e5;       // 1 기압 [Pa]
+const NA    = 6.02e23;       // 아보가드로수
+const KB    = 1.38e-23;      // 볼츠만 상수 [J/K]
+const M_N2  = 0.028;         // 질소 분자 몰질량 [kg/mol]
+/* P[기압]·V[L]·K = n·R·T  ,  K = PATM×10⁻³ = 101.3 */
+const K = PATM * 1e-3;
+
+const $   = id=>document.getElementById(id);
+const stage = $('stage');
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function sup(n){return String(n).split('').map(c=>SUP[c]||c).join('');}
+function sci(x,d){
+  if(!isFinite(x)||x===0) return '0';
+  const e=Math.floor(Math.log10(Math.abs(x)));
+  const m=x/Math.pow(10,e);
+  return m.toFixed(d===undefined?2:d)+'×10'+sup(e);
+}
+function fmtn(x){
+  if(Math.abs(x-Math.round(x))<1e-9) return String(Math.round(x));
+  return (Math.abs(x)<1?x.toFixed(2):x.toFixed(1));
+}
+function niceCeil(x){
+  const c=[0.2,0.25,0.4,0.5,0.6,0.8,1,1.5,2,2.5,3,4,5,6,8,10,12,15,20,25,30,40,50,60,80,100];
+  for(const v of c) if(v>=x-1e-9) return v;
+  return Math.ceil(x);
+}
+function ticks(max,target){
+  const raw=max/target;
+  const c=[0.05,0.1,0.2,0.25,0.5,1,2,2.5,5,10,20,25,50,100];
+  let s=c[c.length-1];
+  for(const v of c){ if(v>=raw-1e-12){ s=v; break; } }
+  const out=[];
+  for(let v=0; v<=max+1e-9; v+=s) out.push(+v.toFixed(6));
+  return out;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   화살표 / 라벨 헬퍼 (템플릿)
+   ══════════════════════════════════════════════════════════════ */
+function arrowH(x,y,len,color,dark,th=13,hl=22,hw=27){
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function arrowA(x,y,len,angleDeg,color,dark,th=12,hl=20,hw=25){
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function lbl(x,y,main,sub,color,size){
+  const s=size||22;
+  return `<text x="${x}" y="${y}" fill="${color}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+function txt(x,y,s,o){
+  o=o||{};
+  return `<text x="${x}" y="${y}" text-anchor="${o.a||'start'}" fill="${o.c||'#5f574a'}"
+    font-family="${o.f||'Pretendard, Malgun Gothic, sans-serif'}" font-size="${o.s||13}"
+    ${o.w?`font-weight="${o.w}"`:''} ${o.i?'font-style="italic"':''}
+    ${o.halo?`paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"`:''}
+    >${s}</text>`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   무대 좌표 (viewBox 1000 × 560)
+   ══════════════════════════════════════════════════════════════ */
+const CYL_X0=100, CYL_X1=452;          // 실린더 바깥 (오른쪽은 열려 있다)
+const GAS_X0=112, GAS_LEN=320;         // 기체 왼쪽 벽 / 부피 눈금 전체 길이
+const GAS_Y0=132, GAS_Y1=350;
+const PW=16;                            // 피스톤 두께
+const ROD_X=500;                        // 피스톤 막대 끝
+const ROD_Y=241;                        // 피스톤 막대 중심선
+const RUL_Y=386;                        // 부피 눈금자
+const PB_X0=112, PB_X1=432, PB_Y=440, PB_H=24;   // 압력 막대
+const TH_X0=38, TH_X1=56, TH_TOP=118, TH_BOT=380; // 온도계
+const TH_BULB=392;
+
+const GX0=645, GX1=962, GY0=462, GY1=100;        // 그래프 축
+const TC_MIN=-300, TC_MAX=360;                   // 온도 그래프 가로축(℃)
+
+const NMOL=26, MR=6.5;
+
+/* ══════════════════════════════════════════════════════════════
+   상태
+   ══════════════════════════════════════════════════════════════ */
+const st={
+  mode:'boyle',
+  P:1.2305, V:2.0, T:300, n:0.1,
+  playing:true, time:0, rate:0,
+  mols:[], flashes:[], hits:[],
+  trace:{boyle:[],charles:[],gay:[]},
+  showArrow:true, showTrace:true, showGuide:true,
+  note:''
+};
+
+/* 눈금 최댓값 — 각 법칙에서 도달할 수 있는 범위를 덮도록 정한다 */
+function scales(){
+  let VS,PS;
+  if(st.mode==='boyle'){
+    const C=st.n*R*st.T/K;              // PV [기압·L]
+    VS=niceCeil(C/0.5);                 // P가 최소(0.5기압)일 때의 부피
+    PS=niceCeil(3*1.15);
+  }else if(st.mode==='charles'){
+    VS=niceCeil(st.n*R*600/(K*st.P));   // T가 최대(600 K)일 때의 부피
+    PS=niceCeil(3*1.15);
+  }else{
+    VS=niceCeil(st.V*1.3);              // 부피가 일정하므로 현재 부피에 맞춰 눈금을 잡는다
+    PS=niceCeil(st.n*R*600/(K*st.V)*1.05);
+  }
+  return {VS:VS, PS:PS};
+}
+function pistonX(){
+  const VS=scales().VS;
+  return GAS_X0 + clamp(st.V/VS,0.03,1)*GAS_LEN;
+}
+function speedPx(){ return 78*Math.sqrt(st.T/300); }   // 화면상 분자 속력 ∝ √T
+
+/* ══════════════════════════════════════════════════════════════
+   상태량 계산 — PV = nRT 를 항상 만족시킨다
+   ══════════════════════════════════════════════════════════════ */
+function recompute(){
+  if(st.mode==='boyle'){
+    st.P=clamp(st.P,0.5,3);
+    st.V=st.n*R*st.T/(K*st.P);
+  }else if(st.mode==='charles'){
+    st.T=clamp(st.T,100,600); st.P=clamp(st.P,0.5,3);
+    st.V=st.n*R*st.T/(K*st.P);
+  }else{
+    st.T=clamp(st.T,100,600); st.V=clamp(st.V,1,5);
+    st.P=st.n*R*st.T/(K*st.V);
+  }
+  clampMols();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   분자
+   ══════════════════════════════════════════════════════════════ */
+function initMols(){
+  st.mols=[];
+  const xP=pistonX(), w=Math.max(6,xP-GAS_X0-2*MR), h=GAS_Y1-GAS_Y0-2*MR;
+  for(let i=0;i<NMOL;i++){
+    const a=Math.random()*Math.PI*2;
+    st.mols.push({x:GAS_X0+MR+Math.random()*w, y:GAS_Y0+MR+Math.random()*h,
+                  dx:Math.cos(a), dy:Math.sin(a)});
+  }
+}
+function clampMols(){
+  const xP=pistonX();
+  let xL=GAS_X0+MR, xR=xP-MR;
+  if(xR<xL){ const m=(GAS_X0+xP)/2; xL=xR=m; }
+  const yT=GAS_Y0+MR, yB=GAS_Y1-MR;
+  for(const m of st.mols){
+    m.x=clamp(m.x,xL,xR); m.y=clamp(m.y,yT,yB);
+  }
+}
+function hit(x,y){
+  st.flashes.push({x:x,y:y,life:1});
+  st.hits.push(st.time);
+}
+function step(dt){
+  const xP=pistonX();
+  let xL=GAS_X0+MR, xR=xP-MR;
+  if(xR<xL){ const m=(GAS_X0+xP)/2; xL=xR=m; }
+  const yT=GAS_Y0+MR, yB=GAS_Y1-MR;
+  const sp=speedPx();
+  for(const m of st.mols){
+    m.x+=m.dx*sp*dt; m.y+=m.dy*sp*dt;
+    if(m.x<xL){ m.x=xL; m.dx=Math.abs(m.dx); hit(m.x,m.y); }
+    else if(m.x>xR){ m.x=xR; m.dx=-Math.abs(m.dx); hit(m.x,m.y); }
+    if(m.y<yT){ m.y=yT; m.dy=Math.abs(m.dy); hit(m.x,m.y); }
+    else if(m.y>yB){ m.y=yB; m.dy=-Math.abs(m.dy); hit(m.x,m.y); }
+  }
+  for(const f of st.flashes) f.life-=dt/0.38;
+  st.flashes=st.flashes.filter(f=>f.life>0);
+  if(st.flashes.length>60) st.flashes.splice(0,st.flashes.length-60);
+  st.hits=st.hits.filter(t=>st.time-t<1.0);
+  st.rate=st.hits.length;
+}
+/* 분자는 늘 같은 색으로 그리고, 온도가 높을수록 붉은 «열 무리»가 진해진다 */
+const MOL_FILL='#6ea8e8';
+function heatGlow(){ return clamp((st.T-100)/500,0,1); }
+function gasFill(){
+  const u=clamp((st.T-100)/500,0,1);
+  const r=Math.round(0xef+u*(0xfd-0xef));
+  const g=Math.round(0xf5+u*(0xf1-0xf5));
+  const b=Math.round(0xfd+u*(0xea-0xfd));
+  return `rgb(${r},${g},${b})`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   경로(자취)
+   ══════════════════════════════════════════════════════════════ */
+function pushTrace(){
+  const tC=st.T-273.15;
+  const p = st.mode==='boyle'  ? {x:st.P,y:st.V}
+          : st.mode==='charles'? {x:tC,  y:st.V}
+          :                      {x:tC,  y:st.P};
+  const arr=st.trace[st.mode];
+  const last=arr[arr.length-1];
+  if(last && Math.abs(last.x-p.x)<1e-4 && Math.abs(last.y-p.y)<1e-4) return;
+  arr.push(p);
+  if(arr.length>320) arr.shift();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   실린더 그리기
+   ══════════════════════════════════════════════════════════════ */
+function drawCylinder(){
+  const S=scales(), VS=S.VS, PS=S.PS;
+  const xP=pistonX();
+  let o='';
+
+  /* ── 제목 ── */
+  o+=txt(276,100,'실린더 속 기체 분자',{a:'middle',s:14.5,w:700,c:'#6b6152'});
+
+  /* ── 온도계 ── */
+  const tFrac=clamp(st.T/700,0,1);
+  const colY=TH_BOT-tFrac*(TH_BOT-TH_TOP);
+  o+=`<rect x="${TH_X0}" y="${TH_TOP}" width="${TH_X1-TH_X0}" height="${TH_BOT-TH_TOP+8}"
+        rx="9" fill="#fbf8f1" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<circle cx="${(TH_X0+TH_X1)/2}" cy="${TH_BULB}" r="15" fill="#f6ded9" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<rect x="${TH_X0+4}" y="${colY}" width="${TH_X1-TH_X0-8}" height="${TH_BOT-colY+6}"
+        rx="4" fill="#d93a2b"/>`;
+  o+=`<circle cx="${(TH_X0+TH_X1)/2}" cy="${TH_BULB}" r="10" fill="#d93a2b"/>`;
+  for(const v of [0,200,400,600]){
+    const y=TH_BOT-(v/700)*(TH_BOT-TH_TOP);
+    o+=`<line x1="${TH_X1}" y1="${y}" x2="${TH_X1+6}" y2="${y}" stroke="#a89b86" stroke-width="2"/>`;
+    o+=txt(TH_X1+9,y+4,String(v),{s:10.5,c:'#a89b86'});
+  }
+  o+=txt(47,108,'온도 (K)',{a:'middle',s:12,c:'#6b6152'});
+  o+=txt(47,426,`${st.T.toFixed(0)} K`,{a:'middle',s:14,w:700,c:'#a52a1e'});
+  o+=txt(47,443,`(${(st.T-273.15).toFixed(0)} ℃)`,{a:'middle',s:11.5,c:'#8a7c68'});
+
+  /* ── 실린더 벽 (왼쪽 막힘, 오른쪽 열림) ── */
+  o+=`<rect x="${GAS_X0}" y="${GAS_Y0}" width="${CYL_X1-GAS_X0}" height="${GAS_Y1-GAS_Y0}"
+        fill="#faf7f0"/>`;
+  o+=`<rect x="${GAS_X0}" y="${GAS_Y0}" width="${xP-GAS_X0}" height="${GAS_Y1-GAS_Y0}"
+        fill="${gasFill()}"/>`;
+  o+=`<rect x="${CYL_X0}" y="${GAS_Y0-12}" width="${CYL_X1-CYL_X0}" height="12"
+        fill="#cfc7b8" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<rect x="${CYL_X0}" y="${GAS_Y1}" width="${CYL_X1-CYL_X0}" height="12"
+        fill="#cfc7b8" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<rect x="${CYL_X0}" y="${GAS_Y0-12}" width="12" height="${GAS_Y1-GAS_Y0+24}"
+        fill="#cfc7b8" stroke="${OUT}" stroke-width="3"/>`;
+
+  /* ── 분자 ── (꼬리 길이 ∝ 속력 ∝ √T,  붉은 무리 = 온도가 높다) */
+  const sp=speedPx(), gl=heatGlow();
+  let mol='';
+  for(const m of st.mols){
+    const tl=Math.min(24,sp*0.11);
+    if(gl>0.02)
+      mol+=`<circle cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="${MR+4.5}"
+              fill="#e8562a" opacity="${(gl*0.32).toFixed(2)}"/>`;
+    mol+=`<line x1="${(m.x-m.dx*tl).toFixed(1)}" y1="${(m.y-m.dy*tl).toFixed(1)}"
+            x2="${m.x.toFixed(1)}" y2="${m.y.toFixed(1)}"
+            stroke="#4b7fbe" stroke-width="3" stroke-linecap="round" opacity=".40"/>`;
+    mol+=`<circle cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="${MR}"
+            fill="${MOL_FILL}" stroke="${OUT}" stroke-width="2"/>`;
+    mol+=`<circle cx="${(m.x-2).toFixed(1)}" cy="${(m.y-2.2).toFixed(1)}" r="1.8" fill="#fff" opacity=".7"/>`;
+  }
+  o+=mol;
+
+  /* ── 충돌 반짝임 ── */
+  for(const f of st.flashes){
+    const s=5+7*(1-f.life);
+    o+=`<g opacity="${f.life.toFixed(2)}" stroke="#f5a623" stroke-width="2.6" stroke-linecap="round">
+        <line x1="${(f.x-s).toFixed(1)}" y1="${f.y.toFixed(1)}" x2="${(f.x+s).toFixed(1)}" y2="${f.y.toFixed(1)}"/>
+        <line x1="${f.x.toFixed(1)}" y1="${(f.y-s).toFixed(1)}" x2="${f.x.toFixed(1)}" y2="${(f.y+s).toFixed(1)}"/>
+        <line x1="${(f.x-s*0.7).toFixed(1)}" y1="${(f.y-s*0.7).toFixed(1)}" x2="${(f.x+s*0.7).toFixed(1)}" y2="${(f.y+s*0.7).toFixed(1)}"/>
+        <line x1="${(f.x-s*0.7).toFixed(1)}" y1="${(f.y+s*0.7).toFixed(1)}" x2="${(f.x+s*0.7).toFixed(1)}" y2="${(f.y-s*0.7).toFixed(1)}"/>
+        </g>`;
+  }
+
+  /* ── 압력 화살표 : 기체가 벽을 미는 힘(주황) ── */
+  const gasW=xP-GAS_X0;
+  if(st.showArrow){
+    const LP=10+32*clamp(st.P/PS,0,1);
+    const nTop = gasW>150?3 : gasW>80?2 : 1;
+    for(let i=1;i<=nTop;i++){
+      const x=GAS_X0+gasW*i/(nTop+1);
+      o+=arrowA(x,GAS_Y0+LP,LP,-90,'#e8562a','#b83c17',10,16,21);
+      o+=arrowA(x,GAS_Y1-LP,LP, 90,'#e8562a','#b83c17',10,16,21);
+    }
+    if(gasW>LP+22){
+      for(const fy of [0.34,0.66]){
+        const y=GAS_Y0+(GAS_Y1-GAS_Y0)*fy;
+        o+=arrowA(xP-LP,y,LP,0,'#e8562a','#b83c17',10,16,21);   // 피스톤을 미는 힘
+      }
+    }
+    if(gasW>2*LP+34){
+      for(const fy of [0.34,0.66]){
+        const y=GAS_Y0+(GAS_Y1-GAS_Y0)*fy;
+        o+=arrowA(GAS_X0+LP,y,LP,180,'#e8562a','#b83c17',10,16,21);
+      }
+    }
+  }
+
+  /* ── 피스톤 · 막대 ── */
+  o+=`<rect x="${xP}" y="${GAS_Y0}" width="${PW}" height="${GAS_Y1-GAS_Y0}"
+        fill="#b9ae99" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<rect x="${xP+3}" y="${GAS_Y0+6}" width="4" height="${GAS_Y1-GAS_Y0-12}" fill="#a2977f" opacity=".7"/>`;
+  o+=`<rect x="${xP+PW}" y="${ROD_Y-7}" width="${ROD_X-(xP+PW)}" height="14"
+        fill="#c6bca8" stroke="${OUT}" stroke-width="2.5"/>`;
+  o+=`<rect x="${CYL_X1}" y="${ROD_Y-17}" width="11" height="34" rx="3"
+        fill="#cfc7b8" stroke="${OUT}" stroke-width="2.5"/>`;      /* 막대가 빠져나가는 구멍 */
+  o+=`<rect x="${ROD_X}" y="${ROD_Y-25}" width="9" height="50" rx="3"
+        fill="#b9ae99" stroke="${OUT}" stroke-width="2.5"/>`;
+
+  /* ── 외부 압력(파랑) — 평형이므로 기체 압력과 크기가 같다 ── */
+  if(st.showArrow){
+    const LE=10+32*clamp(st.P/PS,0,1);
+    o+=arrowA(ROD_X+9+LE,ROD_Y,LE,180,'#2f6fd0','#1c4c96',12,18,24);
+    o+=txt(Math.min(ROD_X+9+LE/2,528),ROD_Y+42,'외부 압력',{a:'middle',s:12,c:'#1c4c96',w:700});
+  }
+
+  /* ── 부피 눈금자 ── */
+  o+=`<line x1="${GAS_X0}" y1="${RUL_Y}" x2="${GAS_X0+GAS_LEN}" y2="${RUL_Y}"
+        stroke="#a89b86" stroke-width="2.5"/>`;
+  for(const v of ticks(VS,5)){
+    const x=GAS_X0+(v/VS)*GAS_LEN;
+    o+=`<line x1="${x}" y1="${RUL_Y}" x2="${x}" y2="${RUL_Y+7}" stroke="#a89b86" stroke-width="2"/>`;
+    o+=txt(x,RUL_Y+21,fmtn(v),{a:'middle',s:10.5,c:'#a89b86'});
+  }
+  o+=`<line x1="${xP}" y1="${GAS_Y1+12}" x2="${xP}" y2="${RUL_Y+7}"
+        stroke="#2f6fd0" stroke-width="2" stroke-dasharray="4 4"/>`;
+  o+=`<circle cx="${xP}" cy="${RUL_Y}" r="5" fill="#2f6fd0" stroke="#1c4c96" stroke-width="2"/>`;
+  o+=txt(GAS_X0+GAS_LEN+12,RUL_Y+4,'부피 (L)',{s:11.5,c:'#8a7c68'});
+  o+=`<text x="${GAS_X0+GAS_LEN+12}" y="${RUL_Y+23}" fill="#1c4c96"
+        font-family="Pretendard, Malgun Gothic, sans-serif" font-size="14" font-weight="700"
+        ><tspan font-family="Times New Roman, serif" font-style="italic">V</tspan> = ${st.V.toFixed(2)} L</text>`;
+
+  /* ── 압력 막대 ── */
+  o+=`<text x="${PB_X0}" y="${PB_Y-7}" fill="#6b6152"
+        font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5"
+        >기체가 벽에 주는 압력</text>`;
+  o+=`<rect x="${PB_X0}" y="${PB_Y}" width="${PB_X1-PB_X0}" height="${PB_H}" rx="6"
+        fill="#fbf8f1" stroke="${OUT}" stroke-width="2.5"/>`;
+  o+=`<rect x="${PB_X0+2}" y="${PB_Y+2}" width="${Math.max(0,(PB_X1-PB_X0-4)*clamp(st.P/PS,0,1))}"
+        height="${PB_H-4}" rx="4" fill="#e8562a" opacity=".85"/>`;
+  for(const v of ticks(PS,4)){
+    const x=PB_X0+(v/PS)*(PB_X1-PB_X0);
+    o+=`<line x1="${x}" y1="${PB_Y+PB_H}" x2="${x}" y2="${PB_Y+PB_H+6}" stroke="#a89b86" stroke-width="2"/>`;
+    o+=txt(x,PB_Y+PB_H+20,fmtn(v),{a:'middle',s:10.5,c:'#a89b86'});
+  }
+  o+=txt(PB_X1+12,PB_Y+8,'압력 (기압)',{s:11.5,c:'#8a7c68'});
+  o+=`<text x="${PB_X1+12}" y="${PB_Y+27}" fill="#b83c17"
+        font-family="Pretendard, Malgun Gothic, sans-serif" font-size="14" font-weight="700"
+        ><tspan font-family="Times New Roman, serif" font-style="italic">P</tspan> = ${st.P.toFixed(2)} 기압</text>`;
+
+  /* ── 설명 한 줄 ── */
+  o+=`<text x="112" y="506" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="13" fill="#8a7c68"
+       >분자가 벽에 부딪히는 <tspan fill="#b83c17" font-weight="700">횟수와 세기</tspan>가 클수록 압력이 크다.</text>`;
+  o+=`<text x="112" y="526" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="13" fill="#8a7c68"
+       >온도를 올리면 분자가 빨라지고, 부피를 줄이면 더 자주 부딪힌다.</text>`;
+  return o;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   그래프 그리기
+   ══════════════════════════════════════════════════════════════ */
+function drawGraph(){
+  const S=scales(), VS=S.VS, PS=S.PS;
+  const C=st.n*R*st.T/K;                 // 보일 법칙 상수 PV [기압·L]
+  let o='';
+  o+=`<rect x="582" y="36" width="404" height="500" rx="12" fill="#fdf7ef" stroke="#f0e5d3" stroke-width="2"/>`;
+
+  const isT = st.mode!=='boyle';
+  const xmax = isT ? TC_MAX : PS;
+  const xmin = isT ? TC_MIN : 0;
+  const ymax = st.mode==='gay' ? PS : VS;
+  const gx = v=>GX0+(v-xmin)/(xmax-xmin)*(GX1-GX0);
+  const gy = v=>GY0-clamp(v/ymax,0,1)*(GY0-GY1);
+  const gyRaw = v=>GY0-(v/ymax)*(GY0-GY1);
+
+  /* 제목 */
+  const title = st.mode==='boyle' ? '보일 법칙 — 부피와 압력은 반비례'
+              : st.mode==='charles'? '샤를 법칙 — 부피는 절대 온도에 비례'
+              : '게이뤼삭 법칙 — 압력은 절대 온도에 비례';
+  o+=txt(784,62,title,{a:'middle',s:14.5,w:700,c:'#8a5a2b'});
+  /* 현재 상태 읽기 (고정 위치 — 그래프 위 오른쪽) */
+  const now = st.mode==='boyle'
+      ? `P = ${st.P.toFixed(2)} 기압, V = ${st.V.toFixed(2)} L`
+      : st.mode==='charles'
+      ? `${(st.T-273.15).toFixed(0)} ℃ = ${st.T.toFixed(0)} K, V = ${st.V.toFixed(2)} L`
+      : `${(st.T-273.15).toFixed(0)} ℃ = ${st.T.toFixed(0)} K, P = ${st.P.toFixed(2)} 기압`;
+  o+=`<circle cx="${GX1-now.length*7.1-14}" cy="${GY1-20}" r="7" fill="#2f6fd0" stroke="#1c4c96" stroke-width="2.5"/>`;
+  o+=txt(GX1,GY1-15,now,{a:'end',s:13,c:'#1c4c96',w:700});
+
+  /* 격자 */
+  const yT=ticks(ymax,5);
+  for(const v of yT){
+    const y=gyRaw(v);
+    o+=`<line x1="${GX0}" y1="${y}" x2="${GX1}" y2="${y}" stroke="#efe4d2" stroke-width="1.4"/>`;
+    o+=txt(GX0-8,y+4,fmtn(v),{a:'end',s:10.5,c:'#a89b86'});
+  }
+  if(isT){
+    for(let v=-300; v<=TC_MAX+1e-9; v+=100){
+      const x=gx(v);
+      o+=`<line x1="${x}" y1="${GY0}" x2="${x}" y2="${GY1}" stroke="#efe4d2" stroke-width="1.4"/>`;
+      o+=txt(x,GY0+18,String(v),{a:'middle',s:10.5,c:'#a89b86'});
+    }
+  }else{
+    for(const v of ticks(xmax,4)){
+      const x=gx(v);
+      o+=`<line x1="${x}" y1="${GY0}" x2="${x}" y2="${GY1}" stroke="#efe4d2" stroke-width="1.4"/>`;
+      o+=txt(x,GY0+18,fmtn(v),{a:'middle',s:10.5,c:'#a89b86'});
+    }
+  }
+  /* 축 */
+  o+=`<line x1="${GX0}" y1="${GY0}" x2="${GX1+6}" y2="${GY0}" stroke="${OUT}" stroke-width="2.5"/>`;
+  o+=`<line x1="${GX0}" y1="${GY0}" x2="${GX0}" y2="${GY1-8}" stroke="${OUT}" stroke-width="2.5"/>`;
+  o+=`<path d="M ${GX1+6} ${GY0} l -9 -5 l 0 10 Z" fill="${OUT}"/>`;
+  o+=`<path d="M ${GX0} ${GY1-8} l -5 9 l 10 0 Z" fill="${OUT}"/>`;
+  o+=txt(GX0-4,GY1-16,st.mode==='gay'?'압력 (기압)':'부피 (L)',{a:'start',s:12.5,c:'#6b6152',w:700});
+  o+=txt(GX1+4,GY0+54,isT?'온도 (℃)':'압력 (기압)',{a:'end',s:12.5,c:'#6b6152',w:700});
+
+  /* ── 법칙 곡선 ── */
+  if(st.mode==='boyle'){
+    /* V = C / P  : 쌍곡선 */
+    const pStart=Math.max(C/ymax, xmax*0.004);
+    let d='';
+    for(let i=0;i<=160;i++){
+      const p=pStart+(xmax-pStart)*i/160;
+      const v=C/p;
+      d+=(i?' L ':'M ')+gx(p).toFixed(1)+' '+gyRaw(v).toFixed(1);
+    }
+    o+=`<path d="${d}" fill="none" stroke="#e8562a" stroke-width="3.2" stroke-linecap="round"/>`;
+
+    if(st.showGuide){
+      /* 교과서 그림 Ⅱ-11 (가) : P, 2P, 4P 에서 V, ½V, ¼V */
+      const names=['V','½V','¼V'], tags=['P','2P','4P'];
+      for(let k=0;k<3;k++){
+        const pk=st.P*Math.pow(2,k), vk=C/pk;
+        if(pk>xmax*1.0001) continue;
+        const X=gx(pk), Y=gyRaw(vk);
+        o+=`<line x1="${X}" y1="${GY0}" x2="${X}" y2="${Y}" stroke="#c9451f" stroke-width="1.6" stroke-dasharray="5 4" opacity=".7"/>`;
+        o+=`<line x1="${GX0}" y1="${Y}" x2="${X}" y2="${Y}" stroke="#c9451f" stroke-width="1.6" stroke-dasharray="5 4" opacity=".7"/>`;
+        o+=`<circle cx="${X}" cy="${Y}" r="4.5" fill="#fff" stroke="#c9451f" stroke-width="2.4"/>`;
+        o+=txt(X,GY0+34,tags[k],{a:'middle',s:13,c:'#c9451f',w:700,i:true,f:'Times New Roman, serif',halo:true});
+        o+=txt(X+9,Y-8,names[k],{a:'start',s:13,c:'#c9451f',w:700,i:true,f:'Times New Roman, serif',halo:true});
+      }
+    }
+  }else{
+    /* V = (nR/P)·T  또는  P = (nR/V)·T  : 절대 영도(−273 ℃)를 지나는 직선 */
+    const slope = st.mode==='charles' ? st.n*R/(K*st.P) : st.n*R/(K*st.V); // 값/K
+    const f = tC => slope*(tC+273.15);
+    const tA=-273.15, tB=-173.15, tE=326.85;       // 0 K, 100 K, 600 K
+    o+=`<line x1="${gx(tA)}" y1="${gyRaw(0)}" x2="${gx(tB)}" y2="${gyRaw(f(tB))}"
+          stroke="#e8562a" stroke-width="3" stroke-dasharray="8 6" opacity=".85"/>`;
+    o+=`<line x1="${gx(tB)}" y1="${gyRaw(f(tB))}" x2="${gx(tE)}" y2="${gyRaw(f(tE))}"
+          stroke="#e8562a" stroke-width="3.2"/>`;
+    /* 절대 영도 표시 */
+    o+=`<line x1="${gx(tA)}" y1="${GY0}" x2="${gx(tA)}" y2="${GY1}" stroke="#2ba39b" stroke-width="2" stroke-dasharray="4 5"/>`;
+    o+=`<circle cx="${gx(tA)}" cy="${gyRaw(0)}" r="5" fill="#fff" stroke="#1d7a74" stroke-width="2.6"/>`;
+    o+=txt(gx(tA)+6,GY1+16,'절대 영도',{s:12,c:'#1d7a74',w:700,halo:true});
+    o+=txt(gx(tA)+6,GY1+32,'−273 ℃ = 0 K',{s:11.5,c:'#1d7a74',halo:true});
+    o+=txt(gx(tB),GY0+34,'100 K',{a:'middle',s:11,c:'#8a7c68',halo:true});
+    o+=txt(gx(tE),GY0+34,'600 K',{a:'middle',s:11,c:'#8a7c68',halo:true});
+    /* 0 ℃ 눈금 강조 */
+    o+=txt(gx(0),GY0+34,'273 K',{a:'middle',s:11,c:'#8a7c68',halo:true});
+  }
+
+  /* ── 지나온 경로 ── */
+  if(st.showTrace){
+    for(const p of st.trace[st.mode]){
+      if(p.x<xmin||p.x>xmax||p.y<0||p.y>ymax) continue;
+      o+=`<circle cx="${gx(p.x).toFixed(1)}" cy="${gyRaw(p.y).toFixed(1)}" r="3.4"
+            fill="#2f6fd0" stroke="#fff" stroke-width="1" opacity=".55"/>`;
+    }
+  }
+
+  /* ── 현재 상태 ── */
+  const cx = st.mode==='boyle' ? gx(st.P) : gx(st.T-273.15);
+  const cy = st.mode==='gay'   ? gyRaw(st.P) : gyRaw(st.V);
+  o+=`<line x1="${cx}" y1="${GY0}" x2="${cx}" y2="${cy}" stroke="#1c4c96" stroke-width="1.6" stroke-dasharray="3 4" opacity=".8"/>`;
+  o+=`<line x1="${GX0}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="#1c4c96" stroke-width="1.6" stroke-dasharray="3 4" opacity=".8"/>`;
+  o+=`<circle cx="${cx}" cy="${cy}" r="8" fill="#2f6fd0" stroke="#1c4c96" stroke-width="3"/>`;
+  return o;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   패널 · 캡션
+   ══════════════════════════════════════════════════════════════ */
+function updateSliders(){
+  const C=st.n*R*st.T/K;
+  const set=(id,mn,mx,stp,val,dis)=>{
+    const e=$(id);
+    e.min=mn; e.max=mx; e.step=stp; e.value=val; e.disabled=!!dis;
+  };
+  if(st.mode==='boyle'){
+    set('sP',0.5,3,0.05,st.P,false);
+    set('sV',+(C/3).toFixed(4),+(C/0.5).toFixed(4),+((C/0.5-C/3)/150).toFixed(5),st.V,false);
+    set('sT',100,600,1,st.T,false);
+    $('ctlP').className='ctl';  $('tgP').textContent='조절';
+    $('ctlV').className='ctl';  $('tgV').textContent='조절';
+    $('ctlT').className='ctl m';$('tgT').textContent='일정';
+  }else if(st.mode==='charles'){
+    set('sP',0.5,3,0.05,st.P,false);
+    set('sV',+(st.n*R*100/(K*st.P)).toFixed(4),+(st.n*R*600/(K*st.P)).toFixed(4),0.001,st.V,true);
+    set('sT',100,600,1,st.T,false);
+    $('ctlP').className='ctl m';$('tgP').textContent='일정';
+    $('ctlV').className='ctl';  $('tgV').textContent='계산됨';
+    $('ctlT').className='ctl';  $('tgT').textContent='조절';
+  }else{
+    set('sP',+(st.n*R*100/(K*st.V)).toFixed(4),+(st.n*R*600/(K*st.V)).toFixed(4),0.001,st.P,true);
+    set('sV',1,5,0.05,st.V,false);
+    set('sT',100,600,1,st.T,false);
+    $('ctlP').className='ctl';  $('tgP').textContent='계산됨';
+    $('ctlV').className='ctl m';$('tgV').textContent='일정';
+    $('ctlT').className='ctl';  $('tgT').textContent='조절';
+  }
+  $('sN').value=st.n;
+  $('lb3').style.display = st.mode==='boyle' ? 'flex' : 'none';
+}
+
+function updatePanel(){
+  const C=st.n*R*st.T/K;
+  $('vP').textContent=st.P.toFixed(2)+' 기압';
+  $('vV').textContent=st.V.toFixed(2)+' L';
+  $('vT').textContent=st.T.toFixed(0)+' K';
+  $('vN').textContent=st.n.toFixed(3)+' mol';
+
+  /* 안내 */
+  $('hint').innerHTML = st.mode==='boyle'
+    ? '<b>조절</b> 부피 ↔ 압력 · <b>일정</b> 온도, 양'
+    : st.mode==='charles'
+    ? '<b>조절</b> 온도 · <b>계산</b> 부피 · <b>일정</b> 압력, 양'
+    : '<b>조절</b> 온도 · <b>계산</b> 압력 · <b>일정</b> 부피, 양';
+
+  /* 선택한 법칙 계산식 */
+  const Ppa=st.P*PATM, Vm3=st.V*1e-3, nRT=st.n*R*st.T;
+  let eq,sub;
+  if(st.mode==='boyle'){
+    eq=`<span class="sym">P</span><span class="sym">V</span> = ${st.P.toFixed(2)} × ${st.V.toFixed(2)}
+        = <b>${(st.P*st.V).toFixed(3)}</b> 기압·L`;
+    sub=`<span class="sym">T</span> = ${st.T.toFixed(0)} K, <span class="sym">n</span> = ${st.n.toFixed(3)} mol 이 일정하므로
+      <span class="sym">PV</span> = <span class="sym">nRT</span> = ${nRT.toFixed(1)} J 로 <b>일정</b>하다.<br>
+      <span class="sym">P</span> = <span class="sym">nRT</span>/<span class="sym">V</span>
+      = ${nRT.toFixed(1)} ÷ ${sci(Vm3,2)} = <b>${sci(Ppa,2)} Pa</b> = ${st.P.toFixed(2)} 기압`;
+  }else if(st.mode==='charles'){
+    eq=`<span class="sym">V</span> / <span class="sym">T</span> = <b>${sci(st.V/st.T,2)}</b> L/K`;
+    sub=`${st.V.toFixed(2)} ÷ ${st.T.toFixed(0)} = ${sci(st.V/st.T,2)} L/K 로 <b>일정</b>하다.<br>
+      <span class="sym">P</span> = ${st.P.toFixed(2)} 기압이 일정하므로
+      <span class="sym">V</span> = (<span class="sym">nR</span>/<span class="sym">P</span>)<span class="sym">T</span> 로 <b>절대 온도에 비례</b>한다.<br>
+      <span class="sym">V</span> = ${nRT.toFixed(1)} ÷ ${sci(Ppa,2)} = <b>${sci(Vm3,2)} m³</b> = ${st.V.toFixed(2)} L`;
+  }else{
+    eq=`<span class="sym">P</span> / <span class="sym">T</span> = <b>${sci(st.P/st.T,2)}</b> 기압/K`;
+    sub=`${st.P.toFixed(2)} ÷ ${st.T.toFixed(0)} = ${sci(st.P/st.T,2)} 기압/K 로 <b>일정</b>하다.<br>
+      <span class="sym">V</span> = ${st.V.toFixed(2)} L 이 일정하므로
+      <span class="sym">P</span> = (<span class="sym">nR</span>/<span class="sym">V</span>)<span class="sym">T</span> 로 <b>절대 온도에 비례</b>한다.<br>
+      <span class="sym">P</span> = ${nRT.toFixed(1)} ÷ ${sci(Vm3,2)} = <b>${sci(Ppa,2)} Pa</b> = ${st.P.toFixed(2)} 기압`;
+  }
+  $('calcLaw').innerHTML=`<div class="eq">${eq}</div><div class="st">${sub}</div>`;
+
+  /* PV = nRT */
+  const lhs=Ppa*Vm3, rhs=nRT;
+  $('calcEq').innerHTML=
+    `<div class="eq"><span class="sym">PV</span> = <span class="sym">nRT</span></div>
+     <div class="st">
+       왼쪽 = ${sci(Ppa,3)} Pa × ${sci(Vm3,3)} m³ = <b>${lhs.toFixed(1)} J</b><br>
+       오른쪽 = ${st.n.toFixed(3)} × 8.31 × ${st.T.toFixed(0)} = <b>${rhs.toFixed(1)} J</b>
+     </div>`;
+
+  /* 실시간 분자 정보 */
+  const vrms=Math.sqrt(3*R*st.T/M_N2);
+  const Ek=1.5*KB*st.T;
+  $('live').innerHTML=
+    `분자 속력 <span class="sym">v</span><sub>rms</sub>=√(3<span class="sym">RT</span>/<span class="sym">M</span>)= <b>${vrms.toFixed(0)} m/s</b> · 평균 운동 에너지 <b>${sci(Ek,2)} J</b><br>
+     <span class="sym">N</span>=<span class="sym">nN</span><sub>A</sub>=<b>${sci(st.n*NA,2)}</b>개 · 모형 분자의 벽 충돌 <b>${st.rate}</b>회/초`;
+
+  /* 캡션 */
+  const cap = st.mode==='boyle'
+    ? `<b>보일 법칙</b> — 온도가 일정할 때 기체의 부피와 압력은 <b>반비례</b>한다.
+       현재 <span class="fig">P</span><span class="fig">V</span> = ${(st.P*st.V).toFixed(3)} 기압·L 로 일정하다.
+       피스톤을 밀어 부피를 줄이면 분자가 벽에 부딪히는 횟수가 늘어 압력이 커진다.`
+    : st.mode==='charles'
+    ? `<b>샤를 법칙</b> — 압력이 일정할 때 기체의 부피는 <b>절대 온도에 비례</b>한다.
+       현재 <span class="fig">V</span>/<span class="fig">T</span> = ${sci(st.V/st.T,2)} L/K 로 일정하다.
+       그래프의 직선을 왼쪽으로 늘이면 <b>−273 ℃(절대 영도)</b>에서 부피가 0 이 된다.`
+    : `<b>게이뤼삭 법칙</b> — 부피가 일정할 때 기체의 압력은 <b>절대 온도에 비례</b>한다.
+       현재 <span class="fig">P</span>/<span class="fig">T</span> = ${sci(st.P/st.T,2)} 기압/K 로 일정하다.
+       온도를 올리면 분자가 더 빨라져 벽을 더 세게, 더 자주 때리므로 압력이 커진다.`;
+  $('caption').innerHTML = cap + (st.note?`<br><b>· ${st.note}</b>`:'');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   아래 띠 — 세 법칙이 모두 PV = nRT 하나에서 나온다
+   ══════════════════════════════════════════════════════════════ */
+function drawLaws(){
+  let o='';
+  o+=`<line x1="24" y1="552" x2="976" y2="552" stroke="#e0d6c2" stroke-width="2" stroke-dasharray="6 6"/>`;
+  o+=`<text x="500" y="582" text-anchor="middle" font-size="15" font-weight="700" fill="#8a5a2b"
+        font-family="Pretendard, Malgun Gothic, sans-serif">세 법칙은 모두
+        <tspan font-family="Times New Roman, serif" font-style="italic" font-size="19">PV</tspan> =
+        <tspan font-family="Times New Roman, serif" font-style="italic" font-size="19">nRT</tspan>
+        하나에서 나온다</text>`;
+
+  const PVc=(st.P*st.V), VTc=st.V/st.T, PTc=st.P/st.T;
+  const cards=[
+    {k:'boyle',  t:'① 보일 법칙', c:'온도 T 일정', f:'PV = 일정',
+     v:`PV = ${PVc.toFixed(3)} 기압·L`, m:'P가 2배 → V는 ½배 (반비례)'},
+    {k:'charles',t:'② 샤를 법칙', c:'압력 P 일정', f:'V / T = 일정',
+     v:`V/T = ${sci(VTc,2)} L/K`,     m:'T가 2배 → V도 2배 (비례)'},
+    {k:'gay',    t:'③ 게이뤼삭 법칙', c:'부피 V 일정', f:'P / T = 일정',
+     v:`P/T = ${sci(PTc,2)} 기압/K`,  m:'T가 2배 → P도 2배 (비례)'}
+  ];
+  /* 선택하지 않은 법칙의 비는 «지금 값»일 뿐 일정하지 않다 */
+  cards.forEach(cd=>{ if(st.mode!==cd.k) cd.v='지금 '+cd.v; });
+  cards.forEach((cd,i)=>{
+    const x=24+i*325, y=596, w=302, h=118;
+    const on=st.mode===cd.k;
+    o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="11"
+          fill="${on?'#fff5f0':'#fbf8f1'}" stroke="${on?'#e8a58c':'#e6dcc8'}" stroke-width="${on?3:2}"/>`;
+    o+=txt(x+16,y+26,cd.t,{s:14,w:700,c:on?'#c9451f':'#9a8f7c'});
+    o+=txt(x+w-16,y+26,cd.c,{a:'end',s:11.5,c:on?'#b08a72':'#b3a795'});
+    o+=`<text x="${x+w/2}" y="${y+58}" text-anchor="middle"
+          font-family="Times New Roman, serif" font-style="italic" font-size="23" font-weight="700"
+          fill="${on?'#b83c17':'#a89b86'}">${cd.f}</text>`;
+    o+=txt(x+w/2,y+82,cd.v,{a:'middle',s:13,w:700,c:on?'#1c4c96':'#a89b86'});
+    o+=txt(x+w/2,y+103,cd.m,{a:'middle',s:12,c:on?'#6b6152':'#b3a795'});
+  });
+  return o;
+}
+
+function render(){
+  stage.innerHTML = drawCylinder() + drawGraph() + drawLaws();
+  updatePanel();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   애니메이션
+   ══════════════════════════════════════════════════════════════ */
+let last=0;
+function loop(ts){
+  if(!st.playing){ last=0; return; }
+  if(!last) last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){ requestAnimationFrame(loop); return; }   // ★ 0으로 나누기 / 정지 프레임 방지
+  st.time+=dt;
+  step(dt);
+  render();
+  if(st.playing) requestAnimationFrame(loop);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   이벤트
+   ══════════════════════════════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+    st.mode=t.dataset.mode; st.note='';
+    recompute(); updateSliders(); pushTrace(); render();
+  };
+});
+
+$('sP').oninput=e=>{
+  const v=+e.target.value;
+  if(st.mode==='boyle'){ st.P=v; }
+  else if(st.mode==='charles'){ st.P=v; }        // 일정 조건을 새로 정한다
+  recompute(); updateSliders(); pushTrace(); render();
+};
+$('sV').oninput=e=>{
+  const v=+e.target.value;
+  if(st.mode==='boyle'){
+    /* 부피를 정하면 압력이 따라 정해진다 : P = nRT / V */
+    const C=st.n*R*st.T/K;
+    st.P=clamp(C/Math.max(v,1e-6),0.5,3);
+  }else if(st.mode==='gay'){ st.V=v; }
+  recompute(); updateSliders(); pushTrace(); render();
+};
+$('sT').oninput=e=>{
+  st.T=+e.target.value;
+  recompute(); updateSliders(); pushTrace(); render();
+};
+$('sN').oninput=e=>{
+  st.n=+e.target.value;
+  recompute(); updateSliders(); pushTrace(); render();
+};
+
+$('c1').onchange=e=>{ st.showArrow=e.target.checked; render(); };
+$('c2').onchange=e=>{ st.showTrace=e.target.checked; render(); };
+$('c3').onchange=e=>{ st.showGuide=e.target.checked; render(); };
+
+$('play').onclick=()=>{
+  st.playing=!st.playing;
+  $('play').textContent = st.playing ? '⏸ 분자 멈춤' : '▶ 분자 운동';
+  if(st.playing){ last=0; requestAnimationFrame(loop); }
+};
+$('reset').onclick=()=>{
+  st.trace={boyle:[],charles:[],gay:[]};
+  st.flashes=[]; st.hits=[]; st.rate=0; st.note='';
+  st.n=0.1; st.T=300; st.P=1.2305; st.V=2.0;
+  recompute(); initMols(); updateSliders(); pushTrace(); render();
+};
+
+/* ── 실생활 프리셋 ── */
+const PRESETS=[
+ {m:'boyle',  T:293, n:0.05, P:0.75,
+  h:'비행기 안 <b>과자 봉지</b> · 기압 0.75기압',
+  note:'지상 1기압에서 상공 0.75기압으로 내려가면 부피는 1/0.75 ≈ 1.33배로 부풀어 오른다. (보일 법칙)'},
+ {m:'boyle',  T:288, n:0.05, P:3.0,
+  h:'수심 20 m <b>잠수부의 공기 방울</b> · 3기압',
+  note:'물속 3기압에서 수면 1기압으로 올라오면 공기 방울의 부피는 3배로 커진다. 압력 슬라이더를 1기압까지 내려 보자.'},
+ {m:'charles',P:1.0, n:0.1,  T:373,
+  h:'<b>열기구</b> · 공기를 100 ℃로 가열',
+  note:'압력이 1기압으로 일정한 채 온도를 올리면 부피가 커져 밀도가 작아지고, 부력이 중력보다 커져 떠오른다. (샤를 법칙)'},
+ {m:'charles',P:1.0, n:0.1,  T:100,
+  h:'<b>액체 질소</b>에 담근 풍선 · 100 K',
+  note:'100 K(−173 ℃)까지 식히면 부피는 300 K일 때의 1/3로 줄어든다. 온도를 다시 올려 보자.'},
+ {m:'gay',    V:2.0, n:0.18, T:333,
+  h:'여름철 <b>타이어 공기압</b> · 60 ℃',
+  note:'부피가 일정한 타이어를 주행으로 데우면 압력이 올라간다. 온도를 273 K(0 ℃)로 내려 겨울과 비교해 보자. (게이뤼삭 법칙)'}
+];
+$('presets').innerHTML=PRESETS.map((p,i)=>`<button class="preset" data-i="${i}">${p.h}</button>`).join('');
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const p=PRESETS[+b.dataset.i];
+    st.mode=p.m; st.n=p.n;
+    if(p.T!==undefined) st.T=p.T;
+    if(p.P!==undefined) st.P=p.P;
+    if(p.V!==undefined) st.V=p.V;
+    st.note=p.note;
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.mode===p.m));
+    recompute(); updateSliders(); pushTrace(); render();
+  };
+});
+
+/* ══════════════════════════════════════════════════════════════
+   시작
+   ══════════════════════════════════════════════════════════════ */
+recompute();
+initMols();
+updateSliders();
+pushTrace();
+render();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

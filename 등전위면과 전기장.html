@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>등전위면과 전기장</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>등전위면과 전기장</h1>
+    <p>전기력선과 등전위면을 함께 그려, 두 선이 언제나 서로 수직임을 확인해 보자.
+       <span class="tag">전자기와 양자 12~15쪽</span><span class="tag">진공, k = 9.0×10⁹ N·m²/C²</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <svg id="stage" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>전하 배치</h2>
+      <div class="seg" id="seg">
+        <button class="segbtn on" data-m="p1">점전하 하나 <b>(+)</b></button>
+        <button class="segbtn" data-m="n1">점전하 하나 <b>(−)</b></button>
+        <button class="segbtn" data-m="dip">쌍극자 <b>(+ 와 −)</b></button>
+        <button class="segbtn" data-m="two">같은 부호 두 개 <b>(+, +)</b></button>
+        <button class="segbtn" data-m="plate">평행판 <b>(균일한 전기장)</b></button>
+      </div>
+
+      <h2>조작</h2>
+
+      <div class="ctl" id="ctlQ">
+        <div class="top"><span>전하량 <span class="sym">Q</span></span>
+          <span class="val" id="vQ">10 nC</span></div>
+        <input type="range" id="sQ" min="4" max="20" step="1" value="10">
+      </div>
+
+      <div class="ctl" id="ctlD">
+        <div class="top"><span>두 전하 사이 거리 <span class="sym">d</span></span>
+          <span class="val" id="vD">0.80 m</span></div>
+        <input type="range" id="sD" min="0.4" max="1.4" step="0.05" value="0.8">
+      </div>
+
+      <div class="ctl" id="ctlV0">
+        <div class="top"><span>판 사이 전위차 <span class="sym">V</span></span>
+          <span class="val" id="vV0">300 V</span></div>
+        <input type="range" id="sV0" min="100" max="800" step="50" value="300">
+      </div>
+
+      <div class="ctl" id="ctlDp">
+        <div class="top"><span>판 사이 거리 <span class="sym">d</span></span>
+          <span class="val" id="vDp">0.80 m</span></div>
+        <input type="range" id="sDp" min="0.30" max="1.00" step="0.05" value="0.80">
+      </div>
+
+      <div class="ctl m" id="ctlDV">
+        <div class="top"><span>등전위선 간격 Δ<span class="sym">V</span></span>
+          <span class="val" id="vDV">100 V</span></div>
+        <input type="range" id="sDV" min="50" max="250" step="25" value="100">
+      </div>
+
+      <h2>시험 전하 B 지점</h2>
+      <div class="calc" id="calcV"></div>
+
+      <h2>A → B 로 옮길 때 한 일</h2>
+      <div class="calc" id="calcW"></div>
+
+      <div class="btnrow">
+        <button class="b pri" id="setA">A를 여기로</button>
+        <button class="b" id="reset">↺ 처음으로</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="cLock"> 등전위면 따라 이동시키기 (한 일 = 0)</label>
+      <label class="chk"><input type="checkbox" id="cEqui" checked> 등전위선 보기</label>
+      <label class="chk"><input type="checkbox" id="cLine" checked> 전기력선 보기</label>
+      <label class="chk"><input type="checkbox" id="cLab" checked> 전위 값 라벨 보기</label>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets">
+        <button class="preset" data-p="p1">(+)전하 하나 · <b>동심원 등전위면</b></button>
+        <button class="preset" data-p="dip">쌍극자 · <b>V = 0 인 면</b>이 생긴다</button>
+        <button class="preset" data-p="two">(+,+) 중점 · <b>E = 0 이지만 V ≠ 0</b></button>
+        <button class="preset" data-p="plate">평행판 · <b>V = Ed</b></button>
+        <button class="preset" data-p="lock">평행판에서 <b>등전위면 따라 이동</b></button>
+      </div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        (+)전하 하나 배치에서 <span class="sym">Q</span> = 10 nC 일 때,
+        전위가 100 V 인 등전위면과 200 V 인 등전위면의 반지름은 각각 얼마인가?
+        어느 쪽 간격이 더 좁은가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">V</span> = <span class="sym">kQ</span>/<span class="sym">r</span>
+          이므로 <span class="sym">r</span> = <span class="sym">kQ</span>/<span class="sym">V</span> 이다.
+          <span class="sym">kQ</span> = 9.0×10⁹ × 1.0×10⁻⁸ = 90 V·m 이므로
+          100 V → <b>0.90 m</b>, 200 V → <b>0.45 m</b>, 300 V → 0.30 m 이다.
+          같은 100 V 차이인데도 바깥쪽은 0.45 m, 안쪽은 0.15 m 간격이다.
+          <b>전하에 가까울수록 등전위면이 촘촘</b>하고, 그만큼 전기장이 세다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        평행판 배치에서 <span class="sym">V</span> = 300 V, <span class="sym">d</span> = 0.80 m 로 맞추면
+        전기장의 세기는 얼마인가? <span class="sym">d</span> 만 0.40 m 로 줄이면 어떻게 되는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">E</span> = <span class="sym">V</span>/<span class="sym">d</span>
+          = 300 V ÷ 0.80 m = <b>375 V/m</b> 이다.
+          <span class="sym">d</span> = 0.40 m 로 줄이면 <span class="sym">E</span> = 300 ÷ 0.40 = <b>750 V/m</b> 로
+          <b>2배</b>가 된다. 화면에서도 등전위면 사이 간격이 절반으로 좁아지는 것을 볼 수 있다.
+          균일한 전기장에서는 <span class="sym">V</span> = <span class="sym">Ed</span> 가 성립한다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        <b>전기장이 0인 곳은 전위도 0일까?</b>
+        같은 부호 두 개 (+, +) 배치에서 두 전하의 중점으로 시험 전하를 옮겨 확인해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">아니다. 전기장은 <b>벡터</b>라서 두 전하가 만드는 장이 크기가 같고 방향이 반대여서
+          중점에서 <span class="sym">E</span> = <b>0</b> 이 되지만, 전위는 <b>스칼라</b>라서 그냥 더해진다.
+          <span class="sym">Q</span> = 10 nC, <span class="sym">d</span> = 0.80 m 이면 중점의 전위는
+          <span class="sym">V</span> = 2 × 90/0.40 = <b>450 V</b> 로 오히려 주변보다 <b>높다</b>.
+          반대로 쌍극자의 수직이등분면 위에서는 <span class="sym">V</span> = 0 이지만 전기장은 0이 아니다.
+          <b>E = 0 과 V = 0 은 서로 아무 관계가 없다.</b></div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        등고선 지도에서 등고선이 촘촘한 곳은 경사가 급하다.
+        등전위선과 전기장 사이에도 같은 관계가 성립하는 까닭은 무엇인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">전위는 «전기적 높이»에 해당하고 전기장은 그 «기울기»에 해당하기 때문이다.
+          균일한 전기장에서 <span class="sym">E</span> = <span class="sym">V</span>/<span class="sym">d</span>
+          이므로, 같은 전위차 Δ<span class="sym">V</span> 를 더 짧은 거리 Δ<span class="sym">d</span> 만에
+          지나면 <b>전기장이 그만큼 세다</b>. 등산객이 등고선을 따라 걸으면 힘이 덜 들듯,
+          전하도 등전위면을 따라 움직이면 전기력이 한 일이 0이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        «등전위면 따라 이동시키기»를 켜고 시험 전하를 멀리 끌어 보자.
+        한 일이 0인 까닭을 전기력선과 등전위면의 관계로 설명하시오.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">한 일은 <span class="sym">W</span> = <span class="sym">q</span>(<span class="sym">V</span><sub>A</sub> − <span class="sym">V</span><sub>B</sub>)
+          인데 등전위면 위에서는 <span class="sym">V</span><sub>A</sub> = <span class="sym">V</span><sub>B</sub>
+          이므로 <b>W = 0</b> 이다. 이는 이동 방향(등전위면의 접선)과 전기력의 방향(전기력선)이
+          모든 점에서 <b>90°</b>를 이루기 때문이다(화면의 각도 표시로 확인된다).
+          만약 두 선이 수직이 아니라면 등전위면을 따라 움직여도 전위가 달라져야 하는데,
+          이는 «전위가 같은 면»이라는 정의에 어긋난다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">등전위면과 전기장 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+
+const K=9.0e9;          /* N m^2 / C^2 */
+const NC=1e-9;          /* 1 nC */
+const S=250;            /* px 당 1 m 환산: 1 m = 250 px */
+const QT=1.0e-9;        /* 시험 전하 +1.0 nC */
+const BOX={x0:18,y0:16,x1:982,y1:504};
+const CX=500, CY=260;
+
+const C_POS='#e0655a', C_POS_D='#b23f36';
+const C_NEG='#5b8fd9', C_NEG_D='#39619b';
+const C_LINE='#2f6fd0', C_LINE_D='#1c4c96';
+const C_EQ='#2f9e63',  C_EQ_D='#1d7a50';
+const C_E='#e8562a',   C_E_D='#b83c17';
+
+const st={mode:'p1', Q:10, d:0.8, dV:100, V0:300, dp:0.8,
+          tx:730, ty:150, ax:730, ay:150, lockV:0,
+          lock:false, showEq:true, showLn:true, showLab:true};
+
+let CH=[];              /* 현재 전하 목록 {x,y,q} */
+let cache={key:'',eq:'',eqLab:'',lines:''};
+let dragging=false;
+
+/* ── 숫자 서식 ── */
+function sup(n){
+  const m={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+  return String(n).split('').map(c=>m[c]).join('');
+}
+function sci(x,dg){
+  if(!isFinite(x)) return '—';
+  if(Math.abs(x)<1e-15) return '0';
+  const e=Math.floor(Math.log10(Math.abs(x)));
+  const m=x/Math.pow(10,e);
+  return m.toFixed(dg===undefined?1:dg)+'×10'+sup(e);
+}
+function nvl(v){   /* 등전위선 라벨용 — 정수면 소수점을 붙이지 않는다 */
+  if(Math.abs(v-Math.round(v))<0.01) return String(Math.round(v)).replace('-','−');
+  return nv(v);
+}
+function nv(v){
+  const a=Math.abs(v);
+  if(a<0.05) return '0';
+  let s=a>=100?v.toFixed(0):(a>=10?v.toFixed(1):v.toFixed(2));
+  if(/^-0(\.0+)?$/.test(s)) s=s.slice(1);
+  return s.replace('-','−');
+}
+
+/* ══════════ 화살표·라벨 헬퍼 ══════════ */
+function arrowH(x,y,len,color,dark,th,hl,hw){
+  th=th||13; hl=hl||22; hw=hw||27;
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return '<path d="M '+x+' '+(y-t/2)+' L '+x2+' '+(y-t/2)+' L '+x2+' '+(y-w/2)+' L '+tp+' '+y+
+    ' L '+x2+' '+(y+w/2)+' L '+x2+' '+(y+t/2)+' L '+x+' '+(y+t/2)+' Z" fill="'+color+
+    '" stroke="'+dark+'" stroke-width="2" stroke-linejoin="round"/>';
+}
+function arrowA(x,y,len,angleDeg,color,dark,th,hl,hw){
+  th=th||12; hl=hl||20; hw=hw||25;
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>a.toFixed(1)+' '+b.toFixed(1);
+  return '<path d="M '+P(x+px*t/2,y+py*t/2)+' L '+P(sx+px*t/2,sy+py*t/2)+
+    ' L '+P(sx+px*w/2,sy+py*w/2)+' L '+P(tx,ty)+' L '+P(sx-px*w/2,sy-py*w/2)+
+    ' L '+P(sx-px*t/2,sy-py*t/2)+' L '+P(x-px*t/2,y-py*t/2)+' Z" fill="'+color+
+    '" stroke="'+dark+'" stroke-width="2" stroke-linejoin="round"/>';
+}
+function lbl(x,y,main,sub,color,size){
+  const s=size||22;
+  return '<text x="'+x+'" y="'+y+'" fill="'+color+
+    '" font-family="Times New Roman, serif" font-style="italic" font-size="'+s+
+    '" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">'+
+    main+(sub?'<tspan font-size="'+(s*0.62)+'" dy="'+(s*0.24)+'">'+sub+'</tspan>':'')+'</text>';
+}
+function txt(x,y,s,color,size,anchor,weight){
+  return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" fill="'+color+'" text-anchor="'+(anchor||'start')+
+    '" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="'+(size||14)+
+    '" font-weight="'+(weight||700)+'" paint-order="stroke" stroke="#fff" stroke-width="4.5"'+
+    ' stroke-linejoin="round">'+s+'</text>';
+}
+
+/* ══════════ 물리: 전위와 전기장 ══════════ */
+const SP=290;                       /* 평행판 모드 전용 화면 배율 (px/m) */
+function pxm(){ return st.mode==='plate'?SP:S; }
+function plateGeom(){
+  const h=st.dp*SP;
+  return {yt:CY-h/2, yb:CY+h/2, xl:170, xr:830, h:h};
+}
+function setCharges(){
+  const q=st.Q*NC, half=st.d*S/2;
+  if(st.mode==='p1')      CH=[{x:CX,y:CY,q:q}];
+  else if(st.mode==='n1') CH=[{x:CX,y:CY,q:-q}];
+  else if(st.mode==='dip')CH=[{x:CX-half,y:CY,q:q},{x:CX+half,y:CY,q:-q}];
+  else if(st.mode==='two')CH=[{x:CX-half,y:CY,q:q},{x:CX+half,y:CY,q:q}];
+  else CH=[];
+}
+/* 전위 V (V) — 화면 좌표 (px) 를 받는다 */
+function potV(x,y){
+  if(st.mode==='plate'){
+    const g=plateGeom();
+    return st.V0*(g.yb-y)/g.h;
+  }
+  let v=0;
+  for(let i=0;i<CH.length;i++){
+    const c=CH[i], dx=(x-c.x)/S, dy=(y-c.y)/S;
+    let r=Math.sqrt(dx*dx+dy*dy); if(r<0.02)r=0.02;
+    v+=K*c.q/r;
+  }
+  return v;
+}
+/* 전기장 E (V/m) — 화면 좌표계 성분 (ey>0 이면 화면 아래쪽) */
+function fieldE(x,y){
+  if(st.mode==='plate') return [0, st.V0/st.dp];   /* +판(위) → −판(아래) */
+  let ex=0,ey=0;
+  for(let i=0;i<CH.length;i++){
+    const c=CH[i], dx=(x-c.x)/S, dy=(y-c.y)/S;
+    let r2=dx*dx+dy*dy, r=Math.sqrt(r2);
+    if(r<0.02){r=0.02;r2=r*r;}
+    const f=K*c.q/(r2*r);
+    ex+=f*dx; ey+=f*dy;
+  }
+  return [ex,ey];
+}
+
+/* ══════════ 마칭 스퀘어 등고선 ══════════ */
+function joinSegs(segs){
+  const key=p=>p[0].toFixed(3)+'|'+p[1].toFixed(3);
+  const map=new Map();
+  for(let i=0;i<segs.length;i++){
+    for(let e=0;e<2;e++){
+      const k=key(segs[i][e]); let a=map.get(k);
+      if(!a){a=[];map.set(k,a);} a.push(i);
+    }
+  }
+  const used=new Uint8Array(segs.length), out=[];
+  for(let i=0;i<segs.length;i++){
+    if(used[i])continue;
+    used[i]=1;
+    let pts=[segs[i][0],segs[i][1]], closed=false;
+    for(let pass=0;pass<2;pass++){
+      for(let guard=0;guard<50000;guard++){
+        const end=pts[pts.length-1], k=key(end);
+        const arr=map.get(k)||[];
+        let nx=-1;
+        for(let z=0;z<arr.length;z++){ if(!used[arr[z]]){nx=arr[z];break;} }
+        if(nx<0)break;
+        used[nx]=1;
+        const sg=segs[nx];
+        const p=(key(sg[0])===k)?sg[1]:sg[0];
+        pts.push(p);
+        if(key(p)===key(pts[0])){closed=true;break;}
+      }
+      if(closed)break;
+      pts.reverse();
+    }
+    out.push({pts:pts,closed:closed});
+  }
+  return out;
+}
+function smooth(pts,closed,iter){
+  for(let it=0;it<iter;it++){
+    const n=pts.length,q=[];
+    for(let i=0;i<n;i++){
+      if(!closed&&(i===0||i===n-1)){q.push(pts[i]);continue;}
+      const a=pts[(i-1+n)%n],b=pts[i],c=pts[(i+1)%n];
+      q.push([(a[0]+2*b[0]+c[0])/4,(a[1]+2*b[1]+c[1])/4]);
+    }
+    pts=q;
+  }
+  return pts;
+}
+function plen(pts){
+  let L=0;
+  for(let i=1;i<pts.length;i++) L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  return L;
+}
+function dOf(pts,closed){
+  let s='M '+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+  for(let i=1;i<pts.length;i++) s+=' L '+pts[i][0].toFixed(1)+' '+pts[i][1].toFixed(1);
+  return s+(closed?' Z':'');
+}
+function marching(levels,g){
+  const x0=BOX.x0,y0=BOX.y0;
+  const nx=Math.floor((BOX.x1-x0)/g), ny=Math.floor((BOX.y1-y0)/g);
+  const W=nx+1;
+  const V=new Float64Array(W*(ny+1));
+  for(let j=0;j<=ny;j++) for(let i=0;i<=nx;i++) V[j*W+i]=potV(x0+i*g,y0+j*g);
+  const res=[];
+  for(let li=0;li<levels.length;li++){
+    const L=levels[li], segs=[];
+    for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){
+      const id=j*W+i;
+      const a=V[id],b=V[id+1],c=V[id+W+1],dd=V[id+W];
+      let m=0; if(a>L)m|=1; if(b>L)m|=2; if(c>L)m|=4; if(dd>L)m|=8;
+      if(m===0||m===15)continue;
+      const X=x0+i*g, Y=y0+j*g;
+      const T=[X+g*(L-a)/(b-a),Y];
+      const R=[X+g,Y+g*(L-b)/(c-b)];
+      const B=[X+g*(L-dd)/(c-dd),Y+g];
+      const LF=[X,Y+g*(L-a)/(dd-a)];
+      if(m===1||m===14) segs.push([LF,T]);
+      else if(m===2||m===13) segs.push([T,R]);
+      else if(m===3||m===12) segs.push([LF,R]);
+      else if(m===4||m===11) segs.push([R,B]);
+      else if(m===6||m===9)  segs.push([T,B]);
+      else if(m===7||m===8)  segs.push([LF,B]);
+      else{
+        const avg=(a+b+c+dd)/4;
+        if((m===5)===(avg>L)){ segs.push([T,R]); segs.push([LF,B]); }
+        else { segs.push([LF,T]); segs.push([R,B]); }
+      }
+    }
+    res.push({level:L,lines:joinSegs(segs)});
+  }
+  return res;
+}
+function labelPos(pts,closed,idx){
+  if(!closed) return pts[Math.floor(pts.length*0.2)];
+  let cx=0,cy=0;
+  for(let i=0;i<pts.length;i++){cx+=pts[i][0];cy+=pts[i][1];}
+  cx/=pts.length; cy/=pts.length;
+  const A=[-90,-38,-142,-14,-166,-64,-116,-90,-50];
+  const ta=A[idx%A.length]*Math.PI/180;
+  let best=pts[0],bd=1e9;
+  for(let i=0;i<pts.length;i++){
+    const a=Math.atan2(pts[i][1]-cy,pts[i][0]-cx);
+    let dd=Math.abs(((a-ta+Math.PI*3)%(Math.PI*2))-Math.PI);
+    if(dd<bd){bd=dd;best=pts[i];}
+  }
+  return best;
+}
+
+/* ══════════ 전기력선 ══════════ */
+function trace(x,y,sgn,maxSteps){
+  const pts=[[x,y]], h=3.6;
+  for(let i=0;i<maxSteps;i++){
+    let e=fieldE(x,y), m=Math.hypot(e[0],e[1]);
+    if(m<1e-7)break;
+    let ux=sgn*e[0]/m, uy=sgn*e[1]/m;
+    const e2=fieldE(x+ux*h*0.5,y+uy*h*0.5), m2=Math.hypot(e2[0],e2[1]);
+    if(m2<1e-7)break;
+    ux=sgn*e2[0]/m2; uy=sgn*e2[1]/m2;
+    x+=ux*h; y+=uy*h;
+    if(x<BOX.x0||x>BOX.x1||y<BOX.y0||y>BOX.y1){
+      pts.push([Math.min(BOX.x1,Math.max(BOX.x0,x)),Math.min(BOX.y1,Math.max(BOX.y0,y))]);
+      break;
+    }
+    pts.push([x,y]);
+    let hit=false;
+    for(let c=0;c<CH.length;c++){ if(Math.hypot(x-CH[c].x,y-CH[c].y)<14){hit=true;break;} }
+    if(hit)break;
+  }
+  return pts;
+}
+function head(p,ang,color,size){
+  const s=size||8.5;
+  const ux=Math.cos(ang),uy=Math.sin(ang),px=-uy,py=ux;
+  const x=p[0],y=p[1];
+  const P=(a,b)=>a.toFixed(1)+' '+b.toFixed(1);
+  return '<path d="M '+P(x+ux*s,y+uy*s)+' L '+P(x-ux*s*0.8+px*s*0.78,y-uy*s*0.8+py*s*0.78)+
+    ' L '+P(x-ux*s*0.8-px*s*0.78,y-uy*s*0.8-py*s*0.78)+' Z" fill="'+color+'"/>';
+}
+function headsOn(pts,rev,color){
+  let s='';
+  const fr=[0.35,0.75];
+  for(let k=0;k<fr.length;k++){
+    const n=pts.length; if(n<6)break;
+    const i=Math.max(1,Math.min(n-2,Math.round(n*fr[k])));
+    const a=pts[i-1],b=pts[i+1];
+    let ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    if(rev)ang+=Math.PI;
+    s+=head(pts[i],ang,color);
+  }
+  return s;
+}
+
+/* ══════════ 등전위선 추적 (시험 전하 통과) ══════════ */
+function correct(x,y,V0,n){
+  for(let k=0;k<n;k++){
+    const e=fieldE(x,y), m2=e[0]*e[0]+e[1]*e[1];
+    if(m2<1e-8)break;
+    const dv=potV(x,y)-V0;
+    if(Math.abs(dv)<1e-4)break;
+    const pm=pxm();
+    x+=dv*e[0]/m2*pm; y+=dv*e[1]/m2*pm;
+  }
+  return [x,y];
+}
+function traceEqui(x0,y0,dir,maxSteps){
+  let x=x0,y=y0;
+  const V0=potV(x0,y0), pts=[[x,y]], h=4;
+  for(let i=0;i<maxSteps;i++){
+    const e=fieldE(x,y), m=Math.hypot(e[0],e[1]);
+    if(m<1e-7)break;
+    x+=dir*(-e[1]/m)*h; y+=dir*(e[0]/m)*h;
+    const p=correct(x,y,V0,3); x=p[0]; y=p[1];
+    const xa=(st.mode==='plate')?150:BOX.x0, xb=(st.mode==='plate')?850:BOX.x1;
+    if(x<xa||x>xb||y<BOX.y0||y>BOX.y1)break;
+    pts.push([x,y]);
+    if(i>12&&Math.hypot(x-x0,y-y0)<h*1.1)break;
+  }
+  return pts;
+}
+
+/* ══════════ 캐시 만들기 ══════════ */
+function levelsFor(){
+  const L=[];
+  const hasP=(st.mode!=='n1'), hasN=(st.mode==='n1'||st.mode==='dip');
+  for(let i=1;i<=8;i++){ if(hasP)L.push(i*st.dV); if(hasN)L.push(-i*st.dV); }
+  if(st.mode==='dip')L.push(0);
+  return L;
+}
+function buildCache(){
+  const key=[st.mode,st.Q,st.d,st.dV,st.V0,st.dp].join('|');
+  if(cache.key===key)return;
+  cache.key=key;
+  setCharges();
+
+  if(st.mode==='plate'){
+    const g=plateGeom();
+    let eq='',lab='',ln='';
+    const n=Math.floor(st.V0/st.dV+1e-9);
+    for(let i=0;i<=n;i++){
+      const v=i*st.dV, y=g.yb-(v/st.V0)*g.h;
+      eq+='<path d="M 110 '+y.toFixed(1)+' L 848 '+y.toFixed(1)+
+          '" fill="none" stroke="'+C_EQ+'" stroke-width="2" stroke-dasharray="7 5"/>';
+      lab+=txt(858,y+5,nvl(v)+' V',C_EQ_D,13,'start');
+    }
+    const N=9;
+    for(let i=0;i<N;i++){
+      const x=215+i*72.5;
+      ln+='<path d="M '+x+' '+(g.yt+6).toFixed(1)+' L '+x+' '+(g.yb-6).toFixed(1)+
+          '" fill="none" stroke="'+C_LINE+'" stroke-width="2.2"/>';
+      ln+=head([x,g.yt+g.h*0.35],Math.PI/2,C_LINE);
+      ln+=head([x,g.yt+g.h*0.72],Math.PI/2,C_LINE);
+    }
+    cache.eq=eq; cache.eqLab=lab; cache.lines=ln;
+    return;
+  }
+
+  /* 등전위선 */
+  const data=marching(levelsFor(),5);
+  let eq='',lab='';
+  const placed=[];
+  for(let i=0;i<data.length;i++){
+    const c=data[i], idx=Math.round(Math.abs(c.level)/st.dV);
+    for(let j=0;j<c.lines.length;j++){
+      let pts=c.lines[j].pts, cl=c.lines[j].closed;
+      if(plen(pts)<285)continue;
+      if(cl)pts=pts.slice(0,pts.length-1);
+      if(pts.length<5)continue;
+      pts=smooth(pts,cl,2);
+      eq+='<path d="'+dOf(pts,cl)+'" fill="none" stroke="'+C_EQ+
+          '" stroke-width="1.9" stroke-dasharray="7 5" opacity=".95"/>';
+      const p=labelPos(pts,cl,idx);
+      const lx=Math.min(BOX.x1-40,Math.max(BOX.x0+40,p[0]));
+      let ok=true;
+      for(let z=0;z<placed.length;z++){
+        if(Math.abs(placed[z][0]-lx)<62&&Math.abs(placed[z][1]-p[1])<20){ok=false;break;}
+      }
+      if(!ok)continue;
+      placed.push([lx,p[1]]);
+      lab+=txt(lx,p[1]+4,nvl(c.level)+' V',C_EQ_D,13,'middle');
+    }
+  }
+  cache.eq=eq; cache.eqLab=lab;
+
+  /* 전기력선 */
+  let ln='';
+  const nPer=Math.max(8,Math.round(1.4*st.Q));
+  for(let c=0;c<CH.length;c++){
+    const ch=CH[c], sgn=ch.q>0?1:-1, rev=ch.q<0;
+    if(st.mode==='dip'&&ch.q<0)continue;   /* 쌍극자는 (+)에서만 출발 */
+    for(let i=0;i<nPer;i++){
+      const a=(i+0.5)*2*Math.PI/nPer;
+      const sx=ch.x+Math.cos(a)*26, sy=ch.y+Math.sin(a)*26;
+      const pts=trace(sx,sy,sgn,1400);
+      if(pts.length<4)continue;
+      ln+='<path d="'+dOf(pts,false)+'" fill="none" stroke="'+C_LINE+
+          '" stroke-width="2.1" stroke-linecap="round" opacity=".92"/>';
+      ln+=headsOn(pts,rev,C_LINE);
+    }
+  }
+  cache.lines=ln;
+}
+
+/* ══════════ 전하·판 그리기 ══════════ */
+function chargeSVG(c){
+  const pos=c.q>0;
+  let s='<circle cx="'+c.x+'" cy="'+c.y+'" r="16" fill="'+(pos?C_POS:C_NEG)+
+        '" stroke="'+OUT+'" stroke-width="3"/>';
+  s+='<path d="M '+(c.x-8)+' '+c.y+' L '+(c.x+8)+' '+c.y+
+      (pos?(' M '+c.x+' '+(c.y-8)+' L '+c.x+' '+(c.y+8)):'')+
+      '" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>';
+  return s;
+}
+function platesSVG(){
+  const g=plateGeom();
+  const wx=104;
+  let s='';
+  /* 도선 — 직각으로만 꺾는다 */
+  s+='<path d="M '+g.xl+' '+(g.yt-8)+' L '+wx+' '+(g.yt-8)+' L '+wx+' 249" fill="none" stroke="#8b8071"'+
+     ' stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>';
+  s+='<path d="M '+wx+' 265 L '+wx+' '+(g.yb+8)+' L '+g.xl+' '+(g.yb+8)+'" fill="none" stroke="#8b8071"'+
+     ' stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>';
+  /* 전지: 긴 선(+) 위, 짧은 선(−) 아래 */
+  s+='<path d="M '+(wx-23)+' 249 L '+(wx+23)+' 249" stroke="'+OUT+'" stroke-width="4" stroke-linecap="round"/>';
+  s+='<path d="M '+(wx-11)+' 265 L '+(wx+11)+' 265" stroke="'+OUT+'" stroke-width="7" stroke-linecap="round"/>';
+  s+=txt(wx+34,262,st.V0+' V','#6b6152',15,'start');
+  /* 도체판 */
+  s+='<rect x="'+g.xl+'" y="'+(g.yt-16)+'" width="'+(g.xr-g.xl)+'" height="16" rx="3" fill="#d9cfba" stroke="'+OUT+'" stroke-width="3"/>';
+  s+='<rect x="'+g.xl+'" y="'+g.yb+'" width="'+(g.xr-g.xl)+'" height="16" rx="3" fill="#d9cfba" stroke="'+OUT+'" stroke-width="3"/>';
+  for(let i=0;i<8;i++){
+    const x=g.xl+40+i*((g.xr-g.xl-80)/7);
+    s+=txt(x,g.yt-24,'+',C_POS_D,22,'middle');
+    s+=txt(x,g.yb+38,'−',C_NEG_D,22,'middle');
+  }
+  /* d 치수선 */
+  const dx=938;
+  s+='<path d="M '+dx+' '+g.yt+' L '+dx+' '+g.yb+'" stroke="#8b8071" stroke-width="2"/>';
+  s+='<path d="M '+(dx-7)+' '+(g.yt+1)+' L '+(dx+7)+' '+(g.yt+1)+' M '+(dx-7)+' '+(g.yb-1)+' L '+(dx+7)+' '+(g.yb-1)+'" stroke="#8b8071" stroke-width="2"/>';
+  s+=lbl(dx+10,(g.yt+g.yb)/2+6,'d','','#6b6152',20);
+  /* 아래 여백 설명 */
+  s+=txt(500,g.yb+78,'등전위면 사이 간격이 어디서나 같다 → 전기장이 균일하다','#9a8d78',15,'middle',600);
+  return s;
+}
+
+/* ══════════ 그리기 ══════════ */
+function render(){
+  buildCache();
+  const g=(st.mode==='plate')?plateGeom():null;
+  const bg = st.mode==='p1'?'#fdf4f2' : st.mode==='n1'?'#f3f7fd' : '#fbfaf5';
+
+  let o='<defs><clipPath id="cp"><rect x="'+BOX.x0+'" y="'+BOX.y0+'" width="'+(BOX.x1-BOX.x0)+
+        '" height="'+(BOX.y1-BOX.y0)+'" rx="12"/></clipPath></defs>';
+  o+='<rect x="'+BOX.x0+'" y="'+BOX.y0+'" width="'+(BOX.x1-BOX.x0)+'" height="'+(BOX.y1-BOX.y0)+
+     '" rx="12" fill="'+bg+'" stroke="#cfc4ae" stroke-width="2"/>';
+
+  o+='<g clip-path="url(#cp)">';
+  if(st.showEq) o+=cache.eq;
+  if(st.showLn) o+=cache.lines;
+
+  /* 시험 전하가 놓인 등전위선 강조 */
+  const E=fieldE(st.tx,st.ty), Em=Math.hypot(E[0],E[1]);
+  let tanAng=null;
+  if(Em>1e-6&&st.showEq){
+    const p1=traceEqui(st.tx,st.ty,1,520), p2=traceEqui(st.tx,st.ty,-1,520);
+    const all=p2.slice().reverse().concat(p1.slice(1));
+    if(all.length>3){
+      o+='<path d="'+dOf(all,false)+'" fill="none" stroke="'+C_EQ_D+
+         '" stroke-width="3.4" stroke-linecap="round" opacity=".95"/>';
+    }
+    if(p1.length>2) tanAng=Math.atan2(p1[2][1]-st.ty,p1[2][0]-st.tx);
+  }
+  o+='</g>';
+
+  if(st.mode==='plate') o+=platesSVG();
+  else for(let i=0;i<CH.length;i++) o+=chargeSVG(CH[i]);
+
+  if(st.showLab) o+=cache.eqLab;
+
+  /* A 지점 */
+  const VA=potV(st.ax,st.ay), VB=potV(st.tx,st.ty);
+  o+='<circle cx="'+st.ax+'" cy="'+st.ay+'" r="8" fill="#fff" stroke="#8b8071" stroke-width="3"/>';
+  o+=txt(st.ax,st.ay-16,'A ('+nv(VA)+' V)','#6b6152',13.5,'middle');
+  if(st.lock){
+    o+='<path d="M '+st.ax+' '+st.ay+' L '+st.tx+' '+st.ty+
+       '" stroke="#9a8a6d" stroke-width="2" stroke-dasharray="4 5" opacity=".8"/>';
+  }
+
+  /* 전기장 화살표 */
+  const ang=Math.atan2(E[1],E[0])*180/Math.PI;
+  const AL=26+78*(1-Math.exp(-Em/700));
+  if(Em>2){
+    o+=arrowA(st.tx,st.ty,AL,ang,C_E,C_E_D,11,19,24);
+    const ur=ang*Math.PI/180, ux=Math.cos(ur), uy=Math.sin(ur);
+    let px=-uy, py=ux; if(py>0){px=-px;py=-py;}
+    const along=Math.max(20,AL-8);
+    const side=Math.abs(px)>0.5;
+    const off=side?18:26;
+    const anc=side?(px<0?'end':'start'):'middle';
+    const tipx=st.tx+ux*along+px*off;
+    const tipy=st.ty+uy*along+py*off+(side?5:0);
+    const pad=side?96:74;
+    const lx=Math.min(BOX.x1-pad,Math.max(BOX.x0+pad,tipx));
+    const ly=Math.min(BOX.y1-14,Math.max(BOX.y0+24,tipy));
+    o+=txt(lx,ly,'E = '+nv(Em)+' V/m',C_E_D,14,anc);
+  }else{
+    o+='<circle cx="'+st.tx+'" cy="'+st.ty+'" r="30" fill="none" stroke="'+C_E+
+       '" stroke-width="2.5" stroke-dasharray="5 5"/>';
+    o+=txt(st.tx,st.ty-40,'E = 0',C_E_D,16,'middle');
+  }
+
+  /* 시험 전하 B */
+  o+='<circle cx="'+st.tx+'" cy="'+st.ty+'" r="16" fill="none" stroke="#fff" stroke-width="5" opacity=".85"/>';
+  o+='<circle cx="'+st.tx+'" cy="'+st.ty+'" r="11" fill="#ffcf3f" stroke="'+OUT+'" stroke-width="3"/>';
+  o+='<path d="M '+(st.tx-5)+' '+st.ty+' L '+(st.tx+5)+' '+st.ty+' M '+st.tx+' '+(st.ty-5)+
+     ' L '+st.tx+' '+(st.ty+5)+'" stroke="'+OUT+'" stroke-width="2.6" stroke-linecap="round"/>';
+  const bx=Math.min(BOX.x1-64,Math.max(BOX.x0+64,st.tx));
+  const by=(Em>2&&Math.sin(ang*Math.PI/180)>0.3)?st.ty-26:st.ty+36;
+  o+=txt(bx,by,'B  V = '+nv(VB)+' V',C_EQ_D,15,'middle');
+
+  /* 범례 */
+  o+='<g><rect x="30" y="26" width="276" height="66" rx="10" fill="#ffffff" fill-opacity=".92" stroke="#e0d6c2"/>';
+  o+='<path d="M 46 47 L 84 47" stroke="'+C_LINE+'" stroke-width="2.4"/>'+head([84,47],0,C_LINE,7.5);
+  o+=txt(98,52,'전기력선 (전기장 방향)','#5f574a',13.5,'start',600);
+  o+='<path d="M 46 72 L 88 72" stroke="'+C_EQ+'" stroke-width="2.4" stroke-dasharray="7 5"/>';
+  o+=txt(98,77,'등전위선 (전위가 같은 점)','#5f574a',13.5,'start',600)+'</g>';
+
+  stage.innerHTML=o;
+
+  /* ── 패널 ── */
+  updatePanel(VA,VB,Em,E,tanAng);
+  void document.body.offsetWidth;   /* 레이아웃 강제 반영 */
+}
+
+function updatePanel(VA,VB,Em,E,tanAng){
+  $('vQ').textContent=st.Q+' nC';
+  $('vD').textContent=st.d.toFixed(2)+' m';
+  $('vDV').textContent=st.dV+' V';
+  $('vV0').textContent=st.V0+' V';
+  $('vDp').textContent=st.dp.toFixed(2)+' m';
+
+  const pl=(st.mode==='plate'), two=(st.mode==='dip'||st.mode==='two');
+  $('ctlQ').style.display=pl?'none':'';
+  $('ctlD').style.display=two?'':'none';
+  $('ctlV0').style.display=pl?'':'none';
+  $('ctlDp').style.display=pl?'':'none';
+
+  /* 전위·전기장 계산식 */
+  let eq,stx;
+  if(pl){
+    const Ee=st.V0/st.dp;
+    const gg=plateGeom(), h=(gg.yb-st.ty)/S;
+    eq='<span class="sym">E</span> = <span class="sym">V</span>/<span class="sym">d</span> = '+
+       st.V0+' ÷ '+st.dp.toFixed(2)+' = <b>'+nv(Ee)+' V/m</b>';
+    stx='(−)판에서 높이 <span class="sym">h</span> = '+h.toFixed(3)+' m<br>'+
+        '<span class="sym">V</span><sub>B</sub> = <span class="sym">Eh</span> = '+
+        nv(Ee)+' × '+h.toFixed(3)+' = <b>'+nv(VB)+' V</b>';
+  }else{
+    let t1='',t2='';
+    for(let i=0;i<CH.length;i++){
+      const c=CH[i], r=Math.hypot(st.tx-c.x,st.ty-c.y)/S;
+      const sgn=c.q>0?'+':'−';
+      t1+=(i?' ':'')+(i?(c.q>0?'+ ':'− '):(c.q>0?'':'−'))+'90/'+r.toFixed(3);
+      t2+=(i?', ':'')+'<span class="sym">r</span><sub>'+(i+1)+'</sub> = '+r.toFixed(3)+' m ('+sgn+')';
+    }
+    const kQ=(K*st.Q*NC);
+    eq='<span class="sym">V</span> = <span class="sym">k</span>Σ<span class="sym">q</span>/<span class="sym">r</span> = <b>'+nv(VB)+' V</b>';
+    stx='<span class="sym">kQ</span> = 9.0×10⁹ × '+sci(st.Q*NC,1)+' = <b>'+kQ.toFixed(0)+' V·m</b><br>'+
+        t2+'<br><span class="sym">V</span> = '+t1.replace(/90\//g,kQ.toFixed(0)+'/')+' = <b>'+nv(VB)+' V</b>'+
+        '<br><span class="sym">E</span> = <b>'+nv(Em)+' V/m</b>';
+  }
+  $('calcV').className='calc';
+  $('calcV').innerHTML='<div class="eq">'+eq+'</div><div class="st">'+stx+'</div>';
+
+  /* 한 일 */
+  const dV=VA-VB, W=QT*dV;
+  const zero=Math.abs(dV)<0.5;
+  const cw=$('calcW');
+  cw.className='calc'+(zero?' good':'');
+  const Wtxt = zero ? '<b>0 J</b>' : '<b>'+sci(W,2)+' J</b>';
+  cw.innerHTML='<div class="eq"><span class="sym">W</span> = <span class="sym">q</span>('+
+    '<span class="sym">V</span><sub>A</sub> − <span class="sym">V</span><sub>B</sub>) = '+Wtxt+'</div>'+
+    '<div class="st"><span class="sym">q</span> = 1.0 nC = 1.0×10⁻⁹ C<br>'+
+    '<span class="sym">V</span><sub>A</sub> − <span class="sym">V</span><sub>B</sub> = '+
+    nv(VA)+' − '+nv(VB)+' = <b>'+nv(dV)+' V</b><br>'+
+    (zero
+      ? '전위가 같은 면 위를 지났으므로 <b>전기력이 한 일은 0</b>이다.'
+      : (W>0 ? '전기력이 <b>양(+)의 일</b>을 했다. 전하가 저절로 밀려가는 방향이다.'
+             : '전기력이 <b>음(−)의 일</b>을 했다. 외부에서 그만큼 일을 해 주어야 한다.'))+
+    '</div>';
+
+  /* live */
+  let angTxt='—';
+  if(tanAng!==null&&Em>2){
+    const ea=Math.atan2(E[1],E[0]);
+    let dd=Math.abs(ea-tanAng)*180/Math.PI;
+    dd=dd%360; if(dd>180)dd=360-dd; if(dd>90)dd=180-dd;
+    angTxt=dd.toFixed(1)+'°';
+  }
+  const rx=(st.tx-CX)/S, ry=(CY-st.ty)/S;
+  $('live').innerHTML='B 위치 ('+rx.toFixed(2)+', '+ry.toFixed(2)+') m · '+
+    '전기력선과 등전위선이 이루는 각 <b>'+angTxt+'</b><br>'+
+    (st.lock?'등전위면에 <b>고정</b>됨 — 끌어도 전위가 변하지 않는다.'
+            :'무대를 클릭하거나 노란 시험 전하를 <b>끌어</b> 옮겨 보자.');
+
+  /* caption */
+  const cap={
+    p1:'양(+)전하 하나가 만드는 전기장이다. <b>전기력선</b>은 전하에서 사방으로 뻗어 나가고, '+
+       '<b>등전위선</b>은 전하를 중심으로 한 동심원이다. 두 선은 만나는 곳마다 <b>수직</b>이다. '+
+       '전하에 가까울수록 등전위선 간격이 좁아지는데, 그곳의 전기장이 그만큼 세다는 뜻이다.',
+    n1:'음(−)전하 하나가 만드는 전기장이다. 전기력선은 전하 쪽으로 <b>들어간다</b>. '+
+       '등전위선의 전위 값이 모두 <b>음수</b>이고, 전하에 가까울수록 더 낮아진다. '+
+       '전기력선을 따라갈수록 전위가 <b>낮아진다</b>는 규칙이 그대로 성립한다.',
+    dip:'쌍극자(+와 −)이다. 전기력선은 <b>(+)에서 나와 (−)로 들어간다</b>. '+
+       '두 전하의 수직이등분면 위에서는 두 전하의 기여가 상쇄되어 <span class="fig">V</span> = <b>0</b> 이지만, '+
+       '전기장은 0이 아니다(아래 방향 성분이 남는다).',
+    two:'같은 부호의 두 전하(+, +)이다. 두 전하의 <b>중점</b>에서는 두 전기장이 상쇄되어 '+
+       '<span class="fig">E</span> = <b>0</b> 이지만, 전위는 스칼라라서 그냥 더해지므로 '+
+       '<span class="fig">V</span> ≠ 0 이고 오히려 <b>주변보다 높다</b>. 등전위선이 8자 모양으로 갈라지는 곳을 살펴보자.',
+    plate:'평행한 두 도체판 사이는 <b>균일한 전기장</b>이다. 전기력선은 (+)판에서 (−)판으로 향하는 '+
+       '<b>나란한 직선</b>이고, 등전위면은 판과 <b>나란한 평면</b>이다. '+
+       '두 선은 여기서도 서로 수직이며, <span class="fig">V</span> = <span class="fig">Ed</span> 가 성립한다.'
+  };
+  $('caption').innerHTML=cap[st.mode];
+}
+
+/* ══════════ 시험 전하 조작 ══════════ */
+function clampTest(x,y){
+  if(st.mode==='plate'){
+    const g=plateGeom();
+    x=Math.min(806,Math.max(196,x));
+    y=Math.min(g.yb-18,Math.max(g.yt+18,y));
+    return [x,y];
+  }
+  x=Math.min(BOX.x1-40,Math.max(BOX.x0+40,x));
+  y=Math.min(BOX.y1-34,Math.max(BOX.y0+34,y));
+  for(let i=0;i<CH.length;i++){
+    const c=CH[i], dx=x-c.x, dy=y-c.y, r=Math.hypot(dx,dy);
+    if(r<32){
+      const ux=r<1e-6?1:dx/r, uy=r<1e-6?0:dy/r;
+      x=c.x+ux*32; y=c.y+uy*32;
+    }
+  }
+  return [x,y];
+}
+function placeTest(x,y){
+  let p=clampTest(x,y);
+  if(st.lock){
+    p=correct(p[0],p[1],st.lockV,14);
+    p=clampTest(p[0],p[1]);
+    p=correct(p[0],p[1],st.lockV,6);
+    p=clampTest(p[0],p[1]);
+  }
+  st.tx=p[0]; st.ty=p[1];
+}
+function toVB(e){
+  const r=stage.getBoundingClientRect();
+  return [(e.clientX-r.left)/r.width*1000,(e.clientY-r.top)/r.height*520];
+}
+stage.addEventListener('pointerdown',e=>{
+  dragging=true;
+  try{stage.setPointerCapture(e.pointerId);}catch(err){}
+  const p=toVB(e); placeTest(p[0],p[1]); render();
+});
+stage.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const p=toVB(e); placeTest(p[0],p[1]); render();
+});
+stage.addEventListener('pointerup',()=>{dragging=false;});
+stage.addEventListener('pointercancel',()=>{dragging=false;});
+
+/* ══════════ 기본 배치 ══════════ */
+const DEF={
+  p1:[730,150,730,392], n1:[730,150,730,392],
+  dip:[500,124,742,246], two:[500,260,500,132],
+  plate:[330,0,660,0]
+};
+function resetPoints(){
+  setCharges();
+  const d=DEF[st.mode];
+  if(st.mode==='plate'){
+    const g=plateGeom();
+    st.tx=d[0]; st.ty=g.yt+g.h*2/3;   /* V = V₀/3 */
+    st.ax=d[2]; st.ay=g.yt+g.h/3;     /* V = 2V₀/3 */
+  }else{
+    st.tx=d[0]; st.ty=d[1]; st.ax=d[2]; st.ay=d[3];
+  }
+  const p=clampTest(st.tx,st.ty); st.tx=p[0]; st.ty=p[1];
+  const a=clampTest(st.ax,st.ay); st.ax=a[0]; st.ay=a[1];
+  if(st.lock) st.lockV=potV(st.tx,st.ty);
+}
+function setMode(m){
+  st.mode=m;
+  document.querySelectorAll('.segbtn').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  resetPoints();
+  render();
+}
+
+/* ══════════ 이벤트 ══════════ */
+document.querySelectorAll('.segbtn').forEach(b=>{ b.onclick=()=>setMode(b.dataset.m); });
+$('sQ').oninput=e=>{st.Q=+e.target.value; setCharges(); placeTest(st.tx,st.ty); if(st.lock)st.lockV=potV(st.tx,st.ty); render();};
+$('sD').oninput=e=>{st.d=+e.target.value; setCharges(); placeTest(st.tx,st.ty); if(st.lock)st.lockV=potV(st.tx,st.ty); render();};
+$('sDV').oninput=e=>{st.dV=+e.target.value; render();};
+$('sV0').oninput=e=>{st.V0=+e.target.value; if(st.lock)st.lockV=potV(st.tx,st.ty); render();};
+$('sDp').oninput=e=>{st.dp=+e.target.value; placeTest(st.tx,st.ty); if(st.lock)st.lockV=potV(st.tx,st.ty); render();};
+
+$('cLock').onchange=e=>{
+  st.lock=e.target.checked;
+  if(st.lock){ st.lockV=potV(st.tx,st.ty); st.ax=st.tx; st.ay=st.ty; }
+  render();
+};
+$('cEqui').onchange=e=>{st.showEq=e.target.checked;render();};
+$('cLine').onchange=e=>{st.showLn=e.target.checked;render();};
+$('cLab').onchange=e=>{st.showLab=e.target.checked;render();};
+
+$('setA').onclick=()=>{ st.ax=st.tx; st.ay=st.ty; if(st.lock)st.lockV=potV(st.tx,st.ty); render(); };
+$('reset').onclick=()=>{ resetPoints(); render(); };
+
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const p=b.dataset.p;
+    if(p==='lock'){
+      st.mode='plate'; st.V0=300; st.dp=0.8;
+      $('sV0').value=300; $('sDp').value=0.8;
+      document.querySelectorAll('.segbtn').forEach(x=>x.classList.toggle('on',x.dataset.m==='plate'));
+      resetPoints();
+      st.lock=true; $('cLock').checked=true;
+      const g=plateGeom();
+      st.tx=300; st.ty=g.yt+g.h*2/3; st.lockV=potV(st.tx,st.ty);
+      st.ax=st.tx; st.ay=st.ty;
+      placeTest(720,g.yt+g.h*0.45);
+      render(); return;
+    }
+    st.lock=false; $('cLock').checked=false;
+    if(p==='p1'){ st.Q=10; $('sQ').value=10; }
+    if(p==='dip'){ st.Q=10; st.d=0.8; $('sQ').value=10; $('sD').value=0.8; }
+    if(p==='two'){ st.Q=10; st.d=0.8; $('sQ').value=10; $('sD').value=0.8; }
+    if(p==='plate'){ st.V0=300; st.dp=0.8; $('sV0').value=300; $('sDp').value=0.8; }
+    setMode(p);
+    if(p==='two'){ st.tx=CX; st.ty=CY; st.ax=CX; st.ay=CY-128; render(); }
+  };
+});
+
+setCharges();
+resetPoints();
+render();
+</script>
+</body>
+</html>

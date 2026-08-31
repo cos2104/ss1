@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>엔트로피와 열의 방향</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>엔트로피와 열의 방향</h1>
+    <p>기체의 확산과 열의 이동은 왜 한쪽 방향으로만 일어날까? 상태의 수 <span class="sym">W</span> 와
+       엔트로피 <span class="sym">S</span> = <span class="sym">k</span> ln <span class="sym">W</span> 로 확인해 보자.
+       <span class="tag">역학과 에너지 72~77쪽</span><span class="tag">그림 Ⅱ-21 ~ Ⅱ-23</span><span class="tag">고립계</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="a">(가) 기체의 확산과 엔트로피</button>
+        <button class="tab" data-mode="b">(나) 열의 이동 방향</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+
+      <div id="panA">
+        <h2>조작 — 기체의 확산</h2>
+        <div class="ctl">
+          <div class="top"><span>기체 분자 수 <span class="sym">N</span></span>
+            <span class="val" id="vN">20 개</span></div>
+          <input type="range" id="sN" min="4" max="40" step="1" value="20">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>분자의 평균 속력</span>
+            <span class="val" id="vSp">1.0 배</span></div>
+          <input type="range" id="sSp" min="0.3" max="2" step="0.1" value="1">
+        </div>
+
+        <h2>볼츠만 엔트로피</h2>
+        <div class="calc" id="calcA"></div>
+
+        <h2>다시 A로 모일 확률</h2>
+        <div class="calc" id="calcA2"></div>
+
+        <div class="btnrow">
+          <button class="b pri" id="aPlay">마개 열기</button>
+          <button class="b" id="aReset">↺ 처음으로</button>
+        </div>
+        <div class="btnrow">
+          <button class="b" id="aTrial">무작위 배치 1000회 시도</button>
+        </div>
+        <div class="live" id="liveA"></div>
+
+        <label class="chk"><input type="checkbox" id="cGraph" checked> A쪽 분자 수 그래프 보기</label>
+        <label class="chk"><input type="checkbox" id="cHalf" checked> <span class="sym">N</span>/2 기준선 보기</label>
+        <label class="chk"><input type="checkbox" id="cTrail"> 분자의 이동 자취 보기</label>
+
+        <h2>상황 불러오기</h2>
+        <div class="presets">
+          <button class="preset" data-p="4"><b>4개</b> — 되돌아갈 확률 1/16</button>
+          <button class="preset" data-p="8"><b>8개</b> — 되돌아갈 확률 1/256</button>
+          <button class="preset" data-p="20"><b>20개</b> — 약 105만 번에 한 번</button>
+          <button class="preset" data-p="40"><b>40개</b> — 약 1.1조 번에 한 번</button>
+        </div>
+      </div>
+
+      <div id="panB" style="display:none">
+        <h2>열이 흐르는 방향</h2>
+        <div class="seg" id="segH">
+          <button class="segbtn on" data-h="nat">자연 — 저절로 일어나는 이동</button>
+          <button class="segbtn" data-h="fri">냉장고 — 외부에서 일을 해 준다</button>
+        </div>
+
+        <h2>처음 온도</h2>
+        <div class="ctl">
+          <div class="top"><span>물체 A(왼쪽) <span class="sym">T</span><sub>A</sub></span>
+            <span class="val" id="vTA">500 K</span></div>
+          <input type="range" id="sTA" min="250" max="650" step="10" value="500">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>물체 B(오른쪽) <span class="sym">T</span><sub>B</sub></span>
+            <span class="val" id="vTB">300 K</span></div>
+          <input type="range" id="sTB" min="250" max="650" step="10" value="300">
+        </div>
+        <div class="ctl m" id="ctlW" style="display:none">
+          <div class="top"><span>압축기가 하는 일 <span class="sym">W</span> (1초당)</span>
+            <span class="val" id="vW">2000 J</span></div>
+          <input type="range" id="sW" min="0" max="4000" step="100" value="2000">
+        </div>
+
+        <h2>열의 이동 (제1법칙)</h2>
+        <div class="calc" id="calcB"></div>
+
+        <h2>엔트로피 변화 (제2법칙)</h2>
+        <div class="calc" id="calcB2"></div>
+
+        <div class="btnrow">
+          <button class="b pri" id="bPlay">▶ 접촉시키기</button>
+          <button class="b" id="bReset">↺ 처음으로</button>
+        </div>
+        <div class="live" id="liveB"></div>
+
+        <label class="chk"><input type="checkbox" id="cTG" checked> 온도-시간 그래프 보기</label>
+        <label class="chk"><input type="checkbox" id="cVib" checked> 분자의 진동 보기</label>
+        <label class="chk"><input type="checkbox" id="cFast"> 빠르게 보기 (3배속)</label>
+
+        <h2>상황 불러오기</h2>
+        <div class="presets">
+          <button class="preset" data-q="nat,350,280,2000">뜨거운 국 + 찬 숟가락 <b>(350 K · 280 K)</b></button>
+          <button class="preset" data-q="nat,650,250,2000">온도 차가 아주 큰 경우</button>
+          <button class="preset" data-q="nat,400,400,2000">이미 열평형 <b>(ΔS = 0)</b></button>
+          <button class="preset" data-q="fri,300,270,2000">냉장고 — 일 <b>2000 J</b> 공급</button>
+          <button class="preset" data-q="fri,300,270,0">일 없이 거꾸로? <b>W = 0</b></button>
+        </div>
+      </div>
+
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        (가) 탭에서 <span class="sym">N</span> = 8 로 두고 마개를 열어 보자. A쪽 분자 수는 어느 값 근처에서
+        요동하는가? 또 8개가 모두 다시 A로 모일 확률은 얼마인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">N</span>/2 = <b>4</b> 근처에서 요동한다. A에 4개·B에 4개인 배열의 상태 수가
+          <sub>8</sub>C<sub>4</sub> = 70 으로 가장 많기 때문이다. 반면 «모두 A»인 배열은 2<sup>8</sup> = 256 가지 중
+          단 <b>1가지</b>뿐이므로 확률은 1/256 ≈ <b>0.39 %</b> 이다.
+          «무작위 배치 1000회 시도»를 눌러 보면 1000회 중 4회 정도만 모두 A가 되는 것을 확인할 수 있다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        <span class="sym">N</span> 을 4에서 40으로 늘리면 «모두 A» 확률은 몇 배로 줄어드는가?
+        확산 뒤의 엔트로피는 어떻게 달라지는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">확률은 1/2<sup>4</sup> = 1/16 에서 1/2<sup>40</sup> ≈ 9.1×10<sup>−13</sup> 으로,
+          2<sup>36</sup> ≈ <b>687억 배</b> 줄어든다. 엔트로피는
+          <span class="sym">S</span> = <span class="sym">k</span> ln <span class="sym">W</span> 이므로
+          <span class="sym">N</span> = 4 일 때 <span class="sym">k</span> ln 6 = <b>2.5×10<sup>−23</sup> J/K</b>,
+          <span class="sym">N</span> = 40 일 때 <span class="sym">k</span> ln(<sub>40</sub>C<sub>20</sub>)
+          = <b>3.5×10<sup>−22</sup> J/K</b> 로 커진다. 분자가 많을수록 «되돌아감»은 사실상 불가능해진다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        확산이 일어난 뒤 분자들이 저절로 다시 한쪽에 모이는 것은 물리 법칙으로 <b>금지</b>되어 있는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>금지되어 있지 않다.</b> 분자 하나하나의 운동은 뉴턴 역학을 따르며, 어떤 배치든
+          하나하나는 모두 똑같이 1/2<sup>N</sup> 의 확률로 나타날 수 있다. 다만 «모두 A» 인 배치는
+          2<sup>N</sup> 가지 중 <b>단 1가지</b>뿐이라 확률이 극도로 작을 뿐이다.
+          <span class="sym">N</span> = 40 이면 이미 약 1.1조 번에 한 번이고, 실제 기체처럼 10<sup>23</sup> 개라면
+          우주의 나이 동안 기다려도 일어나지 않는다. 즉 열역학 제2법칙은 «절대 금지의 법칙»이 아니라
+          <b>확률의 법칙</b>이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        뜨거운 국에 차가운 금속 숟가락을 넣으면 어떤 일이 일어나는가?
+        (나) 탭의 «뜨거운 국 + 찬 숟가락» 상황으로 확인해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">열은 항상 고온인 국에서 저온인 숟가락으로만 저절로 이동하여, 350 K 와 280 K 는
+          중간인 <b>315 K</b> 에서 만나 <b>열평형</b>을 이룬다. 국이 잃은 열과 숟가락이 얻은 열은 크기가 같아
+          에너지는 보존되지만(제1법칙), 엔트로피는 −<span class="sym">Q</span>/<span class="sym">T</span><sub>H</sub>
+          + <span class="sym">Q</span>/<span class="sym">T</span><sub>L</sub> 만큼 <b>증가</b>한다(약 +5.0 J/K).
+          거꾸로 숟가락이 더 차가워지면서 국이 더 뜨거워지는 일은 결코 저절로 일어나지 않는다. — 그림 Ⅱ-21</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        냉장고는 차가운 내부에서 열을 빼내 따뜻한 방으로 내보낸다. 이것이 제2법칙에 어긋나지 않는 까닭은?
+        «일 없이 거꾸로? <span class="sym">W</span> = 0» 프리셋으로 확인해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">냉장고 안팎은 <b>고립계가 아니다</b>. 압축기가 외부에서 일 <span class="sym">W</span> 를 해 주므로
+          방으로 내보내는 열은 <span class="sym">Q</span><sub>H</sub> = <span class="sym">Q</span><sub>L</sub>
+          + <span class="sym">W</span> 로 더 커지고, 그래서
+          Δ<span class="sym">S</span> = −<span class="sym">Q</span><sub>L</sub>/<span class="sym">T</span><sub>L</sub>
+          + <span class="sym">Q</span><sub>H</sub>/<span class="sym">T</span><sub>H</sub> 가 0보다 커질 수 있다.
+          <span class="sym">W</span> = 0 으로 두면 Δ<span class="sym">S</span> &lt; 0 이 되어 <b>만들 수 없는 장치</b>가 된다.
+          필요한 최소 일은 <span class="sym">W</span><sub>min</sub> = <span class="sym">Q</span><sub>L</sub>
+          (<span class="sym">T</span><sub>H</sub> − <span class="sym">T</span><sub>L</sub>)/<span class="sym">T</span><sub>L</sub> 이다.
+          그래서 냉장고 문을 열어 두면 방이 시원해지기는커녕 압축기가 한 일만큼 <b>더 더워진다</b>.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">엔트로피와 열의 방향 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   공통 헬퍼 (템플릿)
+   ══════════════════════════════════════════════════════════ */
+const OUT='#463a2b';
+const KB=1.38e-23;                 /* 볼츠만 상수 [J/K] */
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+
+function arrowH(x,y,len,color,dark,th,hl,hw){
+  th=th||13; hl=hl||22; hw=hw||27;
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return '<path d="M '+x+' '+(y-t/2)+' L '+x2+' '+(y-t/2)+' L '+x2+' '+(y-w/2)+' L '+tp+' '+y+
+    ' L '+x2+' '+(y+w/2)+' L '+x2+' '+(y+t/2)+' L '+x+' '+(y+t/2)+' Z" fill="'+color+
+    '" stroke="'+dark+'" stroke-width="2" stroke-linejoin="round"/>';
+}
+function arrowA(x,y,len,angleDeg,color,dark,th,hl,hw){
+  th=th||12; hl=hl||20; hw=hw||25;
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>a.toFixed(1)+' '+b.toFixed(1);
+  return '<path d="M '+P(x+px*t/2,y+py*t/2)+' L '+P(sx+px*t/2,sy+py*t/2)+
+    ' L '+P(sx+px*w/2,sy+py*w/2)+' L '+P(tx,ty)+' L '+P(sx-px*w/2,sy-py*w/2)+
+    ' L '+P(sx-px*t/2,sy-py*t/2)+' L '+P(x-px*t/2,y-py*t/2)+' Z" fill="'+color+
+    '" stroke="'+dark+'" stroke-width="2" stroke-linejoin="round"/>';
+}
+function lbl(x,y,main,sub,color,size){
+  const s=size||22;
+  return '<text x="'+x+'" y="'+y+'" fill="'+color+'" font-family="Times New Roman, serif"'+
+    ' font-style="italic" font-size="'+s+'" font-weight="700" paint-order="stroke"'+
+    ' stroke="#fff" stroke-width="4" stroke-linejoin="round">'+main+
+    (sub?'<tspan font-size="'+(s*0.62)+'" dy="'+(s*0.24)+'">'+sub+'</tspan>':'')+'</text>';
+}
+/* 한글 텍스트 */
+function TX(x,y,s,size,color,anchor,weight,halo){
+  return '<text x="'+x+'" y="'+y+'" font-family="Pretendard, Malgun Gothic, sans-serif"'+
+    ' font-size="'+(size||15)+'" fill="'+(color||'#3a3226')+'" text-anchor="'+(anchor||'start')+
+    '" font-weight="'+(weight||400)+'"'+
+    (halo?' paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"':'')+
+    '>'+s+'</text>';
+}
+const IT=s=>'<tspan font-family="Times New Roman, serif" font-style="italic">'+s+'</tspan>';
+/* 이탤릭 기호 + 아래 첨자 + 이어지는 글 */
+function SY(main,sub,rest,sz){
+  const s=sz||15, d=(s*0.32).toFixed(1);
+  if(!sub) return IT(main)+(rest||'');
+  return IT(main)+'<tspan font-size="'+(s*0.7).toFixed(1)+'" dy="'+d+'">'+sub+
+    '</tspan><tspan dy="-'+d+'">'+(rest||'')+'</tspan>';
+}
+const SUPM={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','−':'⁻'};
+const sup=s=>String(s).split('').map(c=>SUPM[c]||c).join('');
+function sci(x,d){
+  d=(d===undefined)?2:d;
+  if(!isFinite(x)||x===0) return '0';
+  let e=Math.floor(Math.log10(Math.abs(x)));
+  let m=x/Math.pow(10,e);
+  if(Math.abs(+m.toFixed(d))>=10){ m/=10; e+=1; }
+  return m.toFixed(d)+'×10'+sup(e);
+}
+function grp(n){ return Math.round(n).toLocaleString('en-US'); }
+const neg=s=>String(s).replace(/-/g,'−');   /* 하이픈을 뺄셈 기호로 */
+function fmtW(w){ return w<1e7 ? grp(w) : sci(w,2); }
+function ko(n){
+  if(n>=1e12) return (n/1e12>=10?(n/1e12).toFixed(0):(n/1e12).toFixed(1))+'조';
+  if(n>=1e8)  return (n/1e8 >=10?(n/1e8 ).toFixed(0):(n/1e8 ).toFixed(1))+'억';
+  if(n>=1e4)  return (n/1e4 >=10?(n/1e4 ).toFixed(0):(n/1e4 ).toFixed(1))+'만';
+  return grp(n);
+}
+function comb(n,k){
+  if(k<0||k>n) return 0;
+  k=Math.min(k,n-k);
+  let r=1;
+  for(let i=1;i<=k;i++) r=r*(n-k+i)/i;
+  return Math.round(r);
+}
+
+/* ══════════════════════════════════════════════════════════
+   상태
+   ══════════════════════════════════════════════════════════ */
+const st={ mode:'a', playing:false,
+  g:{ N:20, sp:1, open:false, door:0, t:0, rec:0, trc:0, mols:[], hist:[],
+      trials:0, hits:0, showGraph:true, showHalf:true, showTrail:false },
+  h:{ mode:'nat', TA0:500, TB0:300, TA:500, TB:300, W:2000,
+      t:0, rec:0, Q:0, Win:0, hist:[], done:false, msg:'',
+      showG:true, showVib:true, fast:false }
+};
+
+/* ── (가) 기하 ── */
+const BX0=40, BY0=72, BX1=620, BY1=312;
+const AL=BX0+4, AR=BX1-4, TT=BY0+4, BB=BY1-4;
+const XW=330, CW1=323, CW2=337;
+const GY1=156, GY2=228;
+const MR=7, V0=165;
+const GX0=666, GX1=972;
+
+/* ── (나) 물리 상수 ── */
+const HC=400;    /* 각 물체의 열용량 [J/K] */
+const HK=20;     /* 열전달 계수 [W/K] */
+const QL=2000;   /* 냉장고가 저온에서 뽑아내는 열 [W] */
+const FY0=148, FY1=316, DXD=24, DYD=22;
+const LX0=55, LX1=335, RX1=615;
+
+/* ══════════════════════════════════════════════════════════
+   (가) 기체의 확산
+   ══════════════════════════════════════════════════════════ */
+function initGas(){
+  const g=st.g; g.mols=[];
+  for(let i=0;i<g.N;i++){
+    const x=AL+MR+Math.random()*((CW1-MR)-(AL+MR));
+    const y=TT+MR+Math.random()*((BB-MR)-(TT+MR));
+    const a=Math.random()*Math.PI*2, s=V0*(0.75+0.5*Math.random());
+    g.mols.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,tr:[]});
+  }
+  g.open=false; g.door=0; g.t=0; g.rec=0; g.trc=0; g.hist=[];
+}
+function nA(){ let c=0; for(let i=0;i<st.g.mols.length;i++) if(st.g.mols[i].x<XW) c++; return c; }
+
+function stepGas(dt){
+  const g=st.g;
+  if(g.open && g.door<1) g.door=Math.min(1,g.door+dt*3);
+  const openNow=g.door>0.98;
+  const d=dt*g.sp;
+  for(let i=0;i<g.mols.length;i++){
+    const m=g.mols[i];
+    m.x+=m.vx*d; m.y+=m.vy*d;
+    if(m.x<AL+MR){ m.x=AL+MR; m.vx=Math.abs(m.vx); }
+    if(m.x>AR-MR){ m.x=AR-MR; m.vx=-Math.abs(m.vx); }
+    if(m.y<TT+MR){ m.y=TT+MR; m.vy=Math.abs(m.vy); }
+    if(m.y>BB-MR){ m.y=BB-MR; m.vy=-Math.abs(m.vy); }
+    const inGate = openNow && m.y>GY1+MR && m.y<GY2-MR;
+    if(!inGate){
+      if(m.x>CW1-MR && m.x<XW){ m.x=CW1-MR; m.vx=-Math.abs(m.vx); }
+      else if(m.x<CW2+MR && m.x>=XW){ m.x=CW2+MR; m.vx=Math.abs(m.vx); }
+    }else if(m.x>CW1-MR && m.x<CW2+MR){
+      if(m.y<GY1+MR){ m.y=GY1+MR; m.vy=Math.abs(m.vy); }
+      if(m.y>GY2-MR){ m.y=GY2-MR; m.vy=-Math.abs(m.vy); }
+    }
+  }
+  if(g.open){
+    g.t+=dt; g.rec+=dt;
+    if(g.rec>=0.12){ g.rec=0; g.hist.push({t:g.t,n:nA()}); if(g.hist.length>1400) g.hist.shift(); }
+  }
+  if(g.showTrail){
+    g.trc+=dt;
+    if(g.trc>=0.07){ g.trc=0;
+      for(let i=0;i<g.mols.length;i++){ const m=g.mols[i];
+        m.tr.push([m.x,m.y]); if(m.tr.length>14) m.tr.shift(); } }
+  }
+}
+
+function renderA(){
+  const g=st.g, N=g.N, n=nA();
+  let o='';
+
+  /* 용기 A, B 라벨 */
+  o+=lbl(178,60,'A','','#1c4c96',24);
+  o+=lbl(468,60,'B','','#1c4c96',24);
+
+  /* 용기 */
+  o+='<rect x="'+BX0+'" y="'+BY0+'" width="'+(BX1-BX0)+'" height="'+(BY1-BY0)+
+     '" rx="10" fill="#fbfcfe" stroke="'+OUT+'" stroke-width="5"/>';
+
+  /* 자취 */
+  if(g.showTrail){
+    for(let i=0;i<g.mols.length;i++){
+      const tr=g.mols[i].tr; if(tr.length<2) continue;
+      let d='M '+tr[0][0].toFixed(1)+' '+tr[0][1].toFixed(1);
+      for(let j=1;j<tr.length;j++){
+        if(Math.abs(tr[j][0]-tr[j-1][0])>120){ d+=' M '+tr[j][0].toFixed(1)+' '+tr[j][1].toFixed(1); }
+        else d+=' L '+tr[j][0].toFixed(1)+' '+tr[j][1].toFixed(1);
+      }
+      o+='<path d="'+d+'" fill="none" stroke="#9cc3ee" stroke-width="2.5" opacity=".45" stroke-linecap="round"/>';
+    }
+  }
+
+  /* 가운데 벽 */
+  o+='<rect x="'+CW1+'" y="'+BY0+'" width="14" height="'+(GY1-BY0)+'" fill="#cdbfa4" stroke="'+OUT+'" stroke-width="4"/>';
+  o+='<rect x="'+CW1+'" y="'+GY2+'" width="14" height="'+(BY1-GY2)+'" fill="#cdbfa4" stroke="'+OUT+'" stroke-width="4"/>';
+
+  /* 마개 (열리면 위로 올라간다) */
+  const dy=-150*g.door;
+  let door='<rect x="'+(CW1-4)+'" y="'+(GY1-2)+'" width="22" height="'+(GY2-GY1+4)+
+     '" rx="5" fill="#e0a55f" stroke="'+OUT+'" stroke-width="4"/>';
+  for(let k=1;k<=4;k++){
+    const ly=GY1+2+k*13.5;
+    door+='<line x1="'+(CW1+1)+'" y1="'+ly+'" x2="'+(CW1+13)+'" y2="'+ly+'" stroke="'+OUT+'" stroke-width="3"/>';
+  }
+  o+='<g transform="translate(0,'+dy.toFixed(1)+')">'+door+'</g>';
+
+  /* 분자 */
+  for(let i=0;i<g.mols.length;i++){
+    const m=g.mols[i];
+    o+='<circle cx="'+m.x.toFixed(1)+'" cy="'+m.y.toFixed(1)+'" r="'+MR+
+       '" fill="#6ba0e0" stroke="#2f6fd0" stroke-width="2"/>'+
+       '<circle cx="'+(m.x-2.2).toFixed(1)+'" cy="'+(m.y-2.4).toFixed(1)+'" r="2.1" fill="#fff" opacity=".75"/>';
+  }
+
+  /* 개수 표시 */
+  o+=TX(185,338,'A쪽 <tspan font-size="21" fill="'+'#c9451f'+'">'+n+'</tspan> 개',18,'#1c4c96','middle',700);
+  o+=TX(330,338,g.open?'마개 열림':'마개 닫힘',14,g.open?'#c9451f':'#8a7c68','middle',700);
+  o+=TX(475,338,'B쪽 <tspan font-size="21" fill="'+'#c9451f'+'">'+(N-n)+'</tspan> 개',18,'#1c4c96','middle',700);
+
+  /* ── 그래프 ── */
+  if(g.showGraph){
+    const gy0=98, gy1=300;
+    const Tw=Math.max(20,Math.ceil(g.t/10)*10);
+    o+=TX(GX0,88,'A쪽 분자 수의 변화',14,OUT,'start',700);
+    o+='<rect x="'+GX0+'" y="'+gy0+'" width="'+(GX1-GX0)+'" height="'+(gy1-gy0)+
+       '" fill="#fdfbf6" stroke="#d8ccb4" stroke-width="2"/>';
+    if(g.showHalf){
+      const ym=gy1-(0.5)*(gy1-gy0);
+      o+='<line x1="'+GX0+'" y1="'+ym+'" x2="'+GX1+'" y2="'+ym+
+         '" stroke="#e8562a" stroke-width="2" stroke-dasharray="7 5" opacity=".85"/>';
+      o+=TX(GX0+5,ym-7,'N/2',11.5,'#b83c17','start',700,true);
+    }
+    o+=TX(GX0-8,gy0+6,String(N),11.5,'#8a7c68','end');
+    o+=TX(GX0-8,(gy0+gy1)/2+5,String(N/2),11.5,'#8a7c68','end');
+    o+=TX(GX0-8,gy1+2,'0',11.5,'#8a7c68','end');
+    o+=TX(GX0,316,'0',11.5,'#8a7c68','middle');
+    o+=TX(GX1,316,String(Tw),11.5,'#8a7c68','middle');
+    o+=TX((GX0+GX1)/2,316,'시간 (s)',11.5,'#8a7c68','middle');
+    if(g.hist.length>1){
+      let d='';
+      for(let i=0;i<g.hist.length;i++){
+        const p=g.hist[i];
+        const x=GX0+(p.t/Tw)*(GX1-GX0), y=gy1-(p.n/N)*(gy1-gy0);
+        d+=(i?' L ':'M ')+x.toFixed(1)+' '+y.toFixed(1);
+      }
+      o+='<path d="'+d+'" fill="none" stroke="#2f6fd0" stroke-width="2.4" stroke-linejoin="round"/>';
+      const last=g.hist[g.hist.length-1];
+      const lx=GX0+(last.t/Tw)*(GX1-GX0), ly=gy1-(last.n/N)*(gy1-gy0);
+      o+='<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="4.5" fill="#c9451f" stroke="#fff" stroke-width="2"/>';
+    }else{
+      o+=TX((GX0+GX1)/2,gy0+34,'마개를 열면 그래프가 그려진다',13,'#a89b86','middle');
+    }
+  }
+
+  /* ── 아래 왼쪽: 경우의 수와 확률 ── */
+  const P2=Math.pow(2,N);
+  o+='<rect x="40" y="350" width="440" height="114" rx="10" fill="#faf6ec" stroke="#e8dfcb" stroke-width="2"/>';
+  o+=TX(52,372,'경우의 수와 확률',14.5,OUT,'start',700);
+  o+=TX(52,400,'전체 상태의 수  2<tspan font-size="10" dy="-6">'+N+'</tspan><tspan dy="6"> = '+
+     grp(P2)+' 가지</tspan>',14,'#5a5245');
+  o+=TX(52,426,'모두 A에 모일 확률 = 1/2<tspan font-size="10" dy="-6">'+N+'</tspan><tspan dy="6"> = '+
+     sci(1/P2,2)+'</tspan>',14,'#5a5245');
+  o+=TX(52,452,'→ 약 '+ko(P2)+' 번에 한 번꼴',14,'#c9451f','start',700);
+
+  /* ── 아래 오른쪽: 엔트로피 막대 ── */
+  const Wn=comb(N,n), Sn=KB*Math.log(Wn);
+  const Wm=comb(N,Math.round(N/2)), Sm=KB*Math.log(Wm);
+  const BMAX=140, BX=605;
+  const Ln=Sm>0?BMAX*Sn/Sm:0;
+  o+='<rect x="500" y="350" width="475" height="114" rx="10" fill="#faf6ec" stroke="#e8dfcb" stroke-width="2"/>';
+  o+=TX(512,372,'볼츠만 엔트로피  '+SY('S',null,' = ',14.5)+SY('k',null,' ln ',14.5)+SY('W',null,'',14.5),14.5,OUT,'start',700);
+  o+=TX(963,372,'k = 1.38×10⁻²³ J/K',11.5,'#8a7c68','end');
+  o+='<line x1="'+(BX+BMAX)+'" y1="386" x2="'+(BX+BMAX)+'" y2="452" stroke="#1d7a74" stroke-width="1.6" stroke-dasharray="4 4"/>';
+  o+=TX(BX+BMAX+3,384,'최대',10.5,'#1d7a74','start');
+  /* 처음 */
+  o+=TX(512,404,'처음 (모두 A)',12.5,'#7d7263');
+  o+='<rect x="'+BX+'" y="392" width="3" height="16" fill="#c9bda6"/>';
+  o+=TX(972,404,'W = 1 · S = 0 J/K',12.5,'#7d7263','end');
+  /* 지금 */
+  o+=TX(512,442,'지금',12.5,'#1d7a74','start',700);
+  o+='<rect x="'+BX+'" y="430" width="'+Math.max(3,Ln).toFixed(1)+'" height="16" rx="3" fill="#7fcfc8" stroke="#1d7a74" stroke-width="2"/>';
+  o+=TX(972,442,'W = '+fmtW(Wn)+' · S = '+(Sn>0?sci(Sn,2):'0')+' J/K',12.5,'#1d7a74','end',700);
+
+  stage.innerHTML=o;
+
+  /* ── 패널 ── */
+  $('vN').textContent=N+' 개';
+  $('vSp').textContent=g.sp.toFixed(1)+' 배';
+  $('aPlay').textContent = !g.open ? '마개 열기' : (st.playing?'⏸ 멈춤':'▶ 계속');
+
+  const cA=$('calcA');
+  cA.className='calc'+(Sn>0?' good':'');
+  cA.innerHTML='<div class="eq"><span class="sym">S</span> = <span class="sym">k</span> ln <span class="sym">W</span>'+
+    ' = <b>'+(Sn>0?sci(Sn,2):'0')+' J/K</b></div>'+
+    '<div class="st">지금 A쪽 <b>'+n+'</b>개, B쪽 <b>'+(N-n)+'</b>개<br>'+
+    '<span class="sym">W</span> = <sub>'+N+'</sub>C<sub>'+n+'</sub> = <b>'+fmtW(Wn)+'</b> 가지<br>'+
+    '= (1.38×10<sup>−23</sup>) × ln '+fmtW(Wn)+'<br>'+
+    '처음(모두 A)에는 <span class="sym">W</span> = 1, <span class="sym">S</span> = 0 이었다.</div>';
+
+  const pct=100/P2;
+  $('calcA2').innerHTML='<div class="eq"><span class="sym">P</span> = 1/2<sup>'+N+'</sup> = <b>'+sci(1/P2,2)+'</b></div>'+
+    '<div class="st">= 1 / '+grp(P2)+(pct>=0.01?' = '+pct.toFixed(2)+' %':'')+'<br>'+
+    '약 <b>'+ko(P2)+' 번에 한 번</b>꼴로만 모든 분자가 다시 A에 모인다.<br>'+
+    '<span class="sym">N</span> 이 커질수록 이 확률은 급격히 0 에 가까워진다.</div>';
+
+  let lv = g.open
+    ? '<span class="sym">t</span> = <b>'+g.t.toFixed(1)+' s</b> · A쪽 <b>'+n+'</b>개 · B쪽 <b>'+(N-n)+'</b>개'
+    : '마개가 닫혀 있다. 기체 '+N+'개가 모두 A에 있다.';
+  if(g.trials>0){
+    lv+='<br>무작위 배치 <b>'+grp(g.trials)+'</b>회 중 «모두 A» <b>'+g.hits+'</b>회 (이론 '+(g.trials/P2).toFixed(2)+'회)';
+  }
+  $('liveA').innerHTML=lv;
+
+  $('caption').innerHTML='<b>(가)</b> 마개를 열면 기체 분자는 두 용기에 <b>고르게</b> 퍼진다. '+
+    '분자가 배열될 수 있는 상태의 수가 A에 몰려 있을 때(<span class="fig">W</span> = 1)보다 '+
+    '반씩 나뉘었을 때(<span class="fig">W</span> = '+fmtW(Wm)+') 훨씬 크기 때문이다. '+
+    '이때 엔트로피 <span class="fig">S</span> = <span class="fig">k</span> ln <span class="fig">W</span> 는 '+
+    '0 에서 '+sci(Sm,2)+' J/K 로 <b>증가</b>한다. 다시 모두 A로 되돌아갈 확률은 1/2<sup>'+N+'</sup> 뿐이다. — 그림 Ⅱ-23';
+}
+
+/* ══════════════════════════════════════════════════════════
+   (나) 열의 이동
+   ══════════════════════════════════════════════════════════ */
+function resetHeat(){
+  const h=st.h;
+  h.TA=h.TA0; h.TB=h.TB0; h.t=0; h.rec=0; h.Q=0; h.Win=0;
+  h.hist=[{t:0,a:h.TA,b:h.TB}]; h.done=false; h.msg='';
+}
+function stepHeat(dt){
+  const h=st.h;
+  if(h.mode==='nat'){
+    const dT=h.TA-h.TB;
+    if(Math.abs(dT)<0.3){ h.done=true; h.msg='열평형에 도달했다. 더 이상 저절로는 변하지 않는다.'; st.playing=false; return; }
+    const dQ=HK*dT*dt;
+    h.TA-=dQ/HC; h.TB+=dQ/HC; h.Q+=Math.abs(dQ);
+  }else{
+    const aHot=h.TA>=h.TB;
+    const Tc=aHot?h.TB:h.TA, Th=aHot?h.TA:h.TB;
+    const rate=-QL/Tc+(QL+h.W)/Th;
+    if(rate<0){ h.done=true;
+      h.msg='ΔS < 0 — 지금 공급하는 일로는 이 방향으로 열을 옮길 수 없다.'; st.playing=false; return; }
+    if(Th>690||Tc<215){ h.done=true; h.msg='온도가 표시 범위를 벗어났다.'; st.playing=false; return; }
+    const dQc=QL*dt, dQh=(QL+h.W)*dt;
+    if(aHot){ h.TB-=dQc/HC; h.TA+=dQh/HC; } else { h.TA-=dQc/HC; h.TB+=dQh/HC; }
+    h.Q+=dQc; h.Win+=h.W*dt;
+  }
+  h.t+=dt; h.rec+=dt;
+  if(h.rec>=0.1){ h.rec=0; h.hist.push({t:h.t,a:h.TA,b:h.TB}); if(h.hist.length>1400) h.hist.shift(); }
+}
+function tcol(T,f){
+  f=(f===undefined)?1:f;
+  const u=Math.max(0,Math.min(1,(T-250)/400));
+  const r=Math.round((95+(232-95)*u)*f), g=Math.round((146+(86-146)*u)*f), b=Math.round((214+(63-214)*u)*f);
+  return 'rgb('+r+','+g+','+b+')';
+}
+const PH=[];
+for(let i=0;i<40;i++) PH.push(Math.random()*6.28);
+
+function blockDots(x0,x1,T,tt,show){
+  if(!show) return '';
+  let o='';
+  const amp=5.5*Math.sqrt(Math.max(200,T)/400), w=2.6*Math.sqrt(Math.max(200,T)/400);
+  const rows=[172,200,272,300];
+  for(let c=0;c<5;c++){
+    const cx=x0+30+c*((x1-x0-60)/4);
+    for(let r=0;r<4;r++){
+      const id=c*4+r, ph=PH[(x0<200?0:20)+id];
+      const dx=amp*Math.sin(w*tt+ph), dy=amp*Math.cos(w*1.3*tt+ph*1.7);
+      o+='<circle cx="'+cx.toFixed(1)+'" cy="'+rows[r]+'" r="'+(6+amp*1.15).toFixed(1)+
+         '" fill="#ffffff" opacity=".22"/>';
+      o+='<circle cx="'+(cx+dx).toFixed(1)+'" cy="'+(rows[r]+dy).toFixed(1)+
+         '" r="6" fill="#fff8ef" stroke="'+OUT+'" stroke-width="2"/>';
+    }
+  }
+  return o;
+}
+
+function renderB(){
+  const h=st.h;
+  let o='';
+  const aHot=h.TA>=h.TB;
+  const Th=Math.max(h.TA,h.TB), Tc=Math.min(h.TA,h.TB);
+  const eqT=Math.abs(h.TA-h.TB)<0.3;
+  const fri=h.mode==='fri';
+
+  /* 냉장고 압축기 */
+  if(fri){
+    o+='<rect x="275" y="18" width="120" height="52" rx="9" fill="#f0e3c8" stroke="'+OUT+'" stroke-width="3.5"/>';
+    o+=TX(335,40,'압축기',15,OUT,'middle',700);
+    o+=TX(335,60,SY('W',null,' = '+h.W+' J',13),13,'#b83c17','middle',700);
+    o+=arrowA(335,72,48,90,'#e8562a','#b83c17',12,18,24);
+  }
+
+  /* 물체 이름·온도 */
+  const nameA = eqT?'물체 A (열평형)':(aHot?'물체 A (고온)':'물체 A (저온)');
+  const nameB = eqT?'물체 B (열평형)':(aHot?'물체 B (저온)':'물체 B (고온)');
+  o+=TX(195,98,nameA,14.5,'#7d7263','middle',700);
+  o+=TX(475,98,nameB,14.5,'#7d7263','middle',700);
+  o+=TX(195,124,SY('T','A',' = '+h.TA.toFixed(1)+' K',22),22,(!eqT&&aHot)?'#b83c17':'#1c4c96','middle',700);
+  o+=TX(475,124,SY('T','B',' = '+h.TB.toFixed(1)+' K',22),22,(!eqT&&!aHot)?'#b83c17':'#1c4c96','middle',700);
+
+  /* 블록 (오른쪽 옆면 → 윗면 → 앞면 순서) */
+  o+='<path d="M '+RX1+' '+FY0+' L '+(RX1+DXD)+' '+(FY0-DYD)+' L '+(RX1+DXD)+' '+(FY1-DYD)+
+     ' L '+RX1+' '+FY1+' Z" fill="'+tcol(h.TB,0.72)+'" stroke="'+OUT+'" stroke-width="3.5" stroke-linejoin="round"/>';
+  o+='<path d="M '+LX0+' '+FY0+' L '+(LX0+DXD)+' '+(FY0-DYD)+' L '+(LX1+DXD)+' '+(FY0-DYD)+
+     ' L '+LX1+' '+FY0+' Z" fill="'+tcol(h.TA,0.86)+'" stroke="'+OUT+'" stroke-width="3.5" stroke-linejoin="round"/>';
+  o+='<path d="M '+LX1+' '+FY0+' L '+(LX1+DXD)+' '+(FY0-DYD)+' L '+(RX1+DXD)+' '+(FY0-DYD)+
+     ' L '+RX1+' '+FY0+' Z" fill="'+tcol(h.TB,0.86)+'" stroke="'+OUT+'" stroke-width="3.5" stroke-linejoin="round"/>';
+  o+='<rect x="'+LX0+'" y="'+FY0+'" width="'+(LX1-LX0)+'" height="'+(FY1-FY0)+
+     '" fill="'+tcol(h.TA)+'" stroke="'+OUT+'" stroke-width="3.5"/>';
+  o+='<rect x="'+LX1+'" y="'+FY0+'" width="'+(RX1-LX1)+'" height="'+(FY1-FY0)+
+     '" fill="'+tcol(h.TB)+'" stroke="'+OUT+'" stroke-width="3.5"/>';
+
+  /* 분자 진동 */
+  o+=blockDots(LX0,LX1,h.TA,h.t,h.showVib);
+  o+=blockDots(LX1,RX1,h.TB,h.t,h.showVib);
+
+  /* 열의 이동 화살표 */
+  let qRate=0, dir=0;
+  const friRate = -QL/Tc+(QL+h.W)/Th;   /* 냉장고 1초당 엔트로피 변화 */
+  const friOK = friRate>=0;
+  if(fri){ qRate=QL; dir=aHot?-1:1; }                    /* 찬 쪽 → 더운 쪽 */
+  else { qRate=HK*Math.abs(h.TA-h.TB); dir=aHot?1:-1; }  /* 고온 → 저온 */
+  if(eqT && !fri){
+    o+=TX(335,238,'열평형 — 열이 이동하지 않는다',17,'#6b6152','middle',700,true);
+  }else if(fri && !friOK){
+    o+=arrowH(dir>0?235:435,232,dir*200,'#cdc3b2','#9a8f7c',34,42,56);
+    o+=TX(335,239,SY('Q',null,'',17)+' 열의 이동',17,'#ffffff','middle',700);
+    o+='<g stroke="#d93a2b" stroke-width="9" stroke-linecap="round">'+
+       '<line x1="308" y1="205" x2="362" y2="259"/><line x1="362" y1="205" x2="308" y2="259"/></g>';
+  }else{
+    o+=arrowH(dir>0?235:435,232,dir*200,'#e8562a','#b83c17',34,42,56);
+    o+=TX(335,239,SY('Q',null,'',17)+' 열의 이동',17,'#ffffff','middle',700);
+  }
+  const qTxt = fri
+    ? (friOK ? '저온에서 뽑아낸 열 '+SY('Q','L',' = '+QL+' J',14)+' · 고온으로 내보낸 열 '+SY('Q','H',' = '+(QL+h.W)+' J',14)+' (1초당)'
+             : '일 '+SY('W',null,' = '+h.W+' J',14)+' 로는 부족하다 — Δ'+SY('S',null,' = '+neg(friRate.toFixed(3))+' J/K &lt; 0 이므로 일어날 수 없다',14))
+    : '1초 동안 이동하는 열  '+SY('Q',null,' = '+HK+' × '+Math.abs(h.TA-h.TB).toFixed(1)+' = '+qRate.toFixed(0)+' J',14);
+  o+=TX(335,333,qTxt,14,(fri&&!friOK)?'#b0271d':'#6b6152','middle',eqT&&!fri?400:700);
+
+  /* ── 온도 그래프 ── */
+  if(h.showG){
+    const gy0=112, gy1=302, T0=200, T1=700;
+    const Tw=Math.max(30,Math.ceil(h.t/10)*10);
+    const yT=v=>gy1-(Math.max(T0,Math.min(T1,v))-T0)/(T1-T0)*(gy1-gy0);
+    o+=TX(GX0,102,'온도 변화 (K)',14,OUT,'start',700);
+    o+='<rect x="'+GX0+'" y="'+gy0+'" width="'+(GX1-GX0)+'" height="'+(gy1-gy0)+
+       '" fill="#fdfbf6" stroke="#d8ccb4" stroke-width="2"/>';
+    for(let v=300;v<=600;v+=100){
+      o+='<line x1="'+GX0+'" y1="'+yT(v)+'" x2="'+GX1+'" y2="'+yT(v)+'" stroke="#eae0cc" stroke-width="1"/>';
+    }
+    for(let v=200;v<=700;v+=100) o+=TX(GX0-7,yT(v)+4,String(v),11,'#8a7c68','end');
+    o+=TX(GX0,318,'0',11.5,'#8a7c68','middle');
+    o+=TX(GX1,318,String(Tw),11.5,'#8a7c68','middle');
+    o+=TX((GX0+GX1)/2,318,'시간 (s)',11.5,'#8a7c68','middle');
+    if(h.mode==='nat'){
+      const Te=(h.TA0+h.TB0)/2;
+      o+='<line x1="'+GX0+'" y1="'+yT(Te)+'" x2="'+GX1+'" y2="'+yT(Te)+
+         '" stroke="#2ba39b" stroke-width="2" stroke-dasharray="7 5"/>';
+      o+=TX(GX0+5,yT(Te)-6,'열평형 '+Te.toFixed(0)+' K',11.5,'#1d7a74','start',700,true);
+    }
+    if(h.hist.length>1){
+      let dA='',dB='';
+      for(let i=0;i<h.hist.length;i++){
+        const p=h.hist[i], x=GX0+(p.t/Tw)*(GX1-GX0);
+        dA+=(i?' L ':'M ')+x.toFixed(1)+' '+yT(p.a).toFixed(1);
+        dB+=(i?' L ':'M ')+x.toFixed(1)+' '+yT(p.b).toFixed(1);
+      }
+      o+='<path d="'+dA+'" fill="none" stroke="#c9451f" stroke-width="2.6"/>';
+      o+='<path d="'+dB+'" fill="none" stroke="#2f6fd0" stroke-width="2.6"/>';
+      const lp=h.hist[h.hist.length-1], lx=GX0+(lp.t/Tw)*(GX1-GX0);
+      o+=TX(Math.min(GX1-14,lx+7),yT(lp.a)+(lp.a>=lp.b?-6:14),'A',13,'#c9451f','start',700,true);
+      o+=TX(Math.min(GX1-14,lx+7),yT(lp.b)+(lp.b>lp.a?-6:14),'B',13,'#2f6fd0','start',700,true);
+    }
+  }
+
+  /* ── 아래 왼쪽: 내부 에너지 (제1법칙) ── */
+  const UA=HC*h.TA/1000, UB=HC*h.TB/1000, U0=HC*(h.TA0+h.TB0)/1000;
+  const PK=190/520, EBX=100;
+  o+='<rect x="40" y="342" width="390" height="122" rx="10" fill="#faf6ec" stroke="#e8dfcb" stroke-width="2"/>';
+  o+=TX(48,362,'내부 에너지  '+SY('U',null,' = ',14)+SY('C',null,'',14)+SY('T',null,'',14),14,OUT,'start',700);
+  o+=TX(46,383,'물체 A',12.5,'#7d7263');
+  o+='<rect x="'+EBX+'" y="372" width="'+(UA*PK).toFixed(1)+'" height="14" rx="3" fill="'+tcol(h.TA)+'" stroke="'+OUT+'" stroke-width="1.8"/>';
+  o+=TX(298,383,UA.toFixed(1)+' kJ',12.5,'#5a5245','start',700);
+  o+=TX(46,403,'물체 B',12.5,'#7d7263');
+  o+='<rect x="'+EBX+'" y="392" width="'+(UB*PK).toFixed(1)+'" height="14" rx="3" fill="'+tcol(h.TB)+'" stroke="'+OUT+'" stroke-width="1.8"/>';
+  o+=TX(298,403,UB.toFixed(1)+' kJ',12.5,'#5a5245','start',700);
+  o+='<line x1="46" y1="414" x2="424" y2="414" stroke="#e0d6c2" stroke-width="1.5"/>';
+  o+=TX(46,435,'합',12.5,'#3a3226','start',700);
+  o+='<rect x="'+EBX+'" y="422" width="'+(UA*PK).toFixed(1)+'" height="16" fill="'+tcol(h.TA)+'" stroke="'+OUT+'" stroke-width="1.8"/>';
+  o+='<rect x="'+(EBX+UA*PK).toFixed(1)+'" y="422" width="'+(UB*PK).toFixed(1)+'" height="16" fill="'+tcol(h.TB)+'" stroke="'+OUT+'" stroke-width="1.8"/>';
+  o+='<line x1="'+(EBX+U0*PK).toFixed(1)+'" y1="418" x2="'+(EBX+U0*PK).toFixed(1)+'" y2="444" stroke="#463a2b" stroke-width="2" stroke-dasharray="4 3"/>';
+  o+=TX(298,435,(UA+UB).toFixed(1)+' kJ',12.5,'#3a3226','start',700);
+  o+=TX(46,459, fri?'점선 = 처음의 합. 외부에서 한 일 '+SY('W',null,' = '+(h.Win/1000).toFixed(1)+' kJ',11.5)+' 만큼 늘어난다.'
+                   :'점선 = 처음의 합. 합은 변하지 않는다 (에너지 보존).',11.5,'#8a7c68');
+
+  /* ── 아래 오른쪽: 엔트로피 (제2법칙) ── */
+  const dS1=HC*Math.log(h.TA/h.TA0), dS2=HC*Math.log(h.TB/h.TB0);
+  const dSh=aHot?dS1:dS2, dSc=aHot?dS2:dS1, dST=dS1+dS2;
+  const ZX=700, SS=170/150;
+  o+='<rect x="450" y="342" width="525" height="122" rx="10" fill="#faf6ec" stroke="#e8dfcb" stroke-width="2"/>';
+  o+=TX(458,362,'엔트로피 변화  Δ'+SY('S',null,' = −',14)+SY('Q',null,'/',14)+SY('T','H',' + ',14)+
+     SY('Q',null,'/',14)+SY('T','L','',14),14,OUT,'start',700);
+  for(let k=-3;k<=3;k++){
+    if(k===0) continue;
+    const x=ZX+k*50*SS;
+    o+='<line x1="'+x.toFixed(1)+'" y1="370" x2="'+x.toFixed(1)+'" y2="444" stroke="#eae0cc" stroke-width="1"/>';
+  }
+  o+='<line x1="'+ZX+'" y1="368" x2="'+ZX+'" y2="446" stroke="#8a7c68" stroke-width="2"/>';
+  const sbar=(y,v,fill,dark)=>{
+    const L=Math.max(2,Math.min(170,Math.abs(v)*SS));
+    const x=v>=0?ZX:ZX-L;
+    return '<rect x="'+x.toFixed(1)+'" y="'+y+'" width="'+L.toFixed(1)+'" height="14" rx="2" fill="'+fill+
+      '" stroke="'+dark+'" stroke-width="1.8"/>';
+  };
+  const sgn=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1);
+  o+=TX(458,385,'고온 물체',12.5,'#b83c17','start',700);
+  o+=sbar(374,dSh,'#f0a58c','#b83c17');
+  o+=TX(972,385,sgn(dSh)+' J/K',12.5,'#b83c17','end',700);
+  o+=TX(458,405,'저온 물체',12.5,'#1c4c96','start',700);
+  o+=sbar(394,dSc,'#a9c8ee','#1c4c96');
+  o+=TX(972,405,sgn(dSc)+' J/K',12.5,'#1c4c96','end',700);
+  o+='<line x1="458" y1="416" x2="966" y2="416" stroke="#e0d6c2" stroke-width="1.5"/>';
+  o+=TX(458,437,'합',12.5,'#1d7a74','start',700);
+  o+=sbar(426,dST,'#7fcfc8','#1d7a74');
+  o+=TX(972,437,sgn(dST)+' J/K'+(dST>0.05?'  > 0':''),12.5,'#1d7a74','end',700);
+  o+=TX(458,459,'눈금 한 칸 = 50 J/K · 고온에서 잃은 것보다 저온에서 얻은 것이 더 크다.',11.5,'#8a7c68');
+
+  stage.innerHTML=o;
+
+  /* ── 패널 ── */
+  $('vTA').textContent=h.TA0+' K';
+  $('vTB').textContent=h.TB0+' K';
+  $('vW').textContent=h.W+' J';
+  $('ctlW').style.display = fri?'':'none';
+  $('bPlay').textContent = st.playing?'⏸ 멈춤':(h.done?'↻ 다시 접촉':'▶ 접촉시키기');
+
+  const cB=$('calcB');
+  if(fri){
+    cB.className='calc';
+    cB.innerHTML='<div class="eq"><span class="sym">Q</span><sub>H</sub> = <span class="sym">Q</span><sub>L</sub>'+
+      ' + <span class="sym">W</span> = <b>'+(QL+h.W)+' J</b></div>'+
+      '<div class="st">= '+QL+' + '+h.W+' (1초 동안)<br>'+
+      '저온에서 <b>'+QL+' J</b>을 뽑고 압축기가 <b>'+h.W+' J</b>의 일을 해 주면,<br>'+
+      '고온 물체는 <b>'+(QL+h.W)+' J</b>을 받는다 — 에너지는 보존된다.<br>'+
+      '<span class="sym">U</span> 합 = <b>'+(UA+UB).toFixed(1)+' kJ</b> = '+U0.toFixed(1)+' + '+(h.Win/1000).toFixed(1)+' kJ</div>';
+  }else{
+    cB.className='calc';
+    const q=HK*Math.abs(h.TA-h.TB);
+    cB.innerHTML='<div class="eq"><span class="sym">Q</span> = <b>'+q.toFixed(0)+' J</b> (1초 동안)</div>'+
+      '<div class="st"><span class="sym">Q</span> = '+HK+' × ('+Th.toFixed(1)+' − '+Tc.toFixed(1)+') = '+q.toFixed(0)+' J<br>'+
+      '(열은 온도 차에 비례해 흐른다고 하자)<br>'+
+      '고온 물체가 잃은 열 = 저온 물체가 얻은 열<br>'+
+      '<span class="sym">U</span> = '+HC+'×('+h.TA.toFixed(1)+' + '+h.TB.toFixed(1)+
+      ') = <b>'+(UA+UB).toFixed(1)+' kJ</b> (일정)</div>';
+  }
+
+  const cB2=$('calcB2');
+  if(fri){
+    const rate=-QL/Tc+(QL+h.W)/Th;
+    const Wmin=QL*(Th-Tc)/Tc;
+    cB2.className='calc'+(rate>=0?' good':' bad');
+    cB2.innerHTML='<div class="eq">Δ<span class="sym">S</span> = −'+QL+'/'+Tc.toFixed(1)+' + '+(QL+h.W)+'/'+Th.toFixed(1)+
+      ' = <b>'+(rate>=0?'+':'−')+Math.abs(rate).toFixed(3)+' J/K</b></div>'+
+      '<div class="st">= '+neg((-QL/Tc).toFixed(3))+' + '+((QL+h.W)/Th).toFixed(3)+' (1초당)<br>'+
+      '필요한 최소 일 <span class="sym">W</span><sub>min</sub> = '+QL+'×('+Th.toFixed(1)+' − '+Tc.toFixed(1)+')/'+Tc.toFixed(1)+
+      ' = <b>'+Wmin.toFixed(0)+' J</b><br>'+
+      (rate>=0 ? '지금 일 <b>'+h.W+' J</b> ≥ '+Wmin.toFixed(0)+' J 이므로 <b>가능</b>하다.'
+               : '지금 일 <b>'+h.W+' J</b> &lt; '+Wmin.toFixed(0)+' J → Δ<span class="sym">S</span> &lt; 0 이므로 <b>만들 수 없는 장치</b>다.')+
+      '<br>누적 Δ<span class="sym">S</span> = <b>'+(dST>=0?'+':'−')+Math.abs(dST).toFixed(1)+' J/K</b></div>';
+  }else if(eqT){
+    cB2.className='calc';
+    cB2.innerHTML='<div class="eq">Δ<span class="sym">S</span> = 0</div>'+
+      '<div class="st">두 물체의 온도가 같아 열이 이동하지 않는다.<br>'+
+      '<b>열평형</b> 상태에서는 저절로 아무 일도 일어나지 않는다.<br>'+
+      '누적 Δ<span class="sym">S</span> = <b>'+(dST>=0?'+':'−')+Math.abs(dST).toFixed(1)+' J/K</b></div>';
+  }else{
+    const q=HK*(Th-Tc);
+    const r1=-q/Th, r2=q/Tc;
+    cB2.className='calc good';
+    cB2.innerHTML='<div class="eq">Δ<span class="sym">S</span> = −<span class="sym">Q</span>/<span class="sym">T</span><sub>H</sub>'+
+      ' + <span class="sym">Q</span>/<span class="sym">T</span><sub>L</sub></div>'+
+      '<div class="st">= −'+q.toFixed(0)+'/'+Th.toFixed(1)+' + '+q.toFixed(0)+'/'+Tc.toFixed(1)+'<br>'+
+      '= '+neg(r1.toFixed(3))+' + '+r2.toFixed(3)+' = <b>+'+(r1+r2).toFixed(3)+' J/K</b> (1초당)<br>'+
+      '고온에서 잃은 것보다 저온에서 얻은 것이 크다.<br>'+
+      '누적 Δ<span class="sym">S</span> = <b>'+(dST>=0?'+':'−')+Math.abs(dST).toFixed(1)+' J/K</b></div>';
+  }
+
+  $('liveB').innerHTML = (h.done?'<b>'+h.msg+'</b><br>':'')+
+    '<span class="sym">t</span> = <b>'+h.t.toFixed(1)+' s</b> · '+
+    '<span class="sym">T</span><sub>A</sub> = <b>'+h.TA.toFixed(1)+' K</b> · '+
+    '<span class="sym">T</span><sub>B</sub> = <b>'+h.TB.toFixed(1)+' K</b> · 온도 차 <b>'+
+    Math.abs(h.TA-h.TB).toFixed(1)+' K</b>'+
+    (h.t===0?'<br>«접촉시키기»를 누르면 열이 이동한다.':'');
+
+  $('caption').innerHTML = fri
+    ? (friOK
+      ? '<b>(나)</b> 냉장고는 <b>저온 → 고온</b>으로 열을 옮긴다. 이것이 가능한 까닭은 압축기가 외부에서 '+
+        '일 <span class="fig">W</span> = '+h.W+' J 을 해 주기 때문이다. 내보내는 열 '+
+        '<span class="fig">Q</span><sub>H</sub> = <span class="fig">Q</span><sub>L</sub> + <span class="fig">W</span> = '+
+        (QL+h.W)+' J 이 더 커져서 Δ<span class="fig">S</span> = '+friRate.toFixed(3)+' J/K > 0 이 된다.'
+      : '<b>(나)</b> 일 <span class="fig">W</span> = '+h.W+' J 만으로는 저온에서 고온으로 열을 옮길 수 <b>없다</b>. '+
+        'Δ<span class="fig">S</span> = −'+QL+'/'+Tc.toFixed(1)+' + '+(QL+h.W)+'/'+Th.toFixed(1)+' = '+friRate.toFixed(3)+
+        ' J/K 로 <b>0보다 작아</b> 열역학 제2법칙에 어긋나기 때문이다. 최소 '+(QL*(Th-Tc)/Tc).toFixed(0)+' J 의 일이 필요하다.')
+    : '<b>(나)</b> 열은 항상 <b>고온에서 저온으로만</b> 저절로 이동하여 두 물체가 <b>열평형</b>에 이른다. '+
+      '고온 물체가 잃은 열과 저온 물체가 얻은 열은 같으므로 에너지는 보존되지만(제1법칙), '+
+      '엔트로피는 Δ<span class="fig">S</span> = −<span class="fig">Q</span>/<span class="fig">T</span><sub>H</sub>'+
+      ' + <span class="fig">Q</span>/<span class="fig">T</span><sub>L</sub> > 0 만큼 <b>증가</b>한다(제2법칙). — 그림 Ⅱ-22';
+}
+
+/* ══════════════════════════════════════════════════════════
+   렌더 · 애니메이션
+   ══════════════════════════════════════════════════════════ */
+function render(){
+  $('panA').style.display = st.mode==='a'?'':'none';
+  $('panB').style.display = st.mode==='b'?'':'none';
+  if(st.mode==='a') renderA(); else renderB();
+}
+let last=0;
+function loop(ts){
+  if(!st.playing){ last=0; return; }
+  if(!last) last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){ requestAnimationFrame(loop); return; }   /* 0으로 나누기 방지 */
+  if(st.mode==='a') stepGas(dt);
+  else stepHeat(dt*(st.h.fast?3:1));
+  render();
+  if(st.playing) requestAnimationFrame(loop);
+}
+function go(){ if(!st.playing){ st.playing=true; last=0; requestAnimationFrame(loop); } }
+function halt(){ st.playing=false; last=0; }
+
+/* ══════════════════════════════════════════════════════════
+   이벤트
+   ══════════════════════════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); halt(); st.mode=t.dataset.mode; render();
+  };
+});
+
+$('sN').oninput=e=>{ st.g.N=+e.target.value; halt(); st.g.trials=0; st.g.hits=0; initGas(); render(); };
+$('sSp').oninput=e=>{ st.g.sp=+e.target.value; render(); };
+$('cGraph').onchange=e=>{ st.g.showGraph=e.target.checked; render(); };
+$('cHalf').onchange =e=>{ st.g.showHalf =e.target.checked; render(); };
+$('cTrail').onchange=e=>{ st.g.showTrail=e.target.checked;
+  if(!e.target.checked) st.g.mols.forEach(m=>m.tr=[]); render(); };
+$('aPlay').onclick=()=>{
+  const g=st.g;
+  if(!g.open){ g.open=true; g.hist=[{t:0,n:nA()}]; go(); }
+  else if(st.playing) halt(); else go();
+  render();
+};
+$('aReset').onclick=()=>{ halt(); st.g.trials=0; st.g.hits=0; initGas(); render(); };
+$('aTrial').onclick=()=>{
+  const g=st.g; let hit=0;
+  for(let t=0;t<1000;t++){
+    let all=true;
+    for(let i=0;i<g.N;i++) if(Math.random()<0.5){ all=false; break; }
+    if(all) hit++;
+  }
+  g.trials+=1000; g.hits+=hit; render();
+};
+document.querySelectorAll('.preset[data-p]').forEach(b=>{
+  b.onclick=()=>{ st.g.N=+b.dataset.p; $('sN').value=st.g.N;
+    halt(); st.g.trials=0; st.g.hits=0; initGas(); render(); };
+});
+
+document.querySelectorAll('#segH .segbtn').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#segH .segbtn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); halt(); st.h.mode=b.dataset.h; resetHeat(); render();
+  };
+});
+$('sTA').oninput=e=>{ st.h.TA0=+e.target.value; halt(); resetHeat(); render(); };
+$('sTB').oninput=e=>{ st.h.TB0=+e.target.value; halt(); resetHeat(); render(); };
+$('sW').oninput =e=>{ st.h.W=+e.target.value; halt(); resetHeat(); render(); };
+$('cTG').onchange  =e=>{ st.h.showG=e.target.checked; render(); };
+$('cVib').onchange =e=>{ st.h.showVib=e.target.checked; render(); };
+$('cFast').onchange=e=>{ st.h.fast=e.target.checked; render(); };
+$('bPlay').onclick=()=>{
+  if(st.playing){ halt(); render(); return; }
+  if(st.h.done) resetHeat();
+  go(); render();
+};
+$('bReset').onclick=()=>{ halt(); resetHeat(); render(); };
+document.querySelectorAll('.preset[data-q]').forEach(b=>{
+  b.onclick=()=>{
+    const p=b.dataset.q.split(',');
+    st.h.mode=p[0]; st.h.TA0=+p[1]; st.h.TB0=+p[2]; st.h.W=+p[3];
+    $('sTA').value=st.h.TA0; $('sTB').value=st.h.TB0; $('sW').value=st.h.W;
+    document.querySelectorAll('#segH .segbtn').forEach(x=>x.classList.toggle('on',x.dataset.h===st.h.mode));
+    halt(); resetHeat();
+    st.mode='b';
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.mode==='b'));
+    render();
+  };
+});
+
+initGas();
+resetHeat();
+render();
+</script>
+</body>
+</html>

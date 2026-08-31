@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보어 원자 모형과 수소 스펙트럼</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  #stage{display:block;width:100%;height:auto;background:#fff;cursor:default}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:18px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent)}
+  .lvlgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}
+  .lvl{appearance:none;border:1px solid var(--line);background:#fff;border-radius:8px;
+    padding:9px 0;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;color:#5f574a}
+  .lvl:hover{background:#f7f2e6}
+  .lvl.cur{background:#fff5f0;border-color:#e8a58c;color:var(--accent)}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>보어 원자 모형과 수소 스펙트럼</h1>
+    <p>전자는 특정한 궤도(에너지 준위)에만 있을 수 있고, 궤도를 옮길 때만 빛을 흡수·방출한다.
+       <span class="tag">물리학 Ⅲ-2 · 148~153쪽 연계</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <svg id="stage" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>전자를 보낼 준위 고르기</h2>
+      <div class="lvlgrid" id="lvls"></div>
+      <div class="live" id="live"></div>
+
+      <h2>전이 계산</h2>
+      <div class="calc" id="calc"></div>
+
+      <div class="btnrow">
+        <button class="b" id="reset">↺ 초기화 (스펙트럼 지우기)</button>
+      </div>
+
+      <h2>발머 계열 모아 보기</h2>
+      <div class="presets">
+        <button class="preset" data-t="3,2"><b>n=3 → 2</b> · 빨간색 (656 nm)</button>
+        <button class="preset" data-t="4,2"><b>n=4 → 2</b> · 청록색 (486 nm)</button>
+        <button class="preset" data-t="5,2"><b>n=5 → 2</b> · 파란색 (434 nm)</button>
+        <button class="preset" data-t="6,2"><b>n=6 → 2</b> · 보라색 (410 nm)</button>
+        <button class="preset" data-t="2,1"><b>n=2 → 1</b> · 라이먼 계열 (자외선)</button>
+        <button class="preset" data-t="4,3"><b>n=4 → 3</b> · 파셴 계열 (적외선)</button>
+      </div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        수소 기체에서 나오는 빛의 스펙트럼이 연속적이지 않고 <b>몇 개의 선</b>으로만 나타나는 까닭은?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">전자가 가질 수 있는 에너지가 <b>양자화</b>되어 있기 때문이다.
+          전자는 특정 에너지 준위 사이에서만 전이할 수 있으므로, 방출되는 광자의 에너지도
+          준위 차이에 해당하는 <b>특정한 값들만</b> 가능하다. 에너지가 정해지면 파장도 정해지므로
+          특정 파장의 선만 나타난다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        n=3 → 2 전이와 n=2 → 1 전이 중 방출되는 빛의 파장이 짧은 것은?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>n=2 → 1</b> 이다. 에너지 차이가 클수록(ΔE: 1.9 eV vs 10.2 eV)
+          광자의 에너지가 크고 파장은 짧다(λ = 1240/ΔE nm).
+          n=2→1은 122 nm 자외선, n=3→2는 656 nm 빨간빛이다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        전자가 n=2에서 n=4로 올라가려면 아무 빛이나 흡수하면 될까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">안 된다. 두 준위의 에너지 차이와 <b>정확히 같은 에너지</b>(2.55 eV, 486 nm)의
+          광자만 흡수할 수 있다. 그래서 흡수 스펙트럼에도 방출 스펙트럼과
+          같은 위치에 검은 선이 나타난다.</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        에너지 준위 사다리에서 위로 갈수록 준위 사이의 간격이 좁아지는 까닭은?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">수소 원자의 에너지 준위는 <span class="sym">E</span><sub>n</sub> = −13.6/<span class="sym">n</span>² eV 로,
+          <span class="sym">n</span>이 커질수록 0에 가까워지며 간격이 급격히 줄어든다.
+          <span class="sym">n</span>이 무한대에 가까워지면 전자는 원자에서 벗어난다(이온화).</div>
+      </details>
+    </div>
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        별빛의 스펙트럼을 분석하면 별을 이루는 원소를 알 수 있는 까닭을 설명해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">원소마다 에너지 준위 구조가 달라 <b>고유한 선 스펙트럼</b>을 가진다.
+          마치 지문처럼, 별빛 스펙트럼에 나타난 선의 위치를 원소별 스펙트럼과 비교하면
+          별에 어떤 원소가 있는지 알아낼 수 있다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">보어 원자 모형과 수소 스펙트럼 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>x.toFixed(d);
+
+const AT={x:270,y:235};
+const En=n=>-13.6/(n*n);
+const rOf=n=>30+n*26;
+
+const st={n:2, ang:0, anim:null, photon:null, lines:[], phase:'idle'};
+/* anim: {from,to,t}  photon: {type:'emit'|'abs', lam, t, ni,nf} */
+
+function lamColor(l,b=1){
+  if(l<380) return `rgb(${Math.round(170*b)},${Math.round(110*b)},${Math.round(230*b)})`;
+  if(l>700) return `rgb(${Math.round(150*b)},${Math.round(40*b)},${Math.round(40*b)})`;
+  let r,g,bl;
+  if(l<440){r=-(l-440)/60;g=0;bl=1;}
+  else if(l<490){r=0;g=(l-440)/50;bl=1;}
+  else if(l<510){r=0;g=1;bl=-(l-510)/20;}
+  else if(l<580){r=(l-510)/70;g=1;bl=0;}
+  else if(l<645){r=1;g=-(l-645)/65;bl=0;}
+  else {r=1;g=0;bl=0;}
+  return `rgb(${Math.round(r*255*b)},${Math.round(g*255*b)},${Math.round(bl*255*b)})`;
+}
+function transInfo(ni,nf){
+  const dE=Math.abs(En(ni)-En(nf));
+  const lam=1240/dE;
+  const emit=ni>nf;
+  const series= Math.min(ni,nf)===1?'라이먼 계열':Math.min(ni,nf)===2?'발머 계열':'파셴 계열';
+  const region= lam<380?'자외선':lam>700?'적외선':'가시광선';
+  return {dE,lam,emit,series,region};
+}
+
+function photonWave(x,y,ang,col,dashed){
+  let d='M 0 0';
+  for(let i=1;i<=26;i++) d+=` L ${i*2.4} ${Math.sin(i*0.85)*5}`;
+  return `<g transform="translate(${x},${y}) rotate(${ang})">
+    <path d="${d}" fill="none" stroke="${col}" stroke-width="3" ${dashed?'stroke-dasharray="5 4"':''}/>
+    <path d="M 60 -7 L 76 0 L 60 7 Z" fill="${col}"/></g>`;
+}
+
+function render(){
+  let out='';
+  /* ── 원자 모형 ── */
+  for(let n=1;n<=6;n++){
+    const r=rOf(n);
+    out+=`<circle cx="${AT.x}" cy="${AT.y}" r="${r}" fill="none"
+      stroke="${n===st.n?'#5b8fd9':'#c4d6ee'}" stroke-width="${n===st.n?3:1.8}" data-orbit="${n}" style="cursor:pointer"/>
+     <text x="${AT.x}" y="${AT.y-r-5}" text-anchor="middle" font-size="11.5" fill="#8a7c68"
+       paint-order="stroke" stroke="#fff" stroke-width="3.5"
+       font-family="Times New Roman,serif" font-style="italic">n<tspan
+       font-style="normal" font-family="Pretendard,sans-serif">=${n}</tspan></text>`;
+  }
+  /* 핵 */
+  out+=`<circle cx="${AT.x}" cy="${AT.y}" r="14" fill="#e0655a" stroke="#a52a1e" stroke-width="3"/>
+   <line x1="${AT.x-6}" y1="${AT.y}" x2="${AT.x+6}" y2="${AT.y}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+   <line x1="${AT.x}" y1="${AT.y-6}" x2="${AT.x}" y2="${AT.y+6}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+  /* 전자 */
+  let rNow=rOf(st.n);
+  if(st.anim){
+    const k=Math.min(1,st.anim.t/0.55);
+    const e=k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    rNow=rOf(st.anim.from)+(rOf(st.anim.to)-rOf(st.anim.from))*e;
+  }
+  const ex=AT.x+rNow*Math.cos(st.ang), ey=AT.y+rNow*Math.sin(st.ang);
+  out+=`<circle cx="${ex}" cy="${ey}" r="9" fill="#5b8fd9" stroke="#1c4c96" stroke-width="2.4"/>
+   <text x="${ex}" y="${ey+4}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">e⁻</text>`;
+  out+=`<text x="${AT.x}" y="${AT.y-rOf(6)-16}" text-anchor="middle" font-size="14" font-weight="700" fill="#5f574a">수소 원자 (궤도를 클릭해도 전이!)</text>`;
+
+  /* 광자 */
+  if(st.photon){
+    const p=st.photon;
+    const col=lamColor(p.lam);
+    const dashed=p.lam<380||p.lam>700;
+    const dist=p.t*260;
+    if(p.type==='emit'){
+      out+=photonWave(AT.x+90+dist*0.9, AT.y-130-dist*0.55, -28, col, dashed);
+    }else{
+      const d0=260-dist;
+      out+=photonWave(AT.x+90+d0*0.9-60, AT.y-130-d0*0.55+30, 152, col, dashed);
+    }
+  }
+
+  /* ── 에너지 준위 사다리 ── */
+  const LX0=600,LX1=930;
+  const Ey=E=>90+ (E/-13.6)*300;   /* E=0 → y=90, E=-13.6 → y=390 */
+  out+=`<rect x="${LX0-40}" y="40" width="${LX1-LX0+80}" height="392" rx="12" fill="#fbf8f1" stroke="#e0d6c2"/>
+   <text x="${LX0-20}" y="68" font-size="14" font-weight="800" fill="#5f574a">에너지 준위</text>
+   <line x1="${LX0}" y1="${Ey(0)}" x2="${LX1}" y2="${Ey(0)}" stroke="#cfc4ae" stroke-dasharray="4 4"/>
+   <text x="${LX1+4}" y="${Ey(0)+4}" font-size="11" fill="#a89b86">0 eV (이온화)</text>`;
+  for(let n=1;n<=6;n++){
+    const y=Ey(En(n));
+    out+=`<line x1="${LX0}" y1="${y}" x2="${LX1}" y2="${y}"
+      stroke="${n===st.n?'#b83c17':'#8b8071'}" stroke-width="${n===st.n?3.4:2}" data-lvl="${n}" style="cursor:pointer"/>`;
+    /* n이 커질수록 준위 간격이 급격히 좁아진다 → 1~3만 따로 쓰고 4~6은 묶어 표시 */
+    if(n<=3){
+      out+=`<text x="${LX0-8}" y="${y+4}" text-anchor="end" font-size="12.5" font-weight="700" fill="#5f574a"
+        font-family="Times New Roman,serif" font-style="italic">n<tspan font-style="normal" font-family="Pretendard,sans-serif">=${n}</tspan></text>
+       <text x="${LX1+4}" y="${y+4}" font-size="11" fill="#8a7c68">${fmt(En(n),1)} eV</text>`;
+    }
+  }
+  {
+    const y4=Ey(En(4)), y6=Ey(En(6));
+    out+=`<path d="M ${LX0-10} ${y6-3} L ${LX0-16} ${y6-3} L ${LX0-16} ${y4+3} L ${LX0-10} ${y4+3}"
+       fill="none" stroke="#8b8071" stroke-width="1.4"/>
+     <text x="${LX0-22}" y="${(y4+y6)/2+4}" text-anchor="end" font-size="12" font-weight="700" fill="#5f574a"
+       font-family="Times New Roman,serif" font-style="italic">n<tspan font-style="normal" font-family="Pretendard,sans-serif">=4,5,6</tspan></text>
+     <text x="${LX1+4}" y="${(y4+y6)/2+4}" font-size="10.5" fill="#8a7c68">−0.85 ~ −0.38 eV</text>
+     <text x="${(LX0+LX1)/2}" y="${y6-14}" text-anchor="middle" font-size="11" fill="#a89b86">위로 갈수록 준위 간격이 좁아진다</text>`;
+  }
+  /* 전자 위치 표시 */
+  {
+    let yE;
+    if(st.anim){
+      const k=Math.min(1,st.anim.t/0.55);
+      const e=k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      yE=Ey(En(st.anim.from))+(Ey(En(st.anim.to))-Ey(En(st.anim.from)))*e;
+    }else yE=Ey(En(st.n));
+    out+=`<circle cx="${(LX0+LX1)/2}" cy="${yE}" r="8" fill="#5b8fd9" stroke="#1c4c96" stroke-width="2.2"/>`;
+  }
+  /* 마지막 전이 화살표 */
+  if(st.lastT){
+    const {ni,nf}=st.lastT;
+    const info=transInfo(ni,nf);
+    const x=(LX0+LX1)/2+70;
+    const y1=Ey(En(ni)), y2=Ey(En(nf));
+    const col=lamColor(info.lam);
+    out+=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2+(y2>y1?-10:10)}" stroke="${col}" stroke-width="3.4"/>
+     <path d="M ${x-7} ${y2+(y2>y1?-12:12)} L ${x} ${y2} L ${x+7} ${y2+(y2>y1?-12:12)} Z" fill="${col}"/>
+     <text x="${x+12}" y="${(y1+y2)/2+4}" font-size="12" font-weight="700" fill="#5f574a">${info.emit?'방출':'흡수'} ${fmt(info.lam,0)} nm</text>`;
+  }
+
+  /* ── 스펙트럼 띠 ── */
+  const SX0=110,SX1=890,SY=470,SH=34;
+  const XL=l=>SX0+(l-380)/(700-380)*(SX1-SX0);
+  out+=`<text x="${SX0-10}" y="${SY-12}" font-size="13.5" font-weight="800" fill="#5f574a">관찰된 방출 스펙트럼</text>
+   <rect x="${SX0}" y="${SY}" width="${SX1-SX0}" height="${SH}" fill="#161616" stroke="${OUT}" stroke-width="2.5"/>`;
+  for(const l of st.lines){
+    if(l>=380&&l<=700)
+      out+=`<rect x="${XL(l)-1.6}" y="${SY}" width="3.2" height="${SH}" fill="${lamColor(l)}"/>`;
+  }
+  const hasUV=st.lines.some(l=>l<380), hasIR=st.lines.some(l=>l>700);
+  out+=`<text x="${SX0-8}" y="${SY+SH/2+5}" text-anchor="end" font-size="12" fill="${hasUV?'#8a5fc0':'#c9bda6'}" font-weight="700">◀ 자외선${hasUV?' ●':''}</text>
+   <text x="${SX1+8}" y="${SY+SH/2+5}" font-size="12" fill="${hasIR?'#a34433':'#c9bda6'}" font-weight="700">적외선 ▶${hasIR?' ●':''}</text>`;
+  for(const l of [400,500,600,700])
+    out+=`<text x="${XL(l)}" y="${SY+SH+16}" text-anchor="middle" font-size="10.5" fill="#8a7c68">${l} nm</text>`;
+
+  stage.innerHTML=out;
+
+  /* 준위 버튼 */
+  document.querySelectorAll('#lvls .lvl').forEach(b=>
+    b.classList.toggle('cur',+b.dataset.n===st.n));
+
+  /* 계산/캡션 */
+  if(st.lastT){
+    const {ni,nf}=st.lastT;
+    const info=transInfo(ni,nf);
+    $('calc').innerHTML=`
+      <div class="eq">Δ<span class="sym">E</span> = |<span class="sym">E</span><sub>${ni}</sub>−<span class="sym">E</span><sub>${nf}</sub>| = ${fmt(info.dE,2)} eV</div>
+      <div class="st">n=${ni} → n=${nf} : 광자를 <b>${info.emit?'방출':'흡수'}</b><br>
+      파장 λ = 1240/ΔE = <b>${fmt(info.lam,0)} nm</b> (${info.region})<br>${info.series}</div>`;
+  }else{
+    $('calc').innerHTML=`<div class="st">준위 버튼(또는 궤도·사다리)을 눌러<br>전자를 전이시켜 보자.</div>`;
+  }
+  $('live').innerHTML=`현재 전자는 <b>n = ${st.n}</b> 준위에 있다.
+    ${st.n===1?'(바닥상태)':'(들뜬상태)'}`;
+  $('caption').innerHTML=`전자가 에너지가 <b>높은 준위에서 낮은 준위로</b> 떨어질 때 두 준위의 차이에 해당하는
+    광자를 <b>방출</b>하고, 반대로 올라갈 때는 같은 에너지의 광자를 <b>흡수</b>한다.
+    아래 스펙트럼에 <b>선</b>이 쌓이는 것을 확인해 보자 — 수소의 선 스펙트럼!`;
+}
+
+/* ═════ 전이 실행 ═════ */
+function transitionTo(target){
+  if(st.phase!=='idle'||target===st.n)return;
+  const ni=st.n, nf=target;
+  const info=transInfo(ni,nf);
+  st.lastT={ni,nf};
+  if(info.emit){
+    st.phase='jump';
+    st.anim={from:ni,to:nf,t:0};
+    st.pending={type:'emit',lam:info.lam};
+  }else{
+    st.phase='photonIn';
+    st.photon={type:'abs',lam:info.lam,t:0};
+    st.pending={jumpTo:nf, from:ni};
+  }
+}
+
+/* ═════ 루프 ═════ */
+let last=0;
+function loop(ts){
+  if(!last)last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  st.ang+=dt*1.6;
+
+  if(st.phase==='jump'&&st.anim){
+    st.anim.t+=dt;
+    if(st.anim.t>=0.55){
+      st.n=st.anim.to; st.anim=null;
+      if(st.pending&&st.pending.type==='emit'){
+        st.photon={type:'emit',lam:st.pending.lam,t:0};
+        st.lines.push(st.pending.lam);
+        st.phase='photonOut';
+      }else st.phase='idle';
+      st.pending=st.pending&&st.pending.type==='emit'?null:st.pending;
+    }
+  }else if(st.phase==='photonOut'&&st.photon){
+    st.photon.t+=dt;
+    if(st.photon.t>=1){st.photon=null;st.phase='idle';}
+  }else if(st.phase==='photonIn'&&st.photon){
+    st.photon.t+=dt;
+    if(st.photon.t>=1){
+      st.photon=null;
+      st.phase='jump';
+      st.anim={from:st.pending.from,to:st.pending.jumpTo,t:0};
+      st.pending={type:'absDone'};
+    }
+  }
+  render();
+  requestAnimationFrame(loop);
+}
+
+/* ═════ UI ═════ */
+const lvls=$('lvls');
+for(let n=1;n<=6;n++){
+  const b=document.createElement('button');
+  b.className='lvl'; b.dataset.n=n; b.textContent=n;
+  b.onclick=()=>transitionTo(n);
+  lvls.appendChild(b);
+}
+stage.addEventListener('click',ev=>{
+  const t=ev.target;
+  if(t.dataset&&t.dataset.orbit)transitionTo(+t.dataset.orbit);
+  if(t.dataset&&t.dataset.lvl)transitionTo(+t.dataset.lvl);
+});
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    if(st.phase!=='idle')return;
+    const [ni,nf]=b.dataset.t.split(',').map(Number);
+    st.n=ni; transitionTo(nf);
+  };
+});
+$('reset').onclick=()=>{
+  st.n=2;st.anim=null;st.photon=null;st.lines=[];st.lastT=null;st.phase='idle';st.pending=null;
+};
+
+render();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

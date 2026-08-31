@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>역학적 평형과 구조물의 안정성</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>역학적 평형과 구조물의 안정성</h1>
+    <p>힘의 평형과 돌림힘의 평형을 동시에 만족해야 물체는 정지 상태를 유지한다.
+       <span class="tag">물리학 19~21쪽</span><span class="tag">선반은 변형 없는 강체</span><span class="tag">실은 연직 방향</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="a">(가) 선반의 평형</button>
+        <button class="tab" data-mode="b">(나) 구조물의 안정성 — 무게 중심</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+
+      <div id="panelA">
+        <h2>조작 — 선반 위의 물체</h2>
+        <div class="ctl">
+          <div class="top"><span>물체의 무게 <span class="sym">W</span></span>
+            <span class="val" id="vW">120 N</span></div>
+          <input type="range" id="sW" min="0" max="300" step="10" value="120">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>받침대로부터의 거리 <span class="sym">x</span></span>
+            <span class="val" id="vX">2.0 m</span></div>
+          <input type="range" id="sX" min="0" max="3" step="0.05" value="2">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>선반 자체의 무게 <span class="sym">W</span><sub>선반</sub></span>
+            <span class="val" id="vWs">0 N</span></div>
+          <input type="range" id="sWs" min="0" max="100" step="10" value="0">
+        </div>
+
+        <h2>계산</h2>
+        <div class="calc" id="calcA1"></div>
+        <div class="calc" id="calcA2"></div>
+
+        <div class="btnrow">
+          <button class="b pri" id="playA">▶ 물체 옮겨 보기</button>
+          <button class="b" id="resetA">↺ 처음으로</button>
+        </div>
+        <div class="live" id="liveA"></div>
+
+        <label class="chk"><input type="checkbox" id="cHide"> 힘의 크기(수치) 가리기 — 먼저 예상하기</label>
+        <label class="chk"><input type="checkbox" id="cBars" checked> 돌림힘 막대 비교 보기</label>
+        <label class="chk"><input type="checkbox" id="cDim" checked> 치수선 보기</label>
+
+        <h2>상황 불러오기</h2>
+        <div class="presets" id="presetsA">
+          <button class="preset" data-pa="120,2,0">교과서 그림 <b>Ⅰ-10</b> · 120 N, 2 m</button>
+          <button class="preset" data-pa="120,3,0">물체가 <b>실 바로 아래</b> · x = 3 m</button>
+          <button class="preset" data-pa="120,0,0">물체가 <b>받침대 바로 위</b> · x = 0 m</button>
+          <button class="preset" data-pa="120,1.5,60">선반 무게 <b>60 N</b> 포함 · x = 1.5 m</button>
+          <button class="preset" data-pa="300,2.4,40">무거운 물체 <b>300 N</b> · x = 2.4 m</button>
+        </div>
+      </div>
+
+      <div id="panelB" style="display:none">
+        <h2>조작 — 건물 모형</h2>
+        <div class="ctl">
+          <div class="top"><span>기울인 각도 <span class="sym">θ</span></span>
+            <span class="val" id="vTh">12.0°</span></div>
+          <input type="range" id="sTh" min="0" max="70" step="0.5" value="12">
+        </div>
+        <div class="ctl">
+          <div class="top"><span>블록의 폭 <span class="sym">w</span></span>
+            <span class="val" id="vBw">1.00 m</span></div>
+          <input type="range" id="sBw" min="0.4" max="2" step="0.05" value="1">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>블록의 높이 <span class="sym">h</span></span>
+            <span class="val" id="vBh">3.0 m</span></div>
+          <input type="range" id="sBh" min="1" max="6" step="0.1" value="3">
+        </div>
+        <div class="ctl m">
+          <div class="top"><span>무게 중심 높이 <span class="sym">h</span><sub>G</sub></span>
+            <span class="val" id="vCg">1.50 m</span></div>
+          <input type="range" id="sCg" min="10" max="90" step="5" value="50">
+        </div>
+
+        <h2>계산</h2>
+        <div class="calc" id="calcB1"></div>
+        <div class="calc" id="calcB2"></div>
+
+        <div class="btnrow">
+          <button class="b pri" id="playB">▶ 손을 떼어 보기</button>
+          <button class="b" id="resetB">↺ 세우기</button>
+        </div>
+        <div class="live" id="liveB"></div>
+
+        <label class="chk"><input type="checkbox" id="cVert" checked> 무게 중심의 연직선 보기</label>
+        <label class="chk"><input type="checkbox" id="cGhost"> 임계 상태(<span class="sym">θ</span><sub>c</sub>) 겹쳐 보기</label>
+
+        <h2>상황 불러오기</h2>
+        <div class="presets" id="presetsB">
+          <button class="preset" data-pb="15,1.8,1.2,45">넓고 낮은 구조물 · <b>안정</b></button>
+          <button class="preset" data-pb="15,0.6,3.6,50">좁고 높은 구조물 · <b>불안정</b></button>
+          <button class="preset" data-pb="4,1.55,5.7,50">피사의 <b>사탑</b> (실제 비율)</button>
+          <button class="preset" data-pb="30,1.2,2.4,15">오뚝이처럼 <b>무게 중심이 낮은</b> 구조물</button>
+          <button class="preset" id="toCrit">지금 모양의 <b>임계각</b>에 맞추기</button>
+        </div>
+      </div>
+
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        (가) 탭에서 <span class="sym">W</span> = 120 N, <span class="sym">x</span> = 2 m,
+        선반 무게 0 N 으로 맞추고 <span class="sym">F</span><sub>P</sub>, <span class="sym">F</span><sub>Q</sub>를
+        직접 계산한 뒤 «가리기»를 해제해 확인해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">P점을 회전축으로 잡으면 <span class="sym">F</span><sub>P</sub>의 돌림힘은 0이므로
+          <b>2 m × 120 N = 3 m × <span class="sym">F</span><sub>Q</sub></b> 에서
+          <span class="sym">F</span><sub>Q</sub> = 240 ÷ 3 = <b>80 N</b> 이다.
+          힘의 평형 <span class="sym">F</span><sub>P</sub> + <span class="sym">F</span><sub>Q</sub> − 120 N = 0 에서
+          <span class="sym">F</span><sub>P</sub> = 120 − 80 = <b>40 N</b> 이다.
+          받침대는 40 N, 실은 80 N 을 견딜 수 있어야 한다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        선반 자체의 무게를 60 N 으로 올리고 물체(120 N)를 <span class="sym">x</span> = 1.5 m 에 두면
+        두 힘은 어떻게 되는가? 그 값이 되는 까닭을 설명해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">선반의 무게는 <b>선반의 중앙(1.5 m)</b>에 작용한다. 물체도 1.5 m 에 있으므로
+          P점 기준 시계 방향 돌림힘은 120 × 1.5 + 60 × 1.5 = 270 N·m 이고,
+          <span class="sym">F</span><sub>Q</sub> = 270 ÷ 3 = <b>90 N</b>,
+          <span class="sym">F</span><sub>P</sub> = (120 + 60) − 90 = <b>90 N</b> 이다.
+          무게가 <b>정확히 한가운데</b>에 모여 있으므로 받침대와 실이 힘을 <b>똑같이 나누어</b> 받는다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        «물체를 실 쪽으로 옮기면 실이 받는 힘이 커지니까, 선반이 더 힘들어져서
+        <b>받침대가 받는 힘도 함께 커진다</b>»고 생각하기 쉽다. 정말 그럴까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>아니다. 받침대가 받는 힘은 오히려 줄어든다.</b>
+          힘의 평형에 따라 <span class="sym">F</span><sub>P</sub> + <span class="sym">F</span><sub>Q</sub> 는
+          언제나 <b>전체 무게와 같은 값으로 일정</b>하다. 즉 한쪽이 커진 만큼 다른 쪽은 정확히 그만큼 작아진다.
+          선반 무게가 0일 때 <span class="sym">x</span>를 1 m → 2 m → 3 m 로 옮기면
+          <span class="sym">F</span><sub>Q</sub> 는 40 → 80 → 120 N 으로 커지지만
+          <span class="sym">F</span><sub>P</sub> 는 80 → 40 → 0 N 으로 줄어들어 합은 늘 120 N 이다.
+          «물체가 실 바로 아래(<span class="sym">x</span> = 3 m)»로 가면 받침대는 <b>선반 자체의 무게만</b> 받는다.
+          돌림힘이 바뀌는 것은 <b>힘의 분배</b>이지 <b>힘의 총량</b>이 아니다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        (나) 탭에서 «넓고 낮은 구조물»과 «좁고 높은 구조물»의 임계각을 비교해 보자.
+        가구를 벽에 고정하거나 선풍기 받침을 넓게 만드는 까닭은 무엇인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">임계각은 tan<span class="sym">θ</span><sub>c</sub> = (<span class="sym">w</span>/2) / <span class="sym">h</span><sub>G</sub> 로 정해진다.
+          폭 1.8 m·무게 중심 0.54 m 인 구조물은 <span class="sym">θ</span><sub>c</sub> ≈ <b>59°</b> 나 되지만,
+          폭 0.6 m·무게 중심 1.8 m 인 구조물은 <span class="sym">θ</span><sub>c</sub> ≈ <b>9.5°</b> 밖에 되지 않는다.
+          <b>바닥면이 넓을수록, 무게 중심이 낮을수록</b> 무게 중심에서 내린 연직선이 받침점을 넘어가기 어려워 안정하다.
+          그래서 받침을 넓히고 무거운 물건을 아래 칸에 넣으며, 키 큰 가구는 벽에 고정한다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        피사의 사탑은 약 4° 기울어져 있는데도 왜 아직 넘어지지 않을까?
+        프리셋으로 불러와 확인하고, 사탑이 넘어지려면 몇 도까지 기울어야 하는지 말해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">사탑은 지름 약 15.5 m, 높이 약 57 m 이므로 프리셋(폭 1.55, 높이 5.7 의 같은 비율)에서
+          <span class="sym">h</span><sub>G</sub> = 2.85 m, tan<span class="sym">θ</span><sub>c</sub> = 0.775 / 2.85 = 0.272 →
+          <span class="sym">θ</span><sub>c</sub> ≈ <b>15.2°</b> 이다.
+          현재 기울기 4° 는 임계각보다 훨씬 작아 무게 중심의 연직선이 여전히 <b>바닥면 안쪽</b>에 있고,
+          중력에 의한 돌림힘이 탑을 <b>제자리로 되돌리는 방향</b>으로 작용한다.
+          다만 지반이 계속 내려앉아 기울기가 15°를 넘어서면 그 순간부터 돌림힘의 방향이 뒤집혀 쓰러진다.
+          (실제 탑은 무게 중심이 아래쪽에 더 몰려 있어 임계각이 이보다 조금 더 크다.)</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">역학적 평형과 구조물의 안정성 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+/* ══════════════ 공통 도구 ══════════════ */
+const OUT='#463a2b';
+const C_UP='#2f6fd0', C_UPD='#1c4c96';       /* 위로 작용하는 지지력 — 파랑 */
+const C_DN='#d93a2b', C_DND='#a52a1e';       /* 아래로 작용하는 무게 — 빨강 */
+const C_DN2='#e8896a', C_DN2D='#b0533a';     /* 선반 자체의 무게 — 옅은 빨강 */
+const C_OK='#1d7a50', C_NG='#b0271d';
+const G=9.8, BLOCK_W=100;                     /* (나) 블록의 무게 100 N */
+
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>{const v=(+x).toFixed(d);return v==='-0.0'?'0.0':v;};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* 임의 각도 화살표 (angleDeg: SVG 기준, 0=오른쪽, 90=아래, -90=위) */
+function arrowA(x,y,len,angleDeg,color,dark,th,hl,hw){
+  th=th||12; hl=hl||20; hw=hw||25;
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+/* 화살촉만 — (x,y)가 끝점, angDeg 가 진행 방향 */
+function head(x,y,angDeg,size,color){
+  const r=angDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r), px=-uy, py=ux;
+  const bx=x-ux*size, by=y-uy*size, s=size*0.5;
+  return `<path d="M ${x.toFixed(1)} ${y.toFixed(1)}
+    L ${(bx+px*s).toFixed(1)} ${(by+py*s).toFixed(1)}
+    L ${(bx-px*s).toFixed(1)} ${(by-py*s).toFixed(1)} Z" fill="${color}"/>`;
+}
+/* 한글·수치 라벨 (흰 테두리로 배경과 분리) */
+function tag(x,y,txt,color,anchor,size){
+  return `<text x="${x}" y="${y}" fill="${color}" text-anchor="${anchor||'start'}"
+    font-family="Pretendard, Malgun Gothic, sans-serif" font-size="${size||16}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round">${txt}</text>`;
+}
+/* 물리 기호 + 수치 라벨 */
+function forceTag(x,y,sym,sub,val,color,anchor){
+  let t=`<tspan font-style="italic">${sym}</tspan>`;
+  if(sub) t+=`<tspan font-size="13" dy="5" font-style="normal"
+     font-family="Pretendard, Malgun Gothic, sans-serif">${sub}</tspan>`;
+  if(val) t+=`<tspan font-size="17" dy="${sub?-5:0}"
+     font-family="Pretendard, Malgun Gothic, sans-serif"> = ${val}</tspan>`;
+  return `<text x="${x}" y="${y}" fill="${color}" text-anchor="${anchor||'start'}"
+    font-family="Times New Roman, serif" font-size="22" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4.5" stroke-linejoin="round">${t}</text>`;
+}
+/* 무게 중심 기호 (마주 보는 두 사분면을 칠한 원) */
+function cgMark(x,y,r){
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${OUT}" stroke-width="2.4"/>
+    <path d="M ${x} ${y} L ${x} ${y-r} A ${r} ${r} 0 0 1 ${x+r} ${y} Z" fill="${OUT}"/>
+    <path d="M ${x} ${y} L ${x} ${y+r} A ${r} ${r} 0 0 1 ${x-r} ${y} Z" fill="${OUT}"/>`;
+}
+/* 빗금 (아래쪽 / 위쪽) */
+function hatchDown(x0,x1,y,len,step){
+  let o=''; for(let x=x0;x<=x1;x+=step)
+    o+=`<line x1="${x}" y1="${y}" x2="${x-len}" y2="${y+len}" stroke="#b8ac95" stroke-width="2.4" stroke-linecap="round"/>`;
+  return o;
+}
+function hatchUp(x0,x1,y,len,step){
+  let o=''; for(let x=x0;x<=x1;x+=step)
+    o+=`<line x1="${x}" y1="${y}" x2="${x-len}" y2="${y-len}" stroke="#b8ac95" stroke-width="2.4" stroke-linecap="round"/>`;
+  return o;
+}
+/* 가로 치수선 */
+function dimH(x1,x2,y,txt,color){
+  const c=color||'#6b6152';
+  let o=`<line x1="${x1}" y1="${y-9}" x2="${x1}" y2="${y+9}" stroke="${c}" stroke-width="2"/>
+         <line x1="${x2}" y1="${y-9}" x2="${x2}" y2="${y+9}" stroke="${c}" stroke-width="2"/>`;
+  if(Math.abs(x2-x1)>8){
+    o+=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${c}" stroke-width="2"/>`;
+    o+=head(x1,y,180,10,c)+head(x2,y,0,10,c);
+  }
+  o+=tag((x1+x2)/2,y-13,txt,c,'middle',16);
+  return o;
+}
+
+/* ══════════════ 상태 ══════════════ */
+const st={mode:'a',
+  W:120, x:2.0, Ws:0, hide:false, bars:true, dims:true, sweepDir:1,
+  th:12, bw:1.0, bh:3.0, cgr:0.5, om:0, vert:true, ghost:false,
+  playing:false, drag:false};
+
+/* ══════════════ (가) 선반의 평형 ══════════════ */
+const XP=260, XQ=800, LEN=3, PPM=(XQ-XP)/LEN;   /* 180 px = 1 m */
+const SHY=250, SHT=14, SHB=SHY+SHT;              /* 선반 윗면·아랫면 */
+const CY0=26, CY1=56;                            /* 천장 */
+const FK=0.5;                                    /* 1 N = 0.5 px */
+
+/* 힘의 평형 : F_P + F_Q = W + W선반
+   돌림힘 평형(P점 기준) : W·x + W선반·(L/2) = F_Q·L        */
+function forcesA(){
+  const FQ=(st.W*st.x + st.Ws*(LEN/2))/LEN;
+  const FP=(st.W+st.Ws)-FQ;
+  return {FP:FP, FQ:FQ, T1:st.W*st.x, T2:st.Ws*(LEN/2), T3:FQ*LEN};
+}
+
+function renderA(){
+  const f=forcesA();
+  const objX=XP+st.x*PPM, cx=XP+(LEN/2)*PPM;
+  const OW=46, OH=42;
+  let sxs=cx; if(Math.abs(objX-cx)<28) sxs=cx-30;    /* 두 무게 화살표가 겹칠 때만 살짝 비켜 그린다 */
+  let o='';
+
+  /* 천장 */
+  o+=hatchUp(240,922,CY0,14,18);
+  o+=`<rect x="236" y="${CY0}" width="684" height="${CY1-CY0}" fill="#e7e0cf" stroke="${OUT}" stroke-width="3"/>`;
+  o+=tag(910,48,'천장','#6b6152','end',16);
+
+  /* 실 */
+  o+=`<line x1="${XQ}" y1="${CY1}" x2="${XQ}" y2="${SHY}" stroke="#8b8071" stroke-width="3"/>`;
+  o+=tag(XQ+16,160,'실','#6b6152','start',16);
+
+  /* 받침대 */
+  o+=`<path d="M ${XP-16} ${SHB} L ${XP+16} ${SHB} L ${XP+46} ${SHB+76} L ${XP-46} ${SHB+76} Z"
+        fill="#ded6c4" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>`;
+  o+=`<rect x="${XP-58}" y="${SHB+76}" width="116" height="18" fill="#cfc6b2" stroke="${OUT}" stroke-width="3"/>`;
+  o+=hatchDown(XP-56,XP+72,SHB+94,13,16);
+  o+=tag(XP-64,SHB+52,'받침대','#6b6152','end',16);
+  o+=`<line x1="${XP-60}" y1="${SHB+46}" x2="${XP-40}" y2="${SHB+52}" stroke="#a89b86" stroke-width="1.6"/>`;
+
+  /* 치수 보조선 */
+  if(st.dims){
+    const gy=470;
+    o+=`<g stroke="#cfc3aa" stroke-width="1.6" stroke-dasharray="4 5">
+      <line x1="${XP}" y1="${SHB}" x2="${XP}" y2="${gy}"/>
+      <line x1="${XQ}" y1="${SHB}" x2="${XQ}" y2="${gy}"/>
+      <line x1="${objX}" y1="${SHB}" x2="${objX}" y2="${gy-34}"/></g>`;
+  }
+
+  /* 선반 */
+  o+=`<rect x="${XP-8}" y="${SHY}" width="${XQ-XP+16}" height="${SHT}" rx="3"
+        fill="#c98a5a" stroke="${OUT}" stroke-width="3"/>`;
+  o+=tag(206,SHB+10,'선반','#6b6152','end',16);
+  o+=`<line x1="${212}" y1="${SHB+5}" x2="${XP-10}" y2="${SHY+7}" stroke="#a89b86" stroke-width="1.6"/>`;
+  if(st.Ws>0) o+=cgMark(cx,SHY+SHT/2,6);
+
+  /* P·Q 점 */
+  o+=`<circle cx="${XP}" cy="${SHY+SHT/2}" r="5" fill="${OUT}"/>`;
+  o+=`<circle cx="${XQ}" cy="${SHY+SHT/2}" r="5" fill="${OUT}"/>`;
+  o+=forceTag(XP-18,SHY-8,'P','','',OUT,'end');
+  o+=forceTag(XQ+16,SHB+22,'Q','','',OUT,'start');
+
+  /* 물체 */
+  o+=`<rect x="${objX-OW/2}" y="${SHY-OH}" width="${OW}" height="${OH}" rx="4"
+        fill="#e9d6ae" stroke="${OUT}" stroke-width="3"/>`;
+  o+=`<line x1="${objX-OW/2+5}" y1="${SHY-OH+13}" x2="${objX+OW/2-5}" y2="${SHY-OH+13}"
+        stroke="#b99a68" stroke-width="2.5"/>`;
+
+  /* 위로 작용하는 두 힘 — 물체 위에 그려 언제나 온전히 보이게 한다 */
+  o+=arrowA(XP,SHY,f.FP*FK,-90,C_UP,C_UPD,13,22,28);
+  o+=arrowA(XQ,SHY,f.FQ*FK,-90,C_UP,C_UPD,13,22,28);
+
+  /* 아래로 작용하는 무게 */
+  if(st.Ws>0){
+    if(sxs!==cx) o+=`<line x1="${cx}" y1="${SHB+3}" x2="${sxs}" y2="${SHB+3}"
+        stroke="#b0533a" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+    o+=arrowA(sxs,SHB,st.Ws*FK,90,C_DN2,C_DN2D,11,18,24);
+    o+=forceTag(sxs-14,SHB+st.Ws*FK+6,'W','선반',fmt(st.Ws,0)+' N',C_DN2D,'end');
+  }
+  o+=arrowA(objX,SHB,st.W*FK,90,C_DN,C_DND,13,22,28);
+  if(st.W>0.5) o+=forceTag(objX+16,SHB+st.W*FK+6,'W','',fmt(st.W,0)+' N',C_DND,'start');
+  else o+=forceTag(objX+16,SHB+22,'W','','0 N',C_DND,'start');
+
+  /* 지지력 라벨 */
+  const tipP=SHY-f.FP*FK, tipQ=SHY-f.FQ*FK;
+  const vP=st.hide?'':fmt(f.FP,1)+' N', vQ=st.hide?'':fmt(f.FQ,1)+' N';
+  if(f.FP>0.5) o+=forceTag(XP+16,tipP+8,'F','P',vP,C_UPD,'start');
+  else         o+=forceTag(XP+16,SHY-14,'F','P',st.hide?'':'0.0 N',C_UPD,'start');
+  if(f.FQ>0.5) o+=forceTag(XQ-16,tipQ+8,'F','Q',vQ,C_UPD,'end');
+  else         o+=forceTag(XQ-16,SHY-14,'F','Q',st.hide?'':'0.0 N',C_UPD,'end');
+
+  /* 치수선 */
+  if(st.dims){
+    o+=dimH(XP,XQ,452,fmt(LEN,0)+' m');
+    o+=dimH(XP,objX,486,fmt(st.x,2)+' m','#b83c17');
+  }
+
+  /* 왼쪽 여백 — 돌림힘 막대 비교 */
+  o+=`<rect x="20" y="84" width="216" height="140" rx="10" fill="#fbf7ee" stroke="#e0d6c2" stroke-width="2"/>`;
+  if(st.hide){
+    o+=tag(128,112,'힘의 크기 가리는 중','#8a7c68','middle',15);
+    o+=tag(128,142,'먼저 예상해 보자.','#8a7c68','middle',14);
+    o+=tag(128,168,'P점 기준 돌림힘 평형','#6b6152','middle',13);
+    o+=tag(128,192,'W×x + W선반×1.5','#b83c17','middle',14);
+    o+=tag(128,212,'= FQ×3','#1c4c96','middle',14);
+  }else if(st.bars){
+    const BX0=34, BW0=178, TMAX=300*LEN+100*(LEN/2), s=BW0/TMAX;
+    o+=tag(128,106,'P점 기준 돌림힘 (N·m)','#6b6152','middle',14);
+    o+=tag(34,130,'시계 방향','#a52a1e','start',13);
+    o+=`<rect x="${BX0}" y="136" width="${Math.max(1,f.T1*s)}" height="20" fill="${C_DN}" stroke="${C_DND}" stroke-width="1.6"/>`;
+    if(f.T2>0) o+=`<rect x="${BX0+f.T1*s}" y="136" width="${f.T2*s}" height="20" fill="${C_DN2}" stroke="${C_DN2D}" stroke-width="1.6"/>`;
+    o+=tag(BX0+Math.max(f.T1+f.T2,60)*s+8,152,fmt(f.T1+f.T2,0),'#a52a1e','start',13);
+    o+=tag(34,180,'반시계 방향','#1c4c96','start',13);
+    o+=`<rect x="${BX0}" y="186" width="${Math.max(1,f.T3*s)}" height="20" fill="${C_UP}" stroke="${C_UPD}" stroke-width="1.6"/>`;
+    o+=tag(BX0+Math.max(f.T3,60)*s+8,202,fmt(f.T3,0),'#1c4c96','start',13);
+    o+=tag(128,220,'두 막대가 같으면 평형','#8a7c68','middle',12.5);
+  }else{
+    o+=tag(128,150,'돌림힘 막대 비교를','#8a7c68','middle',14);
+    o+=tag(128,174,'켜면 여기에 표시된다.','#8a7c68','middle',14);
+  }
+
+  stage.innerHTML=o;
+
+  /* 패널 */
+  $('vW').textContent=fmt(st.W,0)+' N';
+  $('vX').textContent=fmt(st.x,2)+' m';
+  $('vWs').textContent=fmt(st.Ws,0)+' N';
+  const tot=st.W+st.Ws;
+  $('calcA1').className='calc';
+  $('calcA1').innerHTML=
+    `<div class="eq"><span class="sym">F</span><sub>P</sub> + <span class="sym">F</span><sub>Q</sub>
+      = ${fmt(st.W,0)} + ${fmt(st.Ws,0)} = <b>${fmt(tot,0)} N</b></div>
+     <div class="st">힘의 평형 — 위로 받치는 두 힘의 합은<br>전체 무게 <b>${fmt(tot,0)} N</b> 으로 <b>항상 일정</b>하다.</div>`;
+  $('calcA2').className='calc';
+  $('calcA2').innerHTML=
+    `<div class="eq">${fmt(st.W,0)}×${fmt(st.x,2)} + ${fmt(st.Ws,0)}×1.5
+       = <span class="sym">F</span><sub>Q</sub>×3</div>
+     <div class="st">돌림힘 평형(P점 기준)<br>
+       <span class="sym">F</span><sub>Q</sub> = ${fmt(f.T1+f.T2,1)} ÷ 3 = <b>${st.hide?'?':fmt(f.FQ,1)+' N'}</b><br>
+       <span class="sym">F</span><sub>P</sub> = ${fmt(tot,0)} − ${st.hide?'?':fmt(f.FQ,1)}
+       = <b>${st.hide?'?':fmt(f.FP,1)+' N'}</b></div>`;
+  $('liveA').innerHTML= st.hide
+    ? '수치를 <b>가린 상태</b>다. 예상한 뒤 체크를 해제하자.'
+    : `받침대 <b>${fmt(f.FP,1)} N</b> · 실 <b>${fmt(f.FQ,1)} N</b>
+       (합 <b>${fmt(f.FP+f.FQ,1)} N</b>)`;
+  $('caption').innerHTML=
+    `<b>(가)</b> 길이 3 m 인 선반이 받침대(P)와 천장에 매단 실(Q)로 지지되어 있다.
+     받침대로부터 <span class="fig">x</span> = ${fmt(st.x,2)} m 에 무게 ${fmt(st.W,0)} N 인 물체가 놓여 있다.
+     <b>선반을 드래그</b>하면 물체를 옮길 수 있다. 물체가 실에 가까워질수록
+     <span class="fig">F</span><sub>Q</sub>는 커지고 <span class="fig">F</span><sub>P</sub>는 그만큼 작아진다.`;
+}
+
+/* ══════════════ (나) 구조물의 안정성 ══════════════ */
+const PVX=545, GY=430, MPP=62;                  /* 받침점 x, 바닥 y, 1 m = 62 px */
+const COLS=['#f3c6d6','#a9dcd6','#cfc3ea','#f6e4a8','#c9dff5'];
+
+/* 받침점(바닥의 오른쪽 모서리)을 기준으로
+   무게 중심의 수평 거리 d = (w/2)cosθ − h_G sinθ
+   d > 0 이면 무게 중심의 연직선이 받침점 안쪽 → 되돌아간다
+   d = 0 이 임계 조건 → tanθc = (w/2)/h_G                      */
+function stabB(){
+  const w=st.bw, h=st.bh, hg=st.cgr*h;
+  const thc=Math.atan((w/2)/hg)*180/Math.PI;
+  const r=st.th*Math.PI/180, c=Math.cos(r), s=Math.sin(r);
+  const d=(w/2)*c-hg*s;
+  const cgx=-(w/2)*c+hg*s, cgy=(w/2)*s+hg*c;
+  const m=BLOCK_W/G;
+  const I=m*(w*w+h*h)/12 + m*((w/2)*(w/2)+hg*hg);   /* 받침점 둘레 관성 모멘트 */
+  return {w:w,h:h,hg:hg,thc:thc,d:d,tau:BLOCK_W*d,
+          CGX:PVX+cgx*MPP, CGY:GY-cgy*MPP, I:I};
+}
+
+function renderB(){
+  const b=stabB(), bwp=b.w*MPP, bhp=b.h*MPP;
+  const safe=b.d>0.0005, crit=Math.abs(b.d)<=0.0005;
+  let o='';
+
+  /* 바닥 */
+  o+=`<rect x="24" y="${GY}" width="952" height="16" fill="#e7e0cf" stroke="${OUT}" stroke-width="3"/>`;
+  o+=hatchDown(40,976,GY+16,13,17);
+
+  /* 임계 상태 겹쳐 보기 */
+  if(st.ghost)
+    o+=`<g transform="translate(${PVX},${GY}) rotate(${b.thc})">
+        <rect x="${-bwp}" y="${-bhp}" width="${bwp}" height="${bhp}" fill="none"
+          stroke="#a89b86" stroke-width="2.5" stroke-dasharray="9 6"/></g>`;
+
+  /* 블록 (여러 층으로 쌓은 건물 모형) */
+  const N=Math.max(2,Math.round(b.h/0.6));
+  let layers='';
+  for(let i=0;i<N;i++)
+    layers+=`<rect x="${-bwp}" y="${-bhp+i*(bhp/N)}" width="${bwp}" height="${bhp/N}"
+      fill="${COLS[i%COLS.length]}" stroke="${OUT}" stroke-width="2"/>`;
+  o+=`<g transform="translate(${PVX},${GY}) rotate(${st.th})">${layers}
+      <rect x="${-bwp}" y="${-bhp}" width="${bwp}" height="${bhp}" fill="none" stroke="${OUT}" stroke-width="3.5"/>
+      <line x1="${-bwp}" y1="0" x2="0" y2="0" stroke="#c9451f" stroke-width="5" stroke-linecap="round"/></g>`;
+
+  /* 기울기 각 θ — 바닥면과 지면이 이루는 각 */
+  if(st.th>0.4){
+    const R=Math.max(28,Math.min(bwp*0.8,62)), a=(180+st.th)*Math.PI/180;
+    o+=`<path d="M ${PVX-R} ${GY} A ${R} ${R} 0 0 1 ${(PVX+R*Math.cos(a)).toFixed(1)} ${(GY+R*Math.sin(a)).toFixed(1)}"
+        fill="none" stroke="#8a7c68" stroke-width="2.2"/>`;
+    const am=(180+st.th/2)*Math.PI/180;
+    o+=forceTag(PVX+(R+18)*Math.cos(am),GY+(R+18)*Math.sin(am)+6,'θ','','','#6b6152','middle');
+  }
+
+  /* 무게 중심 · 연직선 · 중력 */
+  if(st.vert){
+    o+=`<line x1="${b.CGX}" y1="${b.CGY}" x2="${b.CGX}" y2="${GY+74}"
+        stroke="#7d7263" stroke-width="2" stroke-dasharray="6 5"/>`;
+    o+=`<circle cx="${b.CGX}" cy="${GY}" r="4.5" fill="#7d7263"/>`;
+  }
+  const gl=clamp(GY+30-b.CGY,30,78);      /* 중력 화살표가 바닥을 크게 뚫지 않도록 */
+  o+=arrowA(b.CGX,b.CGY,gl,90,C_DN,C_DND,12,20,25);
+  o+=tag(b.CGX+14,b.CGY+gl-8,'중력',C_DND,'start',15);
+  o+=cgMark(b.CGX,b.CGY,9);
+  o+=tag(b.CGX-15,b.CGY-12,'무게 중심','#463a2b','end',15);
+
+  /* 받침점 */
+  o+=`<circle cx="${PVX}" cy="${GY}" r="6.5" fill="${OUT}"/>`;
+  o+=tag(PVX+18,GY+30,'받침점','#463a2b','start',15);
+
+  /* d 치수선 */
+  o+=dimH(b.CGX,PVX,498,fmt(Math.abs(b.d),2)+' m',safe?C_OK:C_NG);
+
+  /* 회전 방향 호 (완전히 쓰러진 뒤에는 그리지 않는다) */
+  if(st.th>0.4 && st.th<78){
+    const R=bhp*1.02+16;
+    const a1=(st.th+(safe?-4:4))*Math.PI/180, a2=(st.th+(safe?-26:26))*Math.PI/180;
+    const p=(a)=>[PVX+R*Math.sin(a), GY-R*Math.cos(a)];
+    const A=p(a1), B=p(a2), col=safe?C_OK:C_NG;
+    o+=`<path d="M ${A[0].toFixed(1)} ${A[1].toFixed(1)} A ${R.toFixed(1)} ${R.toFixed(1)} 0 0 ${safe?0:1} ${B[0].toFixed(1)} ${B[1].toFixed(1)}"
+        fill="none" stroke="${col}" stroke-width="4.5" stroke-linecap="round"/>`;
+    o+=head(B[0],B[1],(a2*180/Math.PI)+(safe?180:0),15,col);
+  }
+
+  /* 상태 배지 + 판정 규칙 */
+  const stat=crit?'임계 상태':(safe?'되돌아간다':'넘어진다');
+  const scol=crit?'#8a7c68':(safe?C_OK:C_NG);
+  o+=`<rect x="744" y="54" width="228" height="46" rx="10" fill="#fff"
+        stroke="${scol}" stroke-width="2.5"/>`;
+  o+=tag(858,85,stat,scol,'middle',22);
+  o+=`<rect x="744" y="110" width="228" height="84" rx="10" fill="#fbf7ee" stroke="#e0d6c2" stroke-width="2"/>`;
+  o+=tag(858,132,'무게 중심의 연직선이','#6b6152','middle',13.5);
+  o+=tag(858,156,'받침점 안쪽 → 되돌아간다',safe?C_OK:'#b5aa96','middle',13.5);
+  o+=tag(858,180,'받침점 바깥 → 넘어진다',(!safe&&!crit)?C_NG:'#b5aa96','middle',13.5);
+
+  /* 왼쪽 위 — 임계각 게이지 */
+  const gx0=44, gw=192, xc=gx0+clamp(b.thc,0,90)/90*gw, xt=gx0+clamp(st.th,0,90)/90*gw;
+  o+=`<rect x="24" y="54" width="228" height="154" rx="10" fill="#fbf7ee" stroke="#e0d6c2" stroke-width="2"/>`;
+  o+=tag(138,78,'기울기와 임계각','#6b6152','middle',15);
+  o+=`<rect x="${gx0}" y="102" width="${xc-gx0}" height="16" fill="#cdeadb" stroke="#9ec9b3" stroke-width="1.5"/>`;
+  o+=`<rect x="${xc}" y="102" width="${gx0+gw-xc}" height="16" fill="#f7d5d0" stroke="#dfa79f" stroke-width="1.5"/>`;
+  o+=`<line x1="${xc}" y1="96" x2="${xc}" y2="124" stroke="${C_NG}" stroke-width="3"/>`;
+  o+=head(xt,100,90,13,'#463a2b');
+  o+=tag(gx0,138,'0°','#a89b86','start',12);
+  o+=tag(gx0+gw,138,'90°','#a89b86','end',12);
+  o+=tag(38,160,'임계각 θc = '+fmt(b.thc,1)+'°',C_NG,'start',14);
+  o+=tag(38,182,'현재 θ = '+fmt(st.th,1)+'°','#1c4c96','start',14);
+  o+=tag(38,202,safe?'무게 중심선이 안쪽 → 안정':(crit?'무게 중심선이 받침점 바로 위':'무게 중심선이 바깥 → 쓰러짐'),
+        scol,'start',12.5);
+
+  /* 왼쪽 아래 — 안정성을 정하는 두 길이 비교 */
+  const half=b.w/2, ls=190/Math.max(half,b.hg,0.4);
+  o+=`<rect x="24" y="226" width="228" height="182" rx="10" fill="#fbf7ee" stroke="#e0d6c2" stroke-width="2"/>`;
+  o+=tag(138,250,'안정성을 정하는 두 길이','#6b6152','middle',15);
+  o+=tag(38,276,'받침 면의 절반 w/2 = '+fmt(half,2)+' m','#1d7a74','start',13);
+  o+=`<rect x="38" y="284" width="${Math.max(2,half*ls)}" height="18" fill="#8fd2cc" stroke="#1d7a74" stroke-width="1.6"/>`;
+  o+=tag(38,330,'무게 중심 높이 hG = '+fmt(b.hg,2)+' m','#b83c17','start',13);
+  o+=`<rect x="38" y="338" width="${Math.max(2,b.hg*ls)}" height="18" fill="#f0a98c" stroke="#b83c17" stroke-width="1.6"/>`;
+  o+=tag(138,378,'(w/2) ÷ hG = '+fmt(half/b.hg,3)+' = tan θc','#6b6152','middle',13.5);
+  o+=tag(138,398,'앞 막대가 길수록 잘 넘어지지 않는다','#8a7c68','middle',12.5);
+
+  stage.innerHTML=o;
+
+  /* 패널 */
+  $('vTh').textContent=fmt(st.th,1)+'°';
+  $('vBw').textContent=fmt(st.bw,2)+' m';
+  $('vBh').textContent=fmt(st.bh,1)+' m';
+  $('vCg').textContent=fmt(b.hg,2)+' m ('+fmt(st.cgr*100,0)+'%)';
+  $('calcB1').className='calc';
+  $('calcB1').innerHTML=
+    `<div class="eq">tan<span class="sym">θ</span><sub>c</sub> = (${fmt(b.w,2)}÷2) ÷ ${fmt(b.hg,2)}
+       = ${fmt((b.w/2)/b.hg,3)}</div>
+     <div class="st">임계각 <span class="sym">θ</span><sub>c</sub> = <b>${fmt(b.thc,1)}°</b><br>
+       폭이 넓을수록·무게 중심이 낮을수록 커진다.</div>`;
+  $('calcB2').className='calc '+(crit?'':(safe?'good':'bad'));
+  $('calcB2').innerHTML=
+    `<div class="eq"><span class="sym">d</span> = ${fmt(b.w/2,2)}×cos${fmt(st.th,1)}°
+       − ${fmt(b.hg,2)}×sin${fmt(st.th,1)}° = <b>${fmt(b.d,3).replace('-','−')}&nbsp;m</b></div>
+     <div class="st">받침점에서 무게 중심 연직선까지의 거리<br>
+       돌림힘 <span class="sym">τ</span> = <span class="sym">W</span>·<span class="sym">d</span>
+       = ${fmt(BLOCK_W,0)} × ${fmt(b.d,3)} = <b>${fmt(b.tau,1).replace('-','−')}&nbsp;N·m</b><br>
+       ${crit?'돌림힘이 0 — 아슬아슬한 <b>임계 상태</b>':
+         (safe?'부호가 <b>+</b> → <b>되돌리는</b> 방향':'부호가 <b>−</b> → <b>쓰러뜨리는</b> 방향')}</div>`;
+  $('liveB').innerHTML= st.playing
+    ? `회전 중 · <span class="sym">θ</span> = <b>${fmt(st.th,1)}°</b>`
+    : `<span class="sym">θ</span> = <b>${fmt(st.th,1)}°</b> ${st.th<b.thc?'&lt;':(crit?'=':'&gt;')}
+       <span class="sym">θ</span><sub>c</sub> = <b>${fmt(b.thc,1)}°</b> → <b>${stat}</b>`;
+  $('caption').innerHTML=
+    `<b>(나)</b> 무게 ${fmt(BLOCK_W,0)} N 인 건물 모형을 받침점(바닥의 오른쪽 모서리)을 축으로 기울였다.
+     무게 중심에서 내린 <b>연직선이 받침점 안쪽</b>에 있으면 중력의 돌림힘이 제자리로 되돌리고,
+     <b>받침점을 넘어가면</b> 같은 중력이 쓰러뜨리는 방향으로 작용한다.
+     <b>블록을 드래그</b>해 직접 기울여 볼 수 있다.`;
+}
+
+function render(){ if(st.mode==='a') renderA(); else renderB(); }
+
+/* ══════════════ 애니메이션 ══════════════ */
+let last=0;
+function loop(ts){
+  if(!st.playing){last=0;return;}
+  if(!last)last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){ requestAnimationFrame(loop); return; }   /* 첫 프레임 dt=0 방지 */
+
+  if(st.mode==='a'){
+    st.x+=st.sweepDir*0.5*dt;
+    if(st.x>=LEN){st.x=LEN;st.sweepDir=-1;}
+    if(st.x<=0){st.x=0;st.sweepDir=1;}
+    $('sX').value=st.x;
+  }else{
+    const b=stabB();
+    const alpha=-BLOCK_W*b.d/b.I*180/Math.PI;   /* deg/s², θ 증가 = 시계 방향 */
+    st.om+=alpha*dt;
+    st.th+=st.om*dt;
+    if(st.th<=0){
+      st.th=0;
+      if(Math.abs(st.om)>30){ st.om=-st.om*0.32; }
+      else { st.om=0; st.playing=false; $('playB').textContent='▶ 손을 떼어 보기'; }
+    }
+    if(st.th>=90){ st.th=90; st.om=0; st.playing=false; $('playB').textContent='▶ 손을 떼어 보기'; }
+    $('sTh').value=clamp(st.th,0,70);
+  }
+  render();
+  if(st.playing) requestAnimationFrame(loop);
+}
+function stopAll(){
+  st.playing=false; last=0; st.om=0;
+  $('playA').textContent='▶ 물체 옮겨 보기';
+  $('playB').textContent='▶ 손을 떼어 보기';
+}
+
+/* ══════════════ 이벤트 ══════════════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); st.mode=t.dataset.mode; stopAll();
+    $('panelA').style.display = st.mode==='a'?'':'none';
+    $('panelB').style.display = st.mode==='b'?'':'none';
+    render();
+  };
+});
+
+$('sW').oninput=e=>{st.W=+e.target.value;render();};
+$('sX').oninput=e=>{st.x=+e.target.value;stopAll();render();};
+$('sWs').oninput=e=>{st.Ws=+e.target.value;render();};
+$('cHide').onchange=e=>{st.hide=e.target.checked;render();};
+$('cBars').onchange=e=>{st.bars=e.target.checked;render();};
+$('cDim').onchange=e=>{st.dims=e.target.checked;render();};
+
+$('sTh').oninput=e=>{st.th=+e.target.value;stopAll();render();};
+$('sBw').oninput=e=>{st.bw=+e.target.value;stopAll();render();};
+$('sBh').oninput=e=>{st.bh=+e.target.value;stopAll();render();};
+$('sCg').oninput=e=>{st.cgr=+e.target.value/100;stopAll();render();};
+$('cVert').onchange=e=>{st.vert=e.target.checked;render();};
+$('cGhost').onchange=e=>{st.ghost=e.target.checked;render();};
+
+$('playA').onclick=()=>{
+  if(st.playing){stopAll();render();return;}
+  st.playing=true; $('playA').textContent='⏸ 멈춤'; requestAnimationFrame(loop);
+};
+$('resetA').onclick=()=>{stopAll();st.x=2;st.W=120;st.Ws=0;st.sweepDir=1;
+  $('sX').value=2;$('sW').value=120;$('sWs').value=0;render();};
+$('playB').onclick=()=>{
+  if(st.playing){stopAll();render();return;}
+  if(st.th<0.2){st.th=0.2;$('sTh').value=0.2;}
+  st.om=0; st.playing=true; $('playB').textContent='⏸ 멈춤'; requestAnimationFrame(loop);
+};
+$('resetB').onclick=()=>{stopAll();st.th=12;$('sTh').value=12;render();};
+$('toCrit').onclick=()=>{stopAll();
+  const b=stabB(); st.th=Math.round(clamp(b.thc,0,70)*2)/2; $('sTh').value=st.th; render();};
+
+document.querySelectorAll('#presetsA .preset').forEach(bt=>{
+  bt.onclick=()=>{const p=bt.dataset.pa.split(',');
+    stopAll(); st.W=+p[0]; st.x=+p[1]; st.Ws=+p[2];
+    $('sW').value=st.W;$('sX').value=st.x;$('sWs').value=st.Ws; render();};
+});
+document.querySelectorAll('#presetsB .preset').forEach(bt=>{
+  if(!bt.dataset.pb) return;
+  bt.onclick=()=>{const p=bt.dataset.pb.split(',');
+    stopAll(); st.th=+p[0]; st.bw=+p[1]; st.bh=+p[2]; st.cgr=+p[3]/100;
+    $('sTh').value=st.th;$('sBw').value=st.bw;$('sBh').value=st.bh;$('sCg').value=+p[3];
+    render();};
+});
+
+/* 드래그 — (가) 물체 옮기기 / (나) 블록 기울이기 */
+function svgPt(e){
+  const r=stage.getBoundingClientRect();
+  return [(e.clientX-r.left)*(1000/r.width), (e.clientY-r.top)*(520/r.height)];
+}
+function dragTo(e){
+  const p=svgPt(e);
+  if(st.mode==='a'){
+    st.x=Math.round(clamp((p[0]-XP)/PPM,0,LEN)*20)/20;
+    $('sX').value=st.x;
+  }else{
+    const dx=p[0]-PVX, dy=GY-p[1];
+    let a=Math.atan2(dx,Math.max(dy,1))*180/Math.PI;
+    st.th=Math.round(clamp(a,0,70)*2)/2;
+    $('sTh').value=st.th;
+  }
+  render();
+}
+stage.addEventListener('pointerdown',e=>{
+  const p=svgPt(e);
+  if(st.mode==='a' && (p[1]<150||p[1]>330)) return;
+  if(st.mode==='b' && p[1]>GY-6) return;
+  st.drag=true; stopAll(); stage.setPointerCapture(e.pointerId); dragTo(e);
+});
+stage.addEventListener('pointermove',e=>{ if(st.drag) dragTo(e); });
+stage.addEventListener('pointerup',()=>{st.drag=false;});
+stage.addEventListener('pointercancel',()=>{st.drag=false;});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>물질의 자성과 자기 구역</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>물질의 자성과 자기 구역</h1>
+    <p>외부 자기장을 걸었다 없애면서 강자성체·상자성체·반자성체가 어떻게 자기화되는지 살펴보자.
+       <span class="tag">물리학 92~97쪽 · 그림 Ⅱ-14</span><span class="tag">시료 1 cm³ · 온도 300 K</span></p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mat="fe">강자성체 · 철(Fe)</button>
+        <button class="tab" data-mat="al">상자성체 · 알루미늄(Al)</button>
+        <button class="tab" data-mat="cu">반자성체 · 구리(Cu)</button>
+      </div>
+      <svg id="stage" viewBox="0 0 1000 570" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <div class="card panel">
+      <h2>외부 자기장 걸기</h2>
+      <div class="ctl">
+        <div class="top"><span>세기 <span class="sym">B</span><sub>0</sub></span>
+          <span class="val" id="vB">0 mT</span></div>
+        <input type="range" id="sB" min="-100" max="100" step="2" value="0">
+      </div>
+
+      <h2>자기화 계산</h2>
+      <div class="calc" id="calc"></div>
+      <div class="calc" id="calc2"></div>
+
+      <div class="btnrow">
+        <button class="b pri" id="play">▶ 걸었다 빼기</button>
+      </div>
+      <div class="btnrow">
+        <button class="b" id="loopb">↻ 한 바퀴</button>
+        <button class="b" id="reset">↺ 소자</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="cWall" checked> 자기 구역 경계 보기</label>
+      <label class="chk"><input type="checkbox" id="cPath" checked> 그래프에 지나온 자취 보기</label>
+      <label class="chk"><input type="checkbox" id="cMark" checked> 잔류 자화·보자력 표시</label>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets">
+        <button class="preset" data-p="fe0">강자성체 · <b>처음 상태</b> (자화 0)</button>
+        <button class="preset" data-p="fesat">강자성체 · <b>포화</b> (100 mT)</button>
+        <button class="preset" data-p="ferem">강자성체 · <b>잔류 자화</b> (다시 0 mT)</button>
+        <button class="preset" data-p="al100">상자성체 · 100 mT</button>
+        <button class="preset" data-p="cu100">반자성체 · 100 mT</button>
+      </div>
+    </div>
+
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        강자성체(철)에 <span class="sym">B</span><sub>0</sub> = 100 mT를 걸어 포화시킨 뒤 다시 0으로 되돌리면
+        자화 세기 <span class="sym">M</span>은 얼마나 남는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">0이 되지 않고 <b>9.97×10<sup>5</sup> A/m</b>가 남는다.
+          포화 자화 <span class="sym">M</span><sub>s</sub> = 1.71×10<sup>6</sup> A/m의 <b>약 58 %</b>이며 이를 <b>잔류 자화</b>라고 한다.
+          자기장 방향으로 커졌던 자기 구역이 자기장을 없애도 대부분 그대로 남기 때문이다.
+          격자에서 36칸 중 21칸이 여전히 위를 향한다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        100 mT에서 상자성체(알루미늄)의 자화 세기는 철의 몇 분의 1인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">M</span> = <span class="sym">χ</span><span class="sym">B</span><sub>0</sub>/<span class="sym">μ</span><sub>0</sub>
+          = 2.2×10<sup>−5</sup> × 7.96×10<sup>4</sup> = <b>1.75 A/m</b>이다.
+          철의 1.65×10<sup>6</sup> A/m와 비교하면 <b>약 100만분의 1</b>(9.4×10<sup>5</sup>분의 1)에 지나지 않는다.
+          같은 «자기화»라도 강자성체와 상자성체는 규모가 백만 배 차이 난다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        자석에 붙지 않는 알루미늄과 구리에는 <b>자성이 전혀 없는</b> 것일까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">아니다. 자기 감수율이 알루미늄은 <span class="sym">χ</span> = <b>+2.2×10<sup>−5</sup></b>,
+          구리는 <b>−9.7×10<sup>−6</sup></b>로 <b>0이 아니다</b>.
+          100 mT를 걸면 1 cm³ 시료에 작용하는 자기력은 각각 8.8×10<sup>−6</sup> N, −3.9×10<sup>−6</sup> N이어서
+          1 mg까지 재는 정밀 저울이면 <b>0.89 mg 가벼워짐 / 0.39 mg 무거워짐</b>으로 실제 측정된다.
+          «붙지 않는다»는 것은 자성이 없다는 뜻이 아니라 <b>너무 약해서 눈에 띄지 않는다</b>는 뜻이다.
+          특히 구리는 자기장과 <b>반대</b> 방향으로 자기화되어 오히려 밀려난다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        영구 자석에는 보자력이 큰 강철을, 전자석·변압기의 철심에는 보자력이 작은 연철을 쓴다. 왜 그럴까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">영구 자석은 자기장을 없애도 <b>자화가 남아 있어야</b> 하므로 잔류 자화와 보자력이 큰,
+          즉 <b>히스테리시스 고리가 넓은</b> 재료가 좋다(이 시뮬레이션의 철은 보자력
+          <span class="sym">B</span><sub>c</sub> = 25 mT).
+          반대로 전자석과 변압기 철심은 전류를 끊으면 곧바로 자성이 사라지고, 자화 방향이 초당 수십 번 뒤집혀도
+          손실이 적어야 하므로 <b>고리가 좁은 연철</b>을 쓴다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        «↻ 한 바퀴»로 히스테리시스 고리를 한 바퀴 돌려 보자. 이 고리가 둘러싼 <b>넓이</b>는 무엇을 뜻하는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">가로축이 <span class="sym">B</span><sub>0</sub>, 세로축이 <span class="sym">M</span>이므로
+          넓이의 단위는 T·A/m = J/m³, 즉 <b>단위 부피당 에너지</b>이다.
+          고리를 한 바퀴 돌 때마다 이만큼의 에너지가 <b>열로 빠져나간다</b>(히스테리시스 손실).
+          자기 구역의 경계가 움직이면서 결정 결함에 걸렸다 풀리기를 반복하기 때문이다.
+          변압기 철심을 좁은 고리의 재료로 만드는 까닭이 여기에 있다.</div>
+      </details>
+    </div>
+  </div>
+  </div>
+
+  <div class="foot">물질의 자성과 자기 구역 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>{const v=x.toFixed(d);return v==='-0.0'?'0.0':v;};
+
+/* 수평 화살표 (len<0 이면 왼쪽) */
+function arrowH(x,y,len,color,dark,th=13,hl=22,hw=27){
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+/* 임의 각도 화살표 (angleDeg: SVG 기준, 0=오른쪽, 90=아래) */
+function arrowA(x,y,len,angleDeg,color,dark,th=12,hl=20,hw=25){
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+/* 물리 기호 라벨 (흰 테두리로 배경과 분리) */
+function lbl(x,y,main,sub,color,size){
+  const s=size||22;
+  return `<text x="${x}" y="${y}" fill="${color}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+/* 일반 글자 */
+function T(x,y,s,size,color,anchor,weight){
+  return `<text x="${x}" y="${y}" font-size="${size||13}" fill="${color||'#5f574a'}"
+    text-anchor="${anchor||'start'}" font-weight="${weight||400}"
+    font-family="Pretendard, Malgun Gothic, sans-serif">${s}</text>`;
+}
+
+/* ══════════ 물리 상수와 물질 자료 ══════════ */
+const MU0=4*Math.PI*1e-7, KB=1.380649e-23, MUB=9.2740100783e-24, TK=300, G=9.8;
+const VOL=1e-6;          // 시료 부피 1 cm³
+const LGRAD=0.02;        // 자기장이 0으로 떨어지는 거리 2 cm
+const ACLIP=5.0e-7;      // 클립 철사 단면적 (지름 0.8 mm)
+const MCLIP=0.5e-3;      // 클립 질량 0.5 g
+
+const MAT={
+  fe:{name:'철(Fe)', kind:'강자성체', Ms:1.71e6, Hc:2.0e4, Ha:3.0e4,
+      rho:7870, Mscale:1.71e6, bg:'#fdfbf6', bg2:'#f7f2e8', cube:'#b9bcc2', sym:'Fe'},
+  al:{name:'알루미늄(Al)', kind:'상자성체', chi:2.2e-5,
+      rho:2700, Mscale:2.0, bg:'#fdfbf6', bg2:'#fdf3e6', cube:'#d9dde2', sym:'Al'},
+  cu:{name:'구리(Cu)', kind:'반자성체', chi:-9.7e-6,
+      rho:8960, Mscale:1.0, bg:'#fdfbf6', bg2:'#eef4f5', cube:'#d08b5b', sym:'Cu'}
+};
+
+/* 위 첨자(유니코드)로 지수 표기 */
+const SUPM={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function sup(n){return String(n).split('').map(c=>SUPM[c]||c).join('');}
+function sci(v,d){
+  d=(d===undefined)?2:d;
+  if(v===0) return '0';
+  const s=v<0?'−':'', a=Math.abs(v);
+  const e=Math.floor(Math.log10(a));
+  if(e>=-1&&e<=3) return s+(a>=100?a.toFixed(0):a.toFixed(d));
+  return s+(a/Math.pow(10,e)).toFixed(d)+'×10'+sup(e);
+}
+
+/* ══════════ 자기 구역 배치 (6×6) ══════════ */
+const DMAP=[0,0,0,1,1,1, 0,0,1,1,1,1, 2,2,2,1,1,3, 2,2,2,3,3,3, 2,4,4,4,3,3, 4,4,4,4,4,3];
+const DDIR=[-90, 10, 170, 90, -135];                       // SVG 각도(-90 = 위)
+const DTINT=['#e7f0fb','#fdf0e4','#eaf5e8','#fbe9f0','#f5f1e2'];
+function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+const IDX=[]; for(let i=0;i<36;i++) IDX.push(i);
+function keyOf(i,dom,cc,cr){
+  const c=i%6, r=(i/6)|0;
+  return (DMAP[i]===dom?0:1000)+Math.hypot(c-cc,r-cr);
+}
+const ORD_UP =IDX.slice().sort((a,b)=>keyOf(a,0,0.8,0.4)-keyOf(b,0,0.8,0.4));
+const ORD_DN =IDX.slice().sort((a,b)=>keyOf(a,3,4.43,3.43)-keyOf(b,3,4.43,3.43));
+const ORD_RND=IDX.slice().sort((a,b)=>rnd(a+50)-rnd(b+50));
+
+/* ══════════ 상태 ══════════ */
+const st={mat:'fe', B:0, M:0, path:[[0,0]],
+          showWall:true, showPath:true, showMark:true,
+          playing:false, seq:[]};
+
+function Hfield(){ return (st.B/1000)/MU0; }            // A/m
+function updateM(){
+  const m=MAT[st.mat], H=Hfield();
+  if(st.mat==='fe'){
+    const up=m.Ms*Math.tanh((H+m.Hc)/m.Ha);
+    const lo=m.Ms*Math.tanh((H-m.Hc)/m.Ha);
+    st.M=Math.min(up,Math.max(lo,st.M));
+  }else{
+    st.M=m.chi*H;
+  }
+  const p=st.path[st.path.length-1];
+  if(!p||Math.abs(p[0]-st.B)>1e-9||Math.abs(p[1]-st.M)>1e-9){
+    st.path.push([st.B,st.M]);
+    if(st.path.length>900) st.path.shift();
+  }
+}
+/* 저울에 걸리는 힘: F = V·M·(dB/dz),  dB/dz = |B₀|/L */
+function force(){
+  const grad=Math.abs(st.B/1000)/LGRAD;                 // T/m
+  return VOL*st.M*grad;                                 // N (+ = 위쪽, 자석 쪽)
+}
+/* 자화된 시료가 붙잡을 수 있는 클립 수:  F = (μ₀M²/2)·A */
+/* 저울 눈금 변화 표기 (자동 단위) */
+function dmText(dm,F){
+  if(Math.abs(F)<1e-13) return '0.00 mg';
+  const s=dm>0?'+':'−', a=Math.abs(dm);
+  if(a>=0.5e-3) return s+(a*1000).toFixed(0)+' g';
+  return s+(a*1e6).toFixed(2)+' mg';
+}
+function clipCount(){
+  const Bp=MU0*Math.abs(st.M);
+  const F=(Bp*Bp/(2*MU0))*ACLIP;
+  return Math.floor(F/(MCLIP*G));
+}
+
+/* ══════════ 원자 자석(나침반 바늘) ══════════ */
+function needle(cx,cy,ang,sc){
+  const r=ang*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux, L=17*sc, W=5.4*sc;
+  const P=(a,b)=>`${a.toFixed(1)},${b.toFixed(1)}`;
+  const nx=cx+ux*L, ny=cy+uy*L, sx=cx-ux*L, sy=cy-uy*L;
+  const ax=cx+px*W, ay=cy+py*W, bx=cx-px*W, by=cy-py*W;
+  return `<path d="M ${P(ax,ay)} L ${P(nx,ny)} L ${P(bx,by)} Z" fill="#e0553f"
+      stroke="${OUT}" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M ${P(ax,ay)} L ${P(sx,sy)} L ${P(bx,by)} Z" fill="#4a80cc"
+      stroke="${OUT}" stroke-width="1.1" stroke-linejoin="round"/>`;
+}
+
+/* 각 칸의 방향·색 계산 */
+function cellDirs(){
+  const m=MAT[st.mat];
+  const ang=[],tint=[],show=[],sc=[],eid=[];
+  if(st.mat==='fe'){
+    const frac=st.M/m.Ms;
+    const k=Math.round(Math.min(1,Math.abs(frac))*36);
+    const ord=frac>=0?ORD_UP:ORD_DN;
+    const flip={}; for(let j=0;j<k;j++) flip[ord[j]]=1;
+    const fdir=frac>=0?-90:90;
+    for(let i=0;i<36;i++){
+      show[i]=true; sc[i]=1;
+      if(flip[i]){ ang[i]=fdir; eid[i]=frac>=0?'U':'D'; tint[i]=frac>=0?DTINT[0]:DTINT[3]; }
+      else { ang[i]=DDIR[DMAP[i]]; eid[i]='d'+DMAP[i]; tint[i]=DTINT[DMAP[i]]; }
+    }
+  }else if(st.mat==='al'){
+    const ref=Math.abs(m.chi)*(0.100/MU0);
+    const a=Math.min(1,Math.abs(st.M)/ref)*0.78;
+    const k=Math.round(a*36);
+    const flip={}; for(let j=0;j<k;j++) flip[ORD_RND[j]]=1;
+    const fdir=st.B>=0?-90:90;
+    for(let i=0;i<36;i++){
+      show[i]=true; sc[i]=1; tint[i]=m.bg2; eid[i]='p';
+      ang[i]=flip[i]? fdir+(rnd(i+7)-0.5)*26 : rnd(i)*360;
+    }
+  }else{
+    const on=Math.abs(st.B)>0.5;
+    const fdir=st.B>=0?90:-90;                 // 자기장과 반대 방향
+    for(let i=0;i<36;i++){
+      show[i]=on; tint[i]=m.bg2; eid[i]='p';
+      ang[i]=fdir+(rnd(i+3)-0.5)*20;
+      sc[i]=0.45+0.5*Math.min(1,Math.abs(st.B)/100);
+    }
+  }
+  return {ang:ang,tint:tint,show:show,sc:sc,eid:eid};
+}
+
+/* ══════════ 구역 A : 물질 내부 ══════════ */
+const GX=95, GY=100, GS=340, CS=GS/6;
+function zoneA(){
+  const m=MAT[st.mat];
+  let o=T(265,46,`${m.name} — ${m.kind} 내부`,15.5,'#6b6152','middle',700);
+
+  /* 외부 자기장 화살표 */
+  if(Math.abs(st.B)>0.5){
+    const L=GS*Math.abs(st.B)/100;
+    o+= st.B>0 ? arrowA(45,GY+GS,L,-90,'#7aa8e4','#2f6fd0',14,26,34)
+               : arrowA(45,GY,   L, 90,'#7aa8e4','#2f6fd0',14,26,34);
+  }else{
+    o+=`<line x1="45" y1="${GY}" x2="45" y2="${GY+GS}" stroke="#d7ccb6"
+        stroke-width="3" stroke-dasharray="6 7"/>`;
+  }
+  o+=T(45,GY+GS+26,'외부 자기장',12,'#8a7c68','middle');
+  o+=T(45,GY+GS+46,`${st.B} mT`,14,'#1c4c96','middle',700);
+
+  /* 바탕 + 칸 색 */
+  const d=cellDirs();
+  o+=`<rect x="${GX}" y="${GY}" width="${GS}" height="${GS}" rx="7" fill="${m.bg}"/>`;
+  for(let i=0;i<36;i++){
+    const c=i%6, r=(i/6)|0;
+    o+=`<rect x="${(GX+c*CS).toFixed(1)}" y="${(GY+r*CS).toFixed(1)}"
+        width="${(CS+0.6).toFixed(1)}" height="${(CS+0.6).toFixed(1)}" fill="${d.tint[i]}"/>`;
+  }
+  /* 자기 구역 경계 */
+  if(st.showWall&&st.mat==='fe'){
+    let w='';
+    for(let r=0;r<6;r++)for(let c=0;c<6;c++){
+      const i=r*6+c;
+      if(c<5&&d.eid[i]!==d.eid[i+1])
+        w+=`M ${(GX+(c+1)*CS).toFixed(1)} ${(GY+r*CS).toFixed(1)} L ${(GX+(c+1)*CS).toFixed(1)} ${(GY+(r+1)*CS).toFixed(1)} `;
+      if(r<5&&d.eid[i]!==d.eid[i+6])
+        w+=`M ${(GX+c*CS).toFixed(1)} ${(GY+(r+1)*CS).toFixed(1)} L ${(GX+(c+1)*CS).toFixed(1)} ${(GY+(r+1)*CS).toFixed(1)} `;
+    }
+    o+=`<path d="${w}" stroke="#9c8e78" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  }
+  /* 원자 자석 */
+  for(let i=0;i<36;i++){
+    const c=i%6, r=(i/6)|0, cx=GX+c*CS+CS/2, cy=GY+r*CS+CS/2;
+    o+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="23" fill="#ffffff"
+        fill-opacity="0.7" stroke="#c3b69c" stroke-width="1.5"/>`;
+    if(d.show[i]) o+=needle(cx,cy,d.ang[i],d.sc[i]);
+  }
+  o+=`<rect x="${GX}" y="${GY}" width="${GS}" height="${GS}" rx="7" fill="none"
+      stroke="${OUT}" stroke-width="3.5"/>`;
+
+  /* 아래 설명 */
+  const k=Math.round(Math.min(1,Math.abs(st.M/(MAT.fe.Ms)))*36);
+  let L1,L2,L3='';
+  if(st.mat==='fe'){
+    L1='원자 자석이 한 방향으로 정렬된 영역을 <자기 구역>이라 한다.';
+    if(Math.abs(st.B)<1&&Math.abs(st.M)>0.02*m.Ms)
+      L2=`자기장을 없애도 정렬이 남아 있다 — 잔류 자화 (${k}칸/36칸).`;
+    else if(Math.abs(st.M)<0.02*m.Ms)
+      L2='구역마다 방향이 제각각이어서 전체 자화는 0이다.';
+    else
+      L2=`자기장과 같은 방향의 자기 구역이 커져 ${k}칸이 정렬되었다.`;
+    L3='구역 경계(회색 선)가 옮겨 가면서 정렬된 영역이 넓어진다.';
+  }else if(st.mat==='al'){
+    L1= Math.abs(st.B)<1 ? '원자 자석이 무질서하게 흩어져 자성이 나타나지 않는다.'
+                         : '자기장과 같은 방향으로 <약하게> 정렬된다.';
+    L2='자기장을 없애면 열운동 때문에 곧바로 무질서해진다.';
+    L3='(정렬 정도는 실제보다 크게 과장해 그렸다 — 실제는 10만분의 1 규모)';
+  }else{
+    L1= Math.abs(st.B)<1 ? '원자 자석이 없다 — 궤도 운동과 스핀의 효과가 서로 상쇄된다.'
+                         : '유도된 원자 자석이 자기장과 <반대> 방향을 가리킨다.';
+    L2='자기장을 없애면 유도된 자화가 곧바로 사라진다.';
+    L3='(크기는 실제보다 크게 과장해 그렸다)';
+  }
+  o+=T(GX,GY+GS+30,L1.replace(/</g,'«').replace(/>/g,'»'),13.5,'#5f574a');
+  o+=T(GX,GY+GS+52,L2.replace(/</g,'«').replace(/>/g,'»'),13.5,'#5f574a');
+  o+=T(GX,GY+GS+74,L3.replace(/</g,'«').replace(/>/g,'»'),12,'#9c8e78');
+  return o;
+}
+
+/* ══════════ 구역 B : 자화 막대 + 전자저울 ══════════ */
+const BX=560, B0Y=195, BH=105, BW=46;
+function zoneB(){
+  const m=MAT[st.mat];
+  let o=T(598,46,'자화 세기 M',15.5,'#6b6152','middle',700);
+
+  o+=`<rect x="${BX-BW/2}" y="${B0Y-BH}" width="${BW}" height="${BH*2}" rx="4"
+      fill="#fbf8f1" stroke="#d9cdb6" stroke-width="1.6"/>`;
+  o+=`<line x1="515" y1="${B0Y}" x2="690" y2="${B0Y}" stroke="#b9ab92"
+      stroke-width="1.6" stroke-dasharray="5 5"/>`;
+  const h=BH*Math.min(1,Math.abs(st.M)/m.Mscale);
+  if(h>0.6){
+    if(st.M>0) o+=`<rect x="${BX-BW/2+3}" y="${(B0Y-h).toFixed(1)}" width="${BW-6}"
+        height="${h.toFixed(1)}" fill="#e0553f" stroke="${OUT}" stroke-width="2"/>`;
+    else       o+=`<rect x="${BX-BW/2+3}" y="${B0Y}" width="${BW-6}"
+        height="${h.toFixed(1)}" fill="#4a80cc" stroke="${OUT}" stroke-width="2"/>`;
+  }
+  o+=`<rect x="${BX-BW/2}" y="${B0Y-BH}" width="${BW}" height="${BH*2}" rx="4"
+      fill="none" stroke="${OUT}" stroke-width="2.4"/>`;
+  o+=T(592,B0Y-BH+5,'+'+sci(m.Mscale),12,'#8a7c68');
+  o+=T(592,B0Y+5,'0',12,'#8a7c68');
+  o+=T(592,B0Y+BH+5,'−'+sci(m.Mscale),12,'#8a7c68');
+  o+=T(598,336,`M = ${sci(st.M)} A/m`,14.5,'#b83c17','middle',700);
+  o+=T(598,357,st.mat==='fe'?`막대 최대 = 포화 자화 Ms = ${sci(m.Mscale)} A/m`
+                            :`막대 최대 = ${sci(m.Mscale)} A/m (철의 10⁻⁶ 규모)`,
+       11.5,'#9c8e78','middle');
+
+  /* ─ 전자저울 ─ */
+  o+=`<line x1="480" y1="376" x2="712" y2="376" stroke="#e6dcc8" stroke-width="1.6" stroke-dasharray="6 6"/>`;
+  o+=T(598,400,'전자저울로 재기',15,'#6b6152','middle',700);
+  /* 지지대 */
+  o+=`<line x1="556" y1="414" x2="640" y2="414" stroke="${OUT}" stroke-width="3.5" stroke-linecap="round"/>`;
+  for(let i=0;i<6;i++) o+=`<line x1="${558+i*14}" y1="414" x2="${552+i*14}" y2="406"
+      stroke="#a99b84" stroke-width="2"/>`;
+  o+=`<line x1="598" y1="414" x2="598" y2="418" stroke="${OUT}" stroke-width="3"/>`;
+  /* 자석 (아래쪽이 S극) */
+  o+=`<rect x="578" y="418" width="40" height="20" fill="#e0553f" stroke="${OUT}" stroke-width="2.4"/>`;
+  o+=`<rect x="578" y="438" width="40" height="20" fill="#4a80cc" stroke="${OUT}" stroke-width="2.4"/>`;
+  o+=T(598,433,'N',12.5,'#fff','middle',700);
+  o+=T(598,453,'S',12.5,'#fff','middle',700);
+  o+=T(626,432,'자석',11.5,'#8a7c68');
+  /* 시료 */
+  o+=`<rect x="580" y="482" width="36" height="28" rx="3" fill="${m.cube}"
+      stroke="${OUT}" stroke-width="2.6"/>`;
+  o+=T(598,502,m.sym,12.5,'#3a3226','middle',700);
+  /* 힘 화살표 */
+  const F=force();
+  if(Math.abs(F)>1e-13){
+    if(F>0){ o+=arrowA(648,500,26,-90,'#e8562a','#b83c17',9,15,19); o+=T(662,486,'F',12,'#b83c17','start',700); }
+    else   { o+=arrowA(648,478,26, 90,'#e8562a','#b83c17',9,15,19); o+=T(662,504,'F',12,'#b83c17','start',700); }
+  }
+  /* 저울 몸체 */
+  o+=`<rect x="542" y="510" width="112" height="8" rx="3" fill="#cfc4b0" stroke="${OUT}" stroke-width="2.2"/>`;
+  o+=`<rect x="522" y="518" width="152" height="38" rx="7" fill="#e6ded0" stroke="${OUT}" stroke-width="2.6"/>`;
+  o+=`<rect x="590" y="524" width="76" height="24" rx="4" fill="#2b3a33"/>`;
+  const dm=-F/G;                                  // kg (저울 눈금 변화)
+  let disp, warn=false;
+  if(Math.abs(dm)>=0.5e-3){ disp=(dm>0?'+':'−')+Math.abs(dm*1000).toFixed(0)+' g'; warn=true; }
+  else disp=(dm>0?'+':'−')+Math.abs(dm*1e6).toFixed(2)+' mg';
+  if(Math.abs(F)<1e-13) disp='0.00 mg';
+  o+=`<text x="628" y="541" font-size="13" fill="#9ff0c0" text-anchor="middle"
+      font-family="Consolas, monospace" font-weight="700">${disp}</text>`;
+  o+=T(556,541,'Δm',12.5,'#6b6152','start',700);
+  if(warn) o+=T(598,570,'시료가 자석에 달라붙는다',11.5,'#b83c17','middle',700);
+  return o;
+}
+
+/* ══════════ 구역 C : M–B 그래프 + 클립 ══════════ */
+const RX=752, RY=62, RW=230, RH=230, OXG=RX+RW/2, OYG=RY+RH/2;
+function zoneC(){
+  const m=MAT[st.mat];
+  const sxp=105/100, syp=100/m.Mscale;
+  const PX=b=>OXG+b*sxp, PY=M=>OYG-Math.max(-1.12,Math.min(1.12,M/m.Mscale))*100;
+  let o=T(860,46,'M–B 그래프',15.5,'#6b6152','middle',700);
+  o+=`<rect x="${RX}" y="${RY}" width="${RW}" height="${RH}" rx="7" fill="#fdfbf5"
+      stroke="#e0d6c2" stroke-width="1.6"/>`;
+  /* 눈금선 */
+  [-50,50].forEach(b=>{o+=`<line x1="${PX(b)}" y1="${RY+6}" x2="${PX(b)}" y2="${RY+RH-6}"
+      stroke="#eee6d5" stroke-width="1.4"/>`;});
+  [-0.5,0.5].forEach(f=>{o+=`<line x1="${RX+6}" y1="${OYG-f*100}" x2="${RX+RW-6}" y2="${OYG-f*100}"
+      stroke="#eee6d5" stroke-width="1.4"/>`;});
+  /* 축 */
+  o+=`<line x1="${RX+8}" y1="${OYG}" x2="${RX+RW-8}" y2="${OYG}" stroke="#9c8e78" stroke-width="2"/>`;
+  o+=`<line x1="${OXG}" y1="${RY+RH-8}" x2="${OXG}" y2="${RY+8}" stroke="#9c8e78" stroke-width="2"/>`;
+  o+=T(972,OYG+16,'100',10.5,'#9c8e78','middle');
+  o+=T(762,OYG+16,'−100',10.5,'#9c8e78','middle');
+  o+=T(OXG-6,RY+18,sci(m.Mscale),10.5,'#9c8e78','end');
+  /* 이론 곡선 */
+  const curve=(pts,col,w,dash)=>{
+    let d='';
+    pts.forEach((p,i)=>{d+=(i?' L ':'M ')+PX(p[0]).toFixed(1)+' '+PY(p[1]).toFixed(1);});
+    return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}"
+      stroke-linejoin="round" stroke-linecap="round" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+  };
+  if(st.mat==='fe'){
+    for(const br of [1,-1]){
+      const pts=[];
+      for(let b=-100;b<=100.001;b+=2){
+        const H=(b/1000)/MU0;
+        pts.push([b,m.Ms*Math.tanh((H+br*m.Hc)/m.Ha)]);
+      }
+      o+=curve(pts,'#d9c4a3',2.6);
+    }
+    if(st.showMark){
+      const Mr=m.Ms*Math.tanh(m.Hc/m.Ha), Bc=MU0*m.Hc*1000;
+      o+=`<line x1="${OXG}" y1="${PY(Mr)}" x2="${PX(0)+0}" y2="${PY(Mr)}" stroke="none"/>`;
+      o+=`<line x1="${RX+8}" y1="${PY(Mr).toFixed(1)}" x2="${OXG}" y2="${PY(Mr).toFixed(1)}"
+          stroke="#2ba39b" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+      o+=T(RX+12,PY(Mr)-6,'Mr',11,'#1d7a74','start',700);
+      o+=`<line x1="${PX(-Bc).toFixed(1)}" y1="${OYG}" x2="${PX(-Bc).toFixed(1)}" y2="${RY+RH-10}"
+          stroke="#2ba39b" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+      o+=T(PX(-Bc)-4,RY+RH-14,'−Bc',11,'#1d7a74','end',700);
+    }
+  }else{
+    const pts=[];
+    for(let b=-100;b<=100.001;b+=5) pts.push([b,m.chi*(b/1000)/MU0]);
+    o+=curve(pts,'#d9c4a3',2.6);
+  }
+  /* 지나온 자취 */
+  if(st.showPath&&st.path.length>1) o+=curve(st.path,'#e8562a',3);
+  /* 현재 점 */
+  o+=`<circle cx="${PX(st.B).toFixed(1)}" cy="${PY(st.M).toFixed(1)}" r="6.5"
+      fill="#e8562a" stroke="#fff" stroke-width="2.5"/>`;
+  o+=T(860,312,'가로축 B₀ (mT) · 세로축 M (A/m)',11.5,'#9c8e78','middle');
+
+  /* ─ 클립 시험 ─ */
+  o+=`<line x1="740" y1="332" x2="988" y2="332" stroke="#e6dcc8" stroke-width="1.6" stroke-dasharray="6 6"/>`;
+  o+=T(860,356,'클립을 붙여 보기',15,'#6b6152','middle',700);
+  const n=clipCount();
+  o+=T(860,378, n>0?`클립 약 ${n}개까지 붙는다`:'클립이 붙지 않는다',
+       12.5,n>0?'#b83c17':'#8a7c68','middle',700);
+  /* 시료 막대 */
+  const up=st.M>=0;
+  const strong=Math.abs(st.M)>1e4;
+  o+=`<rect x="826" y="392" width="68" height="20" fill="${strong?(up?'#e0553f':'#4a80cc'):'#cfc4b0'}"
+      stroke="${OUT}" stroke-width="2.6"/>`;
+  o+=`<rect x="826" y="412" width="68" height="20" fill="${strong?(up?'#4a80cc':'#e0553f'):'#c3b69c'}"
+      stroke="${OUT}" stroke-width="2.6"/>`;
+  if(strong){
+    o+=T(860,407,up?'N':'S',12.5,'#fff','middle',700);
+    o+=T(860,427,up?'S':'N',12.5,'#fff','middle',700);
+  }else o+=T(860,418,MAT[st.mat].sym,12.5,'#3a3226','middle',700);
+  o+=T(902,410,'시료',11.5,'#8a7c68');
+  /* 클립 */
+  const clip=(cx,cy)=>`<rect x="${cx-9}" y="${cy}" width="18" height="26" rx="9" fill="none"
+      stroke="#8b8071" stroke-width="3"/>
+    <rect x="${cx-3.5}" y="${cy+6}" width="7" height="14" rx="3.5" fill="none"
+      stroke="#8b8071" stroke-width="2.4"/>`;
+  if(n>0){
+    const nd=Math.min(5,n);
+    for(let i=0;i<nd;i++) o+=clip(860,432+i*22);
+    if(n>nd) o+=T(860,432+nd*22+22,'⋮',16,'#8b8071','middle',700);
+  }else{
+    o+=clip(860,486);
+    o+=`<line x1="860" y1="436" x2="860" y2="478" stroke="#c9bda6" stroke-width="2" stroke-dasharray="5 5"/>`;
+    o+=T(860,540,'떨어진다',12,'#8a7c68','middle');
+  }
+  return o;
+}
+
+/* ══════════ 그리기 ══════════ */
+function render(){
+  const m=MAT[st.mat];
+  let o=`<line x1="462" y1="26" x2="462" y2="556" stroke="#eee6d5" stroke-width="1.6"/>
+         <line x1="726" y1="26" x2="726" y2="556" stroke="#eee6d5" stroke-width="1.6"/>`;
+  o+=zoneA()+zoneB()+zoneC();
+  stage.innerHTML=o;
+
+  $('vB').textContent=st.B+' mT';
+  const H=Hfield();
+
+  /* 계산식 1 */
+  let eq,stx;
+  if(st.mat==='fe'){
+    eq=`<span class="sym">H</span> = <span class="sym">B</span><sub>0</sub>/<span class="sym">μ</span><sub>0</sub>
+        = ${sci(H,2)} A/m`;
+    const k=Math.round(Math.min(1,Math.abs(st.M/m.Ms))*36);
+    stx=`자화 세기 <span class="sym">M</span> = <b>${sci(st.M)} A/m</b>
+         = ${(st.M/m.Ms*100).toFixed(0)} % <span class="sym">M</span><sub>s</sub><br>
+         정렬된 칸 <b>${k}/36</b> · 보자력 <span class="sym">B</span><sub>c</sub> = 25 mT`;
+  }else{
+    eq=`<span class="sym">M</span> = <span class="sym">χB</span><sub>0</sub>/<span class="sym">μ</span><sub>0</sub>
+        = ${sci(m.chi)} × ${sci(H,2)}`;
+    stx=`= <b>${sci(st.M)} A/m</b> (<span class="sym">χ</span> = ${sci(m.chi)})<br>` +
+        (st.mat==='al'
+          ? `평균 정렬 ⟨cos<span class="sym">θ</span>⟩ = <span class="sym">μ</span><sub>B</sub><span class="sym">B</span><sub>0</sub>/3<span class="sym">k</span><sub>B</sub><span class="sym">T</span>
+             = <b>${sci(MUB*Math.abs(st.B/1000)/(3*KB*TK))}</b>`
+          : `자기장과 <b>반대</b> 방향(<span class="sym">χ</span> &lt; 0)으로 자기화된다.`);
+  }
+  const c1=$('calc');
+  c1.className='calc'+(st.mat==='cu'&&Math.abs(st.B)>0.5?' bad':(st.mat==='fe'&&Math.abs(st.M)>0.5*m.Ms?' good':''));
+  c1.innerHTML=`<div class="eq">${eq}</div><div class="st">${stx}</div>`;
+
+  /* 계산식 2 — 저울 */
+  const F=force(), dm=-F/G, grad=Math.abs(st.B/1000)/LGRAD;
+  const c2=$('calc2');
+  c2.className='calc';
+  c2.innerHTML=`<div class="eq"><span class="sym">F</span> = <span class="sym">VM</span>(d<span class="sym">B</span>/d<span class="sym">z</span>)
+      = ${sci(F)} N</div>
+    <div class="st">= (1.0×10⁻⁶) × (${sci(st.M)}) × ${sci(grad,1)}<br>
+      저울 눈금 Δ<span class="sym">m</span> = −<span class="sym">F</span>/<span class="sym">g</span>
+      = <b>${(dm*1e6).toFixed(2)} mg</b>${Math.abs(dm)>=0.5e-3?' (측정 한계 초과)':''}</div>`;
+
+  /* 실시간 */
+  const n=clipCount();
+  $('live').innerHTML=`시료 질량 <b>${(m.rho*VOL*1000).toFixed(2)} g</b> · 붙는 클립 <b>${n}개</b>`;
+
+  /* 캡션 */
+  let cap;
+  if(st.mat==='fe'){
+    cap=`<b>강자성체</b>는 자기 구역이 있어 외부 자기장을 가하면 <b>같은 방향의 구역이 커지면서</b>
+      강하게 자기화된다. 자기장을 없애도 정렬이 남아
+      <span class="fig">M</span><sub>r</sub> = 9.97×10⁵ A/m의 <b>잔류 자화</b>가 생기므로 스스로 자석이 된다.`;
+  }else if(st.mat==='al'){
+    cap=`<b>상자성체</b>는 원자 자석이 무질서하게 흩어져 있다가 자기장을 가하면 같은 방향으로
+      <b>아주 약하게</b> 정렬된다(<span class="fig">χ</span> = +2.2×10⁻⁵).
+      자기장을 없애면 열운동 때문에 <b>곧바로</b> 무질서해진다.`;
+  }else{
+    cap=`<b>반자성체</b>는 원자 자석이 없지만 자기장을 가하면 유도 전류 효과로 자기장과
+      <b>반대 방향</b>으로 아주 약하게 자기화된다(<span class="fig">χ</span> = −9.7×10⁻⁶).
+      그래서 자석에 <b>밀려난다</b>.`;
+  }
+  $('caption').innerHTML=cap;
+}
+
+/* ══════════ 애니메이션 ══════════ */
+let last=0;
+const RATE=95;                       // mT/s
+function loop(ts){
+  if(!st.playing){last=0;return;}
+  if(!last)last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){requestAnimationFrame(loop);return;}
+  if(st.seq.length===0){ st.playing=false; $('play').textContent='▶ 걸었다 빼기'; render(); return; }
+  const tgt=st.seq[0], d=tgt-st.B, step=RATE*dt;
+  if(Math.abs(d)<=step){ st.B=tgt; st.seq.shift(); }
+  else st.B+=Math.sign(d)*step;
+  st.B=Math.round(st.B*10)/10;
+  $('sB').value=Math.round(st.B/2)*2;
+  updateM(); render();
+  if(st.playing) requestAnimationFrame(loop);
+}
+function start(seq){
+  st.seq=seq.slice(); st.playing=true; last=0;
+  $('play').textContent='⏸ 멈춤';
+  requestAnimationFrame(loop);
+}
+function stop(){ st.playing=false; st.seq=[]; last=0; $('play').textContent='▶ 걸었다 빼기'; }
+
+/* ══════════ 이벤트 ══════════ */
+function setMat(k){
+  st.mat=k; st.B=0; st.M=0; st.path=[[0,0]];
+  $('sB').value=0; stop();
+  document.querySelectorAll('.tab').forEach(x=>{ x.className='tab'+(x.dataset.mat===k?' on':''); });
+  void stage.offsetWidth;
+  render();
+}
+document.querySelectorAll('.tab').forEach(t=>{ t.onclick=()=>setMat(t.dataset.mat); });
+$('sB').oninput=e=>{ stop(); st.B=+e.target.value; updateM(); render(); };
+$('cWall').onchange=e=>{ st.showWall=e.target.checked; render(); };
+$('cPath').onchange=e=>{ st.showPath=e.target.checked; render(); };
+$('cMark').onchange=e=>{ st.showMark=e.target.checked; render(); };
+$('play').onclick=()=>{ if(st.playing){stop();render();} else start([100,0]); };
+$('loopb').onclick=()=>{ if(st.playing){stop();render();} else start([100,-100,100,0]); };
+$('reset').onclick=()=>{ stop(); st.B=0; st.M=0; st.path=[[0,0]]; $('sB').value=0; render(); };
+
+function jump(b){ st.B=b; $('sB').value=b; updateM(); }
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const p=b.dataset.p; stop();
+    if(p==='fe0'){ setMat('fe'); }
+    else if(p==='fesat'){ setMat('fe'); for(let v=0;v<=100;v+=4) jump(v); }
+    else if(p==='ferem'){ setMat('fe'); for(let v=0;v<=100;v+=4) jump(v); for(let v=100;v>=0;v-=4) jump(v); }
+    else if(p==='al100'){ setMat('al'); jump(100); }
+    else if(p==='cu100'){ setMat('cu'); jump(100); }
+    render();
+  };
+});
+
+render();
+</script>
+</body>
+</html>

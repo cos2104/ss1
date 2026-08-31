@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전자의 이중 슬릿 실험</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>전자의 이중 슬릿 실험</h1>
+    <p>전자를 한 개씩 쏘아 스크린에 점이 쌓이는 모습을 관찰하고, 입자성과 파동성을 함께 확인한다.
+       <span class="tag">교과서 92~95쪽 연계</span><span class="tag">d = 100 nm, a = 20 nm, L = 0.20 m</span><span class="tag">그림은 실제 비율이 아님</span></p>
+  </header>
+
+  <div class="layout">
+
+    <!-- ─────────── 무대 ─────────── -->
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="off">(가) 관측 장치 없음 — 간섭무늬</button>
+        <button class="tab" data-mode="on">(나) 관측 장치 켬 — 두 줄 무늬</button>
+      </div>
+
+      <svg id="stage" viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gGun" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#c9a066"/>
+            <stop offset="0.35" stop-color="#b0823f"/>
+            <stop offset="1" stop-color="#8e6529"/>
+          </linearGradient>
+          <linearGradient id="gWall" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#333a33"/>
+            <stop offset="0.75" stop-color="#454d44"/>
+            <stop offset="1" stop-color="#5c655a"/>
+          </linearGradient>
+          <clipPath id="clipA"><rect x="96" y="16" width="222" height="410"/></clipPath>
+          <clipPath id="clipB"><rect x="334" y="16" width="326" height="410"/></clipPath>
+          <clipPath id="clipScr"><rect x="660" y="20" width="72" height="400"/></clipPath>
+        </defs>
+
+        <g id="gStatic"></g>
+        <g id="gWave"></g>
+        <g id="gGlow"></g>
+        <g id="gDots"></g>
+        <g id="gFly"></g>
+        <g id="gHist"></g>
+        <g id="gTop"></g>
+      </svg>
+
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <!-- ─────────── 조작 패널 ─────────── -->
+    <div class="card panel">
+      <h2>전자의 속력</h2>
+      <div class="ctl">
+        <div class="top"><span>속력 <span class="sym">v</span></span>
+          <span class="val" id="vV">3.0 ×10⁶ m/s</span></div>
+        <input type="range" id="sV" min="1" max="6" step="0.1" value="3">
+      </div>
+
+      <h2>발사 속도 (연출)</h2>
+      <div class="seg" id="segRate">
+        <button class="segbtn" data-r="slow">느리게 — 한 개씩 천천히</button>
+        <button class="segbtn on" data-r="fast">빠르게</button>
+        <button class="segbtn" data-r="vfast">매우 빠르게 — 무늬 쌓기</button>
+      </div>
+
+      <h2>물질파 파장</h2>
+      <div class="calc" id="calcL"></div>
+
+      <h2>무늬 간격</h2>
+      <div class="calc" id="calcD"></div>
+
+      <div class="btnrow">
+        <button class="b" id="one">● 1개 발사</button>
+        <button class="b pri" id="play">▶ 연속 발사</button>
+      </div>
+      <div class="btnrow">
+        <button class="b" id="reset">↺ 화면 지우기</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="cWave" checked> 확률 파동(파면) 보기</label>
+      <label class="chk"><input type="checkbox" id="cCurve" checked> |Ψ|² 이론 곡선 보기</label>
+      <label class="chk"><input type="checkbox" id="cOver"> 스크린에 확률 분포 겹쳐 보기</label>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets">
+        <button class="preset" data-p="off,1.0,slow">(가) <b>느린 전자</b> · 한 개씩 천천히</button>
+        <button class="preset" data-p="off,3.0,vfast">(가) <b>3.0×10⁶ m/s</b> · 무늬 쌓기</button>
+        <button class="preset" data-p="off,6.0,vfast">(가) <b>빠른 전자</b> · 좁아진 무늬</button>
+        <button class="preset" data-p="on,3.0,slow">(나) <b>관측 장치 켬</b> · 한 개씩</button>
+        <button class="preset" data-p="on,3.0,vfast">(나) <b>관측 장치 켬</b> · 두 줄 확인</button>
+      </div>
+    </div>
+
+  <!-- ─────────── 탐구 활동 ─────────── -->
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        전자의 속력을 <span class="sym">v</span> = 1.0×10⁶ m/s 에서 6.0×10⁶ m/s 로 6배 높이면
+        스크린의 <b>무늬 간격</b>은 어떻게 변하는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">물질파 파장 <span class="sym">λ</span> = <span class="sym">h</span>/<span class="sym">mv</span> 이므로
+          속력이 6배가 되면 파장은 <b>1/6배</b>가 된다(7.28×10⁻¹⁰ m → 1.21×10⁻¹⁰ m).
+          무늬 간격 <span class="sym">Δy</span> = <span class="sym">λL</span>/<span class="sym">d</span> 도 파장에 비례하므로
+          <b>1.46 mm → 0.24 mm</b> 로 1/6배가 된다.
+          시뮬레이션에서 무늬가 촘촘해지고 가운데로 모이는 것을 확인할 수 있다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        (가)에서 전자를 <b>10개쯤</b> 쏘았을 때와 <b>3000개쯤</b> 쏘았을 때 스크린의 모습은 어떻게 다른가?
+        각각 전자의 어떤 성질을 보여 주는가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">10개일 때는 규칙을 찾을 수 없는 <b>점 몇 개</b>만 불규칙하게 찍힌다. 전자가 스크린에
+          한 점으로 도달하는 <b>입자성</b>을 보여 준다. 3000개가 쌓이면 밝고 어두운 띠가 번갈아 나타나는
+          <b>간섭무늬</b>가 드러나며, 이는 전자의 <b>파동성</b>을 보여 준다.
+          즉 점 하나하나의 위치는 예측할 수 없지만, 도착할 <b>확률</b>은 파동 함수의 제곱 |Ψ|²을 따른다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        <b>[오개념 점검]</b> "간섭무늬는 어떤 전자는 위 슬릿, 어떤 전자는 아래 슬릿을 지나서
+        <b>서로 다른 전자끼리</b> 간섭했기 때문에 생긴다." — 맞는 설명인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>틀린 설명이다.</b> «느리게»로 설정해 앞의 전자가 스크린에 도달한 뒤 다음 전자를 쏘아도
+          점이 쌓이면 똑같은 간섭무늬가 나타난다. 전자끼리 만날 기회가 없으므로 전자 사이의 간섭이 아니다.
+          <b>전자 1개가 확률 파동의 형태로 두 슬릿을 «동시에» 지나가 스스로 간섭</b>한 것으로 해석해야 한다.
+          그리고 스크린에 도달하는 순간에는 다시 입자처럼 <b>하나의 점</b>으로 흔적을 남긴다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        전자 현미경은 광학 현미경보다 훨씬 작은 것을 볼 수 있다. 이 시뮬레이션의
+        <span class="sym">λ</span> = <span class="sym">h</span>/<span class="sym">mv</span> 로 그 이유를 설명해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">현미경의 분해능은 사용하는 파동의 <b>파장이 짧을수록</b> 좋아진다.
+          <span class="sym">v</span> = 6.0×10⁶ m/s 인 전자의 물질파 파장은
+          <b>1.21×10⁻¹⁰ m(≈0.12 nm)</b> 로, 가시광선(약 500 nm)의 <b>약 1/4000</b>이다.
+          그래서 전자 현미경은 빛으로는 구별할 수 없는 바이러스나 원자 배열까지 볼 수 있다.
+          전압을 높여 전자를 더 빠르게 가속할수록 파장이 짧아져 더 세밀하게 볼 수 있다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        (나)처럼 관측 장치를 켜면 왜 간섭무늬가 사라질까? 또, 야구공(0.15 kg, 40 m/s)을
+        이중 슬릿에 던지면 간섭무늬가 보일까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa">어느 슬릿을 지났는지 «알게 되는» 순간 두 경로가 더 이상 겹쳐질 수 없어
+          간섭항이 사라지고, 각 슬릿을 지난 전자들의 분포를 그냥 더한 <b>두 줄</b>만 남는다.
+          <b>측정이라는 행위가 양자의 상태에 영향을 준다.</b>
+          야구공은 <span class="sym">λ</span> = 6.63×10⁻³⁴ ÷ (0.15 × 40) = <b>1.1×10⁻³⁴ m</b> 로
+          원자 크기(10⁻¹⁰ m)보다도 10²⁴배나 작아, 무늬 간격이 측정할 수 없을 만큼 좁다.
+          그래서 거시 세계에서는 파동성이 드러나지 않는다.</div>
+      </details>
+    </div>
+  </div>
+  </div><!-- /layout -->
+
+  <div class="foot">전자의 이중 슬릿 실험 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   상수 · 기하
+   ══════════════════════════════════════════════════════════ */
+const OUT='#463a2b';
+const $=id=>document.getElementById(id);
+
+const H_PL = 6.63e-34;      // 플랑크 상수 (J·s)
+const M_E  = 9.11e-31;      // 전자 질량 (kg)
+const D_SL = 1.0e-7;        // 슬릿 간격 d = 100 nm
+const A_SL = 2.0e-8;        // 슬릿 폭   a = 20 nm
+const L_SC = 0.20;          // 슬릿-스크린 거리 L = 0.20 m
+const YMAX = 4;             // 스크린 표시 범위 ±4 mm
+
+/* 화면 좌표 */
+const YTOP=20, YBOT=420, YC=220, PXMM=50;      // 1 mm = 50 px
+const GUNX=40, GUNY=190, GUNW=46, GUNH=60;
+const BX=318, BW=16;                            // 이중 슬릿 판
+const SLIT1=185, SLIT2=255, SLITH=20;           // 슬릿 중심 y, 틈 높이
+const SX0=660, SW=72;                           // 스크린
+const HX0=796, HW=182;                          // 히스토그램 기준선 · 최대 길이
+const NMAX=5000;
+
+const y2px = ymm => YC - ymm*PXMM;
+const px2y = py  => (YC - py)/PXMM;
+
+const RATE={ slow:{dur:1.7, cps:1.0,  ko:'느리게'},
+             fast:{dur:0.55,cps:10,   ko:'빠르게'},
+             vfast:{dur:0.16,cps:130, ko:'매우 빠르게'} };
+
+const st={ mode:'off', v:3.0, rate:'fast',
+           wave:true, curve:true, over:false,
+           playing:false, n:0 };
+
+/* ══════════════════════════════════════════════════════════
+   물리 계산
+   ══════════════════════════════════════════════════════════ */
+function lam(){ return H_PL/(M_E * st.v*1e6); }          // 물질파 파장 (m)
+function dy(){  return lam()*L_SC/D_SL; }                 // 무늬 간격 (m)
+function envHalfMM(){ return lam()*L_SC/A_SL*1000; }      // 단일 슬릿 첫 어두운 지점 (mm)
+
+/* 스크린 y(mm) 에서의 전자 발견 확률 밀도 */
+function intensity(ymm){
+  const y=ymm*1e-3, l=lam();
+  if(st.mode==='off'){
+    const u=Math.PI*A_SL*y/(l*L_SC);
+    const env=Math.abs(u)<1e-9 ? 1 : Math.pow(Math.sin(u)/u,2);
+    const w=Math.PI*D_SL*y/(l*L_SC);
+    return env*Math.pow(Math.cos(w),2);          // 이중 슬릿 간섭 × 단일 슬릿 포락선
+  }else{
+    /* 어느 슬릿을 지났는지 알면 간섭항이 사라진다 → 두 분포의 단순 합 */
+    const s=(SLIT2-SLIT1)/2/PXMM;                // 두 줄의 중심 (mm)
+    const sg=Math.min(0.34, Math.max(0.12, 0.10+0.06*envHalfMM()));
+    return 0.5*(Math.exp(-Math.pow((ymm-s)/sg,2)/2)+Math.exp(-Math.pow((ymm+s)/sg,2)/2));
+  }
+}
+
+/* 가중 난수 — 누적 분포 함수 */
+const NB=800;
+let cdf=new Float64Array(NB+1);
+function buildCDF(){
+  let s=0;
+  for(let i=0;i<NB;i++){
+    const ymm=-YMAX+(i+0.5)*(2*YMAX/NB);
+    s+=Math.max(0,intensity(ymm)); cdf[i+1]=s;
+  }
+  if(s<=0)s=1;
+  for(let i=0;i<=NB;i++) cdf[i]/=s;
+}
+function sampleY(){
+  const u=Math.random(); let lo=0,hi=NB-1;
+  while(lo<hi){ const m=(lo+hi)>>1; if(cdf[m+1]<u) lo=m+1; else hi=m; }
+  return -YMAX+(lo+Math.random())*(2*YMAX/NB);
+}
+
+/* ══════════════════════════════════════════════════════════
+   보조 함수
+   ══════════════════════════════════════════════════════════ */
+const supN = n => '<sup>'+String(n).replace('-','−')+'</sup>';
+function sci(x,d){
+  d=(d===undefined)?2:d;
+  if(!isFinite(x)||x===0) return '0';
+  let e=Math.floor(Math.log10(Math.abs(x))), m=x/Math.pow(10,e);
+  if(Math.abs(m)>=10){ m/=10; e++; }
+  return m.toFixed(d)+'×10'+supN(e);
+}
+function arrowH(x,y,len,color,dark,th,hl,hw){
+  th=th||13; hl=hl||22; hw=hw||27;
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+/* 중심 (cx,cy), 반지름 r, ±adeg 범위의 오른쪽으로 볼록한 원호 */
+function arcPath(cx,cy,r,adeg){
+  const a=adeg*Math.PI/180;
+  const x1=(cx+r*Math.cos(-a)).toFixed(1), y1=(cy+r*Math.sin(-a)).toFixed(1);
+  const x2=(cx+r*Math.cos( a)).toFixed(1), y2=(cy+r*Math.sin( a)).toFixed(1);
+  return `M ${x1} ${y1} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${x2} ${y2}`;
+}
+function koText(x,y,s,size,color,anchor,bold){
+  return `<text x="${x}" y="${y}" font-size="${size||15}" fill="${color||'#3a3226'}"
+    text-anchor="${anchor||'middle'}" font-weight="${bold?700:400}"
+    font-family="Pretendard, Malgun Gothic, sans-serif"
+    paint-order="stroke" stroke="#fff" stroke-width="3.5" stroke-linejoin="round">${s}</text>`;
+}
+function electron(x,y,r){
+  r=r||8;
+  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#5b8fd9"
+      stroke="#2f5fa8" stroke-width="2"/>
+    <rect x="${(x-r*0.45).toFixed(1)}" y="${(y-1.3).toFixed(1)}" width="${(r*0.9).toFixed(1)}"
+      height="2.6" rx="1.3" fill="#fff"/>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   누적 자료
+   ══════════════════════════════════════════════════════════ */
+const HB=200;                       // 히스토그램 칸 수 (400px / 2px)
+let hist=new Int32Array(HB);
+let histMax=0;
+let pendingDots='';
+let lastY=null;
+
+function clearScreen(){
+  st.n=0; hist=new Int32Array(HB); histMax=0;
+  flights.length=0; pendingDots=''; lastY=null; spawnAcc=0;
+  $('gDots').innerHTML='';
+  drawStatic(); drawDynamic();
+}
+
+/* ══════════════════════════════════════════════════════════
+   정지 장면
+   ══════════════════════════════════════════════════════════ */
+function drawStatic(){
+  let o='';
+
+  /* 배경 판 */
+  o+=`<rect x="12" y="10" width="730" height="420" rx="14" fill="#e9edf6" stroke="#d3daea" stroke-width="1.5"/>`;
+
+  /* 확률 파동 — 정지 파면 */
+  if(st.wave && st.mode==='off'){
+    let a='';
+    for(let r=34;r<=250;r+=25)
+      a+=`<path d="${arcPath(96,YC,r,52)}" fill="none" stroke="#a8bfe0" stroke-width="2.2" opacity=".75"/>`;
+    o+=`<g clip-path="url(#clipA)">${a}</g>`;
+    let b='';
+    for(const cy of [SLIT1,SLIT2])
+      for(let r=24;r<=400;r+=25)
+        b+=`<path d="${arcPath(BX+BW+2,cy,r,74)}" fill="none" stroke="#a8bfe0" stroke-width="2.2" opacity=".7"/>`;
+    o+=`<g clip-path="url(#clipB)">${b}</g>`;
+  }
+
+  /* 전자총 */
+  o+=`<rect x="${GUNX+GUNW}" y="${YC-7}" width="12" height="14" rx="2" fill="#6f5a3a" stroke="${OUT}" stroke-width="2.5"/>`;
+  o+=`<rect x="${GUNX}" y="${GUNY}" width="${GUNW}" height="${GUNH}" rx="3"
+        fill="url(#gGun)" stroke="${OUT}" stroke-width="3.2"/>`;
+  o+=`<line x1="${GUNX+9}" y1="${GUNY+7}" x2="${GUNX+9}" y2="${GUNY+GUNH-7}"
+        stroke="#e0c091" stroke-width="3" opacity=".7" stroke-linecap="round"/>`;
+
+  /* 이중 슬릿 판 */
+  const seg=[[YTOP,SLIT1-SLITH/2],[SLIT1+SLITH/2,SLIT2-SLITH/2],[SLIT2+SLITH/2,YBOT]];
+  for(const s of seg)
+    o+=`<rect x="${BX}" y="${s[0]}" width="${BW}" height="${s[1]-s[0]}"
+          fill="url(#gWall)" stroke="${OUT}" stroke-width="2.6"/>`;
+
+  /* 관측 장치 */
+  if(st.mode==='on'){
+    o+=`<line x1="${BX+22}" y1="${SLIT2+14}" x2="${BX+34}" y2="${SLIT2+42}"
+          stroke="#9a9187" stroke-width="5" stroke-linecap="round"/>`;
+    o+=`<rect x="${BX+18}" y="${SLIT2+40}" width="38" height="28" rx="6"
+          fill="#d5d4cd" stroke="${OUT}" stroke-width="3"/>`;
+    o+=`<circle id="detEye" cx="${BX+37}" cy="${SLIT2+54}" r="7.5" fill="#5a6068" stroke="${OUT}" stroke-width="2.5"/>`;
+    o+=koText(BX+62,SLIT2+62,'관측 장치',14.5,'#3a3226','start',true);
+  }
+
+  /* 스크린 */
+  o+=`<rect x="${SX0}" y="${YTOP}" width="${SW}" height="${YBOT-YTOP}"
+        fill="#141416" stroke="${OUT}" stroke-width="3"/>`;
+
+  /* 스크린 위 확률 분포 겹쳐 보기 */
+  if(st.over){
+    let g='',Im=0;
+    for(let py=YTOP;py<YBOT;py+=2) Im=Math.max(Im,intensity(px2y(py)));
+    if(Im<=0)Im=1;
+    for(let py=YTOP;py<YBOT;py+=2){
+      const v=intensity(px2y(py))/Im;
+      if(v>0.02) g+=`<rect x="${SX0}" y="${py}" width="${SW}" height="2.2" fill="#8fb6ee" opacity="${(v*0.45).toFixed(3)}"/>`;
+    }
+    o+=`<g clip-path="url(#clipScr)">${g}</g>`;
+  }
+
+  /* 세로 눈금 (스크린 오른쪽) */
+  const ticks=[[4,'+4'],[2,'+2'],[0,'0'],[-2,'−2'],[-4,'−4']];
+  for(const t of ticks){
+    const py=y2px(t[0]);
+    o+=`<line x1="${SX0+SW}" y1="${py}" x2="${SX0+SW+9}" y2="${py}" stroke="#b3a992" stroke-width="2"/>`;
+    o+=koText(SX0+SW+30,py+5,t[1],12.5,'#8a7c68','middle',false);
+  }
+  o+=`<text x="${SX0+SW+30}" y="${YTOP-6}" font-size="12.5" fill="#8a7c68" text-anchor="middle"
+      font-family="Pretendard, Malgun Gothic, sans-serif"><tspan font-family="Times New Roman, serif"
+      font-style="italic">y</tspan> (mm)</text>`;
+
+  /* 히스토그램 판 */
+  o+=`<rect x="788" y="10" width="198" height="420" rx="10" fill="#fbf8f1" stroke="#e0d6c2" stroke-width="1.5"/>`;
+  o+=`<line x1="${HX0}" y1="${YTOP}" x2="${HX0}" y2="${YBOT}" stroke="#c9bda6" stroke-width="2"/>`;
+
+  /* |Ψ|² 이론 곡선 */
+  if(st.curve){
+    let Im=0;
+    for(let py=YTOP;py<=YBOT;py+=1) Im=Math.max(Im,intensity(px2y(py)));
+    if(Im<=0)Im=1;
+    let d=`M ${HX0} ${YTOP}`;
+    for(let py=YTOP;py<=YBOT;py+=2)
+      d+=` L ${(HX0+HW*intensity(px2y(py))/Im).toFixed(1)} ${py}`;
+    o+=`<path d="${d} L ${HX0} ${YBOT} Z" fill="#cfe0f6" opacity=".55"/>`;
+    o+=`<path d="${d}" fill="none" stroke="#6f9ad6" stroke-width="2"/>`;
+  }
+  $('gStatic').innerHTML=o;
+
+  /* 라벨 */
+  let t='';
+  t+=koText(GUNX+GUNW/2+4,450,'전자총',15,'#3a3226','middle',true);
+  t+=koText(BX+BW/2,450,'이중 슬릿',15,'#3a3226','middle',true);
+  t+=koText(SX0+SW/2,450,'스크린',15,'#3a3226','middle',true);
+  t+=koText(HX0+HW/2,450,'누적 밝기 분포',15,'#3a3226','middle',true);
+  if(st.wave && st.mode==='off') t+=koText(150,60,'확률 파동',14.5,'#3d5a86','middle',true);
+  t+=`<text x="978" y="34" font-size="12.5" text-anchor="end" fill="#3d5a86" font-weight="700"
+      font-family="Pretendard, Malgun Gothic, sans-serif"
+      paint-order="stroke" stroke="#fff" stroke-width="3.5">|<tspan font-family="Times New Roman, serif" font-style="italic">Ψ</tspan>|² (이론)</text>`;
+  t+=koText(978,52,'■ 누적 전자 수',12.5,'#b83c17','end',true);
+  $('gTop').innerHTML=t;
+}
+
+/* ══════════════════════════════════════════════════════════
+   움직이는 장면
+   ══════════════════════════════════════════════════════════ */
+const flights=[];
+let spawnAcc=0;
+
+function fire(){
+  if(st.n+flights.length>=NMAX) return;
+  flights.push({t:0, dur:RATE[st.rate].dur,
+                slit: Math.random()<0.5?0:1,
+                ymm: sampleY(),
+                xs: SX0+7+Math.random()*(SW-14)});
+}
+function land(f){
+  const py=y2px(f.ymm);
+  pendingDots+=`<circle cx="${f.xs.toFixed(1)}" cy="${py.toFixed(1)}" r="1.7" fill="#ffffff" opacity=".92"/>`;
+  const b=Math.min(HB-1,Math.max(0,Math.floor((f.ymm+YMAX)/(2*YMAX)*HB)));
+  hist[b]++; if(hist[b]>histMax) histMax=hist[b];
+  st.n++; lastY=f.ymm;
+}
+
+function drawDynamic(){
+  /* 새 점 추가 */
+  if(pendingDots){ $('gDots').insertAdjacentHTML('beforeend',pendingDots); pendingDots=''; }
+
+  /* 비행 중인 전자 · 파면 */
+  let fly='', glow='', det=false, nGlow=0;
+  for(const f of flights){
+    const slitY = f.slit===0?SLIT1:SLIT2;
+    if(f.t<0.45){
+      const p=f.t/0.45;
+      const tx = st.mode==='on'? BX : BX;
+      const ty = st.mode==='on'? slitY : YC;
+      const x = 96+(tx-96)*p, y = YC+(ty-YC)*p;
+      fly+=electron(x,y,8);
+    }else{
+      const p=(f.t-0.45)/0.55;
+      if(st.mode==='on'){
+        if(p<0.12) det=true;
+        const x=(BX+BW)+(f.xs-(BX+BW))*p, y=slitY+(y2px(f.ymm)-slitY)*p;
+        fly+=electron(x,y,8);
+      }else if(st.wave && nGlow<4){
+        nGlow++;
+        const r=10+p*(SX0-BX-BW+16);
+        let b='';
+        for(const cy of [SLIT1,SLIT2])
+          b+=`<path d="${arcPath(BX+BW+2,cy,r,74)}" fill="none" stroke="#4b7fc4" stroke-width="3.4" opacity="${(0.9-0.35*p).toFixed(2)}"/>`;
+        glow+=`<g clip-path="url(#clipB)">${b}</g>`;
+      }
+    }
+  }
+  /* 발사 전 안내 표시 */
+  if(flights.length===0 && st.n===0){
+    fly+=electron(112,YC,8);
+    fly+=arrowH(126,YC,44,'#d93a2b','#a52a1e',8,16,20);
+    fly+=koText(140,YC-22,'전자',14.5,'#a52a1e','middle',true);
+  }
+  $('gFly').innerHTML=fly;
+  $('gGlow').innerHTML=glow;
+  if(det && $('detEye')) $('detEye').setAttribute('fill','#e8562a');
+  else if($('detEye')) $('detEye').setAttribute('fill','#5a6068');
+
+  /* 히스토그램 */
+  let h='';
+  const mx=Math.max(1,histMax);
+  const bh=(YBOT-YTOP)/HB;
+  for(let i=0;i<HB;i++){
+    if(!hist[i]) continue;
+    const py=YBOT-(i+1)*bh;
+    h+=`<rect x="${HX0}" y="${py.toFixed(1)}" width="${(HW*hist[i]/mx).toFixed(1)}"
+         height="${(bh+0.4).toFixed(1)}" fill="#e8562a" opacity=".8"/>`;
+  }
+  $('gHist').innerHTML=h;
+
+  /* 실시간 표시 */
+  $('live').innerHTML = `누적 전자 수 <b>${st.n}</b> 개`
+    + (lastY!==null ? ` · 마지막 도착 <b>${lastY>=0?'+':'−'}${Math.abs(lastY).toFixed(2)} mm</b>` : '')
+    + (st.n>=NMAX ? '<br>최대 5000개까지 쌓았다. «화면 지우기»로 다시 시작한다.' : '');
+}
+
+/* ══════════════════════════════════════════════════════════
+   패널 숫자 · 캡션
+   ══════════════════════════════════════════════════════════ */
+function updatePanel(){
+  const l=lam(), D=dy();
+  $('vV').textContent=st.v.toFixed(1)+' ×10⁶ m/s';
+
+  $('calcL').className='calc';
+  $('calcL').innerHTML=
+    `<div class="eq"><span class="sym">λ</span> = <span class="sym">h</span> / <span class="sym">m</span><span class="sym">v</span></div>`+
+    `<div class="st">= 6.63×10${supN(-34)} ÷ (9.11×10${supN(-31)} × ${sci(st.v*1e6,2)})<br>`+
+    `= <b>${sci(l,2)} m</b> = <b>${(l*1e9).toFixed(3)} nm</b></div>`;
+
+  if(st.mode==='off'){
+    $('calcD').className='calc good';
+    $('calcD').innerHTML=
+      `<div class="eq"><span class="sym">Δy</span> = <span class="sym">λL</span> / <span class="sym">d</span></div>`+
+      `<div class="st">= (${sci(l,2)} × 0.20) ÷ 1.0×10${supN(-7)}<br>`+
+      `= <b>${sci(D,2)} m</b> = <b>${(D*1e3).toFixed(2)} mm</b><br>`+
+      `밝은 무늬 사이의 간격이다.</div>`;
+  }else{
+    $('calcD').className='calc bad';
+    $('calcD').innerHTML=
+      `<div class="eq"><span class="sym">I</span> = ½(<span class="sym">I</span><sub>1</sub> + <span class="sym">I</span><sub>2</sub>)</div>`+
+      `<div class="st">어느 슬릿을 지났는지 «알게» 되면 두 경로가 겹치지 않아<br>`+
+      `간섭항 cos²(<span class="sym">πdy</span>/<span class="sym">λL</span>) 이 <b>사라진다</b>.<br>`+
+      `→ 무늬 간격 <span class="sym">Δy</span> = <b>없음</b> (슬릿 모양의 두 줄)</div>`;
+  }
+
+  $('caption').innerHTML = st.mode==='off'
+    ? `<b>(가)</b> 전자를 1개씩 쏘면 스크린에는 <b>점 1개</b>가 찍힌다(입자성). 점이 쌓일수록
+       확률 파동 |<span class="fig">Ψ</span>|²을 따라 <b>간섭무늬</b>가 드러난다(파동성).
+       무늬 간격은 <span class="fig">Δy</span> = <span class="fig">λL</span>/<span class="fig">d</span> =
+       <b>${(dy()*1e3).toFixed(2)} mm</b> 이다.`
+    : `<b>(나)</b> 슬릿에 <b>관측 장치</b>를 두면 전자가 어느 슬릿을 지났는지 알게 된다.
+       그 순간 파동성이 드러나지 않아 <b>간섭무늬가 사라지고</b>, 슬릿 모양의 <b>두 줄</b>만 남는다.
+       측정이라는 행위가 양자의 상태를 바꾼 것이다.`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   애니메이션 루프
+   ══════════════════════════════════════════════════════════ */
+let last=0, looping=false;
+function ensureLoop(){ if(looping) return; looping=true; last=0; requestAnimationFrame(loop); }
+function loop(ts){
+  if(!st.playing && flights.length===0){ looping=false; last=0; drawDynamic(); return; }
+  if(!last) last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){ requestAnimationFrame(loop); return; }
+
+  if(st.playing && st.n+flights.length<NMAX){
+    spawnAcc+=dt*RATE[st.rate].cps;
+    while(spawnAcc>=1 && st.n+flights.length<NMAX){ spawnAcc-=1; fire(); }
+    if(spawnAcc>3) spawnAcc=3;
+  }
+  for(let i=flights.length-1;i>=0;i--){
+    const f=flights[i]; f.t+=dt/f.dur;
+    if(f.t>=1){ land(f); flights.splice(i,1); }
+  }
+  if(st.playing && st.n>=NMAX && flights.length===0) stopPlay();
+
+  drawDynamic();
+  requestAnimationFrame(loop);
+}
+function stopPlay(){ st.playing=false; $('play').textContent='▶ 연속 발사'; }
+
+/* ══════════════════════════════════════════════════════════
+   이벤트
+   ══════════════════════════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); st.mode=t.dataset.mode;
+    stopPlay(); buildCDF(); clearScreen(); updatePanel();
+  };
+});
+document.querySelectorAll('#segRate .segbtn').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#segRate .segbtn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); st.rate=b.dataset.r;
+  };
+});
+$('sV').oninput=e=>{ st.v=+e.target.value; buildCDF(); clearScreen(); updatePanel(); };
+$('cWave').onchange =e=>{ st.wave =e.target.checked; drawStatic(); };
+$('cCurve').onchange=e=>{ st.curve=e.target.checked; drawStatic(); };
+$('cOver').onchange =e=>{ st.over =e.target.checked; drawStatic(); };
+
+$('one').onclick=()=>{ stopPlay(); fire(); ensureLoop(); };
+$('play').onclick=()=>{
+  if(st.playing){ stopPlay(); return; }
+  if(st.n>=NMAX) clearScreen();
+  st.playing=true; $('play').textContent='⏸ 멈춤'; ensureLoop();
+};
+$('reset').onclick=()=>{ stopPlay(); clearScreen(); };
+
+document.querySelectorAll('.preset').forEach(b=>{
+  b.onclick=()=>{
+    const p=b.dataset.p.split(',');
+    st.mode=p[0]; st.v=+p[1]; st.rate=p[2];
+    $('sV').value=st.v;
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.mode===st.mode));
+    document.querySelectorAll('#segRate .segbtn').forEach(x=>x.classList.toggle('on',x.dataset.r===st.rate));
+    stopPlay(); buildCDF(); clearScreen(); updatePanel();
+  };
+});
+
+buildCDF(); drawStatic(); updatePanel(); drawDynamic();
+</script>
+</body>
+</html>

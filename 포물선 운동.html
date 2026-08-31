@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>포물선 운동</title>
+<style>
+  :root{
+    --paper:#fdfaf3; --ink:#3a3226; --line:#e0d6c2;
+    --blue:#2f6fd0; --blue-d:#1c4c96;
+    --orange:#e8562a; --orange-d:#b83c17;
+    --teal:#2ba39b; --teal-d:#1d7a74;
+    --red:#d93a2b; --red-d:#a52a1e;
+    --card:#ffffff; --muted:#7d7263;
+    --accent:#c9451f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    line-height:1.6; padding:18px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.hd{margin-bottom:14px}
+  header.hd h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;
+    border-left:7px solid var(--orange); padding-left:12px;}
+  header.hd p{margin:0 0 0 19px;color:var(--muted);font-size:14px}
+  .tag{display:inline-block;background:#f1ece0;border:1px solid var(--line);
+    border-radius:999px;padding:1px 9px;font-size:12px;color:#8a7c68;margin-left:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  .layout > .panel  {grid-column:2;grid-row:1 / span 2}
+  .layout > .explore{grid-column:1;grid-row:2}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .layout > .panel, .layout > .explore{grid-column:1;grid-row:auto}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 2px 0 #efe8d9; overflow:hidden;}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#faf6ec}
+  .tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;
+    padding:12px 8px;font:inherit;font-size:15px;font-weight:700;color:#8b8071;
+    border-bottom:3px solid transparent;transition:.15s;}
+  .tab:hover{background:#f4eee0}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:#fff}
+  #stage{display:block;width:100%;height:auto;background:#fff;touch-action:none}
+  .caption{padding:12px 18px;border-top:1px dashed var(--line);background:#fffdf7;font-size:15px;}
+  .caption b{color:var(--accent)}
+  .caption .fig{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+  .panel{padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--ink);letter-spacing:-.02em}
+  .panel h2:not(:first-child){margin-top:20px}
+  .ctl{margin-bottom:13px}
+  .ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:3px}
+  .ctl .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+  input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+  .ctl.m input[type=range]{accent-color:#9a8a6d}
+  .ctl.m .val{color:#7a6c52}
+  .calc{background:#fff8ec;border:1px solid #f0dfc0;border-radius:10px;padding:12px 13px;
+    font-size:14px;margin:4px 0 14px;}
+  .calc .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;
+    margin:2px 0 8px;color:var(--orange-d);font-weight:700;}
+  .calc .st{font-size:13px;color:#6b6152;text-align:center;line-height:1.55}
+  .calc.good{background:#eefaf3;border-color:#bfe3cd}
+  .calc.good .eq{color:#1d7a50}
+  .calc.bad{background:#fdeeee;border-color:#f2c7c2}
+  .calc.bad .eq{color:#b0271d}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  button.b{flex:1;appearance:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;}
+  button.b:hover{background:#f7f2e6}
+  button.b.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+  button.b.pri:hover{background:var(--orange-d)}
+  .live{font-size:13px;color:#6b6152;text-align:center;margin:-4px 0 12px;
+    padding:7px 8px;border:1px dashed var(--line);border-radius:8px;background:#fbf8f1;}
+  .live b{color:var(--accent);font-variant-numeric:tabular-nums}
+  label.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0;cursor:pointer;color:#5f574a}
+  label.chk input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .preset:hover{background:#f7f2e6;border-color:#cbbfa6}
+  .preset b{color:var(--accent)}
+  .seg{display:flex;flex-direction:column;gap:6px}
+  .segbtn{text-align:left;appearance:none;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;}
+  .segbtn:hover{background:#f7f2e6}
+  .segbtn.on{background:#fff5f0;border-color:#e8a58c;color:var(--accent);font-weight:700}
+  .explore{padding:18px 20px}
+  .explore h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}
+  .explore h2::before{content:"탐구";background:var(--accent);color:#fff;font-size:12px;
+    padding:2px 8px;border-radius:5px;margin-right:8px;vertical-align:2px}
+  .q{border-top:1px dashed var(--line);padding:12px 0}
+  .q:first-of-type{border-top:0;padding-top:0}
+  .q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .q .qt .no{color:var(--accent);margin-right:5px}
+  .q .qa{font-size:14px;color:#5a5245;background:#f8f4ea;border-left:3px solid var(--orange);
+    padding:9px 12px;border-radius:0 8px 8px 0;margin-top:8px;}
+  .q details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;
+    list-style:none;display:inline-block;padding:3px 10px;border:1px solid #f0d7c8;
+    border-radius:999px;background:#fff5f0;}
+  .q details summary::-webkit-details-marker{display:none}
+  .q details[open] summary{background:#f3ece0;color:#8a7c68;border-color:var(--line)}
+  .sym{font-family:"Times New Roman",serif;font-style:italic}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a89b86}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>포물선 운동</h1>
+    <p>공을 각도 <span class="sym">θ</span>로 비스듬히 던졌을 때, 수평 방향과 연직 방향으로 나누어 운동을 분석해 보자.
+       <span class="tag">역학과 에너지 18~21쪽 · 그림 Ⅰ-9</span><span class="tag">공기 저항 무시</span><span class="tag">g = 9.8 m/s²</span><span class="tag">공 0.6 kg</span></p>
+  </header>
+
+  <div class="layout">
+
+    <!-- ─────────── 무대 ─────────── -->
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-mode="a">(가) 궤적과 속도 분해</button>
+        <button class="tab" data-mode="b">(나) 각도와 사거리</button>
+        <button class="tab" data-mode="c">(다) 역학적 에너지</button>
+      </div>
+
+      <svg id="stage" viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gBall" cx="0.35" cy="0.3" r="0.85">
+            <stop offset="0" stop-color="#f8c58f"/>
+            <stop offset="1" stop-color="#dd8340"/>
+          </radialGradient>
+          <clipPath id="ballClip"><circle cx="0" cy="0" r="40"/></clipPath>
+          <linearGradient id="gRock" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e6d7b8"/>
+            <stop offset="1" stop-color="#c9b590"/>
+          </linearGradient>
+        </defs>
+        <g id="scene"></g>
+      </svg>
+
+      <div class="caption" id="caption"></div>
+    </div>
+
+    <!-- ─────────── 조작 패널 ─────────── -->
+    <div class="card panel">
+      <h2>던지기 조건</h2>
+
+      <div class="ctl">
+        <div class="top"><span>처음 속력 <span class="sym">v</span><sub>0</sub></span>
+          <span class="val" id="vV0">20.0 m/s</span></div>
+        <input type="range" id="sV0" min="5" max="30" step="0.5" value="20">
+      </div>
+
+      <div class="ctl">
+        <div class="top"><span>발사 각도 <span class="sym">θ</span></span>
+          <span class="val" id="vTh">45°</span></div>
+        <input type="range" id="sTh" min="10" max="80" step="1" value="45">
+      </div>
+
+      <div class="ctl m">
+        <div class="top"><span>처음 높이 <span class="sym">h</span><sub>0</sub></span>
+          <span class="val" id="vH0">0.0 m</span></div>
+        <input type="range" id="sH0" min="0" max="20" step="0.5" value="0">
+      </div>
+
+      <div class="ctl m">
+        <div class="top"><span>시간 <span class="sym">t</span> (0 ~ <span class="sym">T</span>)</span>
+          <span class="val" id="vT">0.00 s</span></div>
+        <input type="range" id="sT" min="0" max="1" step="0.002" value="0.32">
+      </div>
+
+      <h2>계산</h2>
+      <div class="calc" id="calcH"></div>
+      <div class="calc" id="calcR"></div>
+
+      <div class="btnrow">
+        <button class="b pri" id="play">▶ 던지기</button>
+        <button class="b" id="reset">↺ 처음으로</button>
+      </div>
+      <div class="live" id="live"></div>
+
+      <label class="chk"><input type="checkbox" id="cVec" checked> 속도의 수평·연직 성분 보기</label>
+      <label class="chk"><input type="checkbox" id="cKey" checked> 발사점·최고점·도달점에도 표시</label>
+      <label class="chk"><input type="checkbox" id="cDots" checked> 0.2초 간격 위치 점 찍기</label>
+      <label class="chk"><input type="checkbox" id="cDim" checked> <span>최고점 <span class="sym">H</span> · 사거리 <span class="sym">R</span> 치수선</span></label>
+      <label class="chk"><input type="checkbox" id="cCo"> <span>같은 사거리를 만드는 여각(90°−<span class="sym">θ</span>) 함께 보기</span></label>
+
+      <h2>상황 불러오기</h2>
+      <div class="presets">
+        <button class="preset" data-p="20,45,0">교과서 <b>확인 03</b> · 20 m/s, 45°</button>
+        <button class="preset" data-p="20,30,0">여각 비교 · <b>30°</b> (여각 켜기)</button>
+        <button class="preset" data-p="20,60,0">여각 비교 · <b>60°</b> (여각 켜기)</button>
+        <button class="preset" data-p="8,52,2">농구 <b>자유투</b> · 8 m/s, 52°, 2 m</button>
+        <button class="preset" data-p="20,35,20">절벽 <b>20 m</b> 위에서 · 20 m/s, 35°</button>
+      </div>
+    </div>
+
+  <!-- ─────────── 탐구 활동 ─────────── -->
+  <div class="card explore">
+    <h2>생각해 보기</h2>
+
+    <div class="q">
+      <div class="qt"><span class="no">1</span>
+        <span class="sym">v</span><sub>0</sub> = 20 m/s, <span class="sym">θ</span> = 30°,
+        <span class="sym">h</span><sub>0</sub> = 0 으로 맞추고 최고점 높이 <span class="sym">H</span>,
+        비행 시간 <span class="sym">T</span>, 사거리 <span class="sym">R</span>를 계산한 뒤 화면과 비교해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">v</span><sub>0</sub>sin<span class="sym">θ</span> = 20 × 0.5 = 10 m/s 이므로
+          <span class="sym">H</span> = 10² / (2 × 9.8) = <b>5.10 m</b>,
+          <span class="sym">T</span> = 2 × 10 / 9.8 = <b>2.04 s</b>,
+          <span class="sym">R</span> = 20² × sin60° / 9.8 = 400 × 0.866 / 9.8 = <b>35.35 m</b> 이다.
+          수평 속도 <span class="sym">v<sub>x</sub></span> = 20 × cos30° = 17.32 m/s 가 2.04 s 동안 일정하게 유지되므로
+          17.32 × 2.04 = 35.3 m 로도 같은 값이 나온다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">2</span>
+        여각 보기를 켜고 <span class="sym">θ</span> = 30°와 60°를 비교해 보자.
+        두 궤적의 <b>사거리</b>는 어떠한가? 두 궤적에서 <b>다른</b> 점은 무엇인가?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">R</span> = <span class="sym">v</span><sub>0</sub>²sin2<span class="sym">θ</span> / <span class="sym">g</span> 인데
+          sin(2×30°) = sin(2×60°) = sin60° = 0.866 이므로 <b>사거리는 35.35 m 로 같다</b>.
+          그러나 60°는 최고점이 15.31 m, 비행 시간 3.53 s 로,
+          30°의 5.10 m · 2.04 s 보다 훨씬 높고 오래 난다. 대신 수평 속도는 30°가 17.32 m/s 로 60°의 10 m/s 보다 크다.
+          <b>높이 × 시간</b>과 <b>수평 속력</b>이 서로 보상되어 같은 거리에 떨어지는 것이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">3</span>
+        공이 앞으로 계속 나아가므로 <b>수평 방향으로도 힘이 계속 작용한다</b>고 생각하기 쉽다.
+        정말 그럴까? 화면의 파란 화살표 길이를 보며 판단해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>아니다.</b> 공기 저항을 무시하면 손을 떠난 공에 작용하는 힘은 <b>연직 아래 방향의 중력뿐</b>이다.
+          수평 방향의 힘은 <b>0</b>이므로 <span class="sym">a<sub>x</sub></span> = 0 이고,
+          수평 속도는 <span class="sym">v<sub>x</sub></span> = <span class="sym">v</span><sub>0</sub>cos<span class="sym">θ</span> 로 <b>끝까지 일정</b>하다.
+          실제로 화면의 파란 화살표는 길이가 전혀 변하지 않고, 빨간 화살표(연직 성분)만 줄었다가 방향이 바뀌어 다시 길어진다.
+          «움직이려면 힘이 필요하다»는 생각은 관성 개념을 놓친 오개념이며, 힘이 없어도 <b>이미 가진 속도</b>는 그대로 유지된다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">4</span>
+        농구 선수가 같은 세기로 던져 같은 지점에 공을 넣으려 할 때 각도가 두 개 나온다.
+        실제 선수는 왜 <b>더 큰 각도</b>(높은 궤도)를 택할까?</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><span class="sym">θ</span>와 90°−<span class="sym">θ</span>는 사거리가 같으므로 도달점이 같다.
+          그러나 큰 각도로 던지면 내려올 때 궤도가 가팔라 공이 링에 <b>거의 수직으로</b> 들어간다.
+          링을 위에서 본 «통과 가능한 넓이»가 넓어져 조금 빗나가도 들어갈 확률이 커진다.
+          시뮬레이션에서 여각 보기를 켜고 도달점 근처의 주황색 속도 화살표 방향을 비교하면
+          큰 각도 쪽이 훨씬 가파르게 떨어지는 것을 확인할 수 있다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">5</span>
+        <b>절벽 위에서 던지는 경우</b>(<span class="sym">h</span><sub>0</sub> = 20 m, <span class="sym">v</span><sub>0</sub> = 20 m/s)
+        가장 멀리 나가는 각도는 여전히 45°일까? (나) 탭에서 확인해 보자.</div>
+      <details><summary>답 확인</summary>
+        <div class="qa"><b>아니다. 45°보다 작아진다.</b> 처음 높이가 있으면 공중에 머무는 시간이 이미 충분히 확보되므로,
+          높이 올리는 데 속도를 쓰기보다 <b>수평 속도를 크게</b> 하는 편이 유리하다.
+          (나) 탭의 <span class="sym">R</span>–<span class="sym">θ</span> 곡선을 보면 최대점이 약 <b>35°</b> 부근으로 옮겨 가고,
+          이때 <span class="sym">R</span> ≈ 57 m 로 45°일 때의 55.5 m 보다 크다.
+          <span class="sym">h</span><sub>0</sub> = 0 으로 되돌리면 최대점이 정확히 45°로 돌아온다.
+          포환던지기·창던지기 선수가 45°보다 낮게 던지는 것도 같은 이유이다.</div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="qt"><span class="no">＊</span> 한눈에 정리 (<span class="sym">h</span><sub>0</sub> = 0 인 경우)</div>
+      <div class="qa">
+        수평: <span class="sym">v<sub>x</sub></span> = <span class="sym">v</span><sub>0</sub>cos<span class="sym">θ</span> (일정) ·
+        <span class="sym">x</span> = <span class="sym">v</span><sub>0</sub>cos<span class="sym">θ</span>·<span class="sym">t</span><br>
+        연직: <span class="sym">v<sub>y</sub></span> = <span class="sym">v</span><sub>0</sub>sin<span class="sym">θ</span> − <span class="sym">gt</span> ·
+        <span class="sym">y</span> = <span class="sym">v</span><sub>0</sub>sin<span class="sym">θ</span>·<span class="sym">t</span> − ½<span class="sym">gt</span>²<br>
+        최고점 <span class="sym">H</span> = (<span class="sym">v</span><sub>0</sub>sin<span class="sym">θ</span>)²/2<span class="sym">g</span> ·
+        비행 시간 <span class="sym">T</span> = 2<span class="sym">v</span><sub>0</sub>sin<span class="sym">θ</span>/<span class="sym">g</span> ·
+        사거리 <span class="sym">R</span> = <span class="sym">v</span><sub>0</sub>²sin2<span class="sym">θ</span>/<span class="sym">g</span> → <b>45°에서 최대</b>
+      </div>
+    </div>
+  </div>
+  </div><!-- /layout -->
+
+  <div class="foot">포물선 운동 · 탐구 시뮬레이션</div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   기본 도구
+   ══════════════════════════════════════════════════════════ */
+const OUT='#463a2b';
+const G=9.8, MASS=0.6;
+const C_VX='#2f6fd0', C_VXD='#1c4c96';     /* 수평 성분 — 파랑 */
+const C_VY='#d93a2b', C_VYD='#a52a1e';     /* 연직 성분 — 빨강 */
+const C_V ='#e8562a', C_VD ='#b83c17';     /* 합성 속도 — 주황 */
+const C_CO='#2ba39b', C_COD='#1d7a74';     /* 여각 궤적 — 청록 */
+const E_K='#7fb3e8', E_P='#57bdb5', E_T='#f0975f';
+
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const fmt=(x,d=1)=>{const v=(+x).toFixed(d);return v==='-0.0'?'0.0':v;};
+
+const st={mode:'a', v0:20, th:45, h0:0, tf:0.32, playing:false,
+          vec:true, key:true, dots:true, dim:true, co:false};
+
+/* 수평 화살표 (len<0 이면 왼쪽) */
+function arrowH(x,y,len,color,dark,th=13,hl=22,hw=27){
+  const L=Math.abs(len); if(L<2)return '';
+  const dir=Math.sign(len);
+  const h=Math.min(hl,L*0.65),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const x2=x+dir*(L-h),tp=x+dir*L;
+  return `<path d="M ${x} ${y-t/2} L ${x2} ${y-t/2} L ${x2} ${y-w/2} L ${tp} ${y}
+    L ${x2} ${y+w/2} L ${x2} ${y+t/2} L ${x} ${y+t/2} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+/* 임의 각도 화살표 (angleDeg: SVG 기준, 0=오른쪽, 90=아래) */
+function arrowA(x,y,len,angleDeg,color,dark,th=12,hl=20,hw=25){
+  const L=Math.max(0,len); if(L<2)return '';
+  const h=Math.min(hl,L*0.6),k=Math.max(h/hl,0.45);
+  const w=hw*k,t=th*k;
+  const r=angleDeg*Math.PI/180, ux=Math.cos(r), uy=Math.sin(r);
+  const px=-uy, py=ux;
+  const sx=x+ux*(L-h), sy=y+uy*(L-h), tx=x+ux*L, ty=y+uy*L;
+  const P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+  return `<path d="M ${P(x+px*t/2,y+py*t/2)} L ${P(sx+px*t/2,sy+py*t/2)}
+    L ${P(sx+px*w/2,sy+py*w/2)} L ${P(tx,ty)} L ${P(sx-px*w/2,sy-py*w/2)}
+    L ${P(sx-px*t/2,sy-py*t/2)} L ${P(x-px*t/2,y-py*t/2)} Z"
+    fill="${color}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+/* 물리 기호 라벨 (흰 테두리로 배경과 분리) */
+function lbl(x,y,main,sub,color,size,anchor){
+  const s=size||19;
+  return `<text x="${x}" y="${y}" fill="${color}" text-anchor="${anchor||'start'}"
+    font-family="Times New Roman, serif" font-style="italic" font-size="${s}" font-weight="700"
+    paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${main}${
+    sub?`<tspan font-size="${s*0.62}" dy="${s*0.24}">${sub}</tspan>`:''}</text>`;
+}
+/* 한글 주석 */
+function txt(x,y,s,color,size,anchor,weight){
+  return `<text x="${x}" y="${y}" fill="${color||'#6b6152'}" text-anchor="${anchor||'start'}"
+    font-family="Pretendard, Malgun Gothic, sans-serif" font-size="${size||14}"
+    font-weight="${weight||400}" paint-order="stroke" stroke="#fff" stroke-width="4"
+    stroke-linejoin="round">${s}</text>`;
+}
+/* 농구공 */
+function ball(cx,cy,r){
+  const k=r/40;
+  return `<g transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${k.toFixed(4)})">
+    <g clip-path="url(#ballClip)">
+      <circle cx="0" cy="0" r="40" fill="url(#gBall)"/>
+      <g stroke="#9a5227" stroke-width="${(3.2/k).toFixed(2)}" fill="none" stroke-linecap="round">
+        <line x1="-40" y1="0" x2="40" y2="0"/>
+        <line x1="0" y1="-40" x2="0" y2="40"/>
+        <path d="M -21,-38 Q -5,0 -21,38"/>
+        <path d="M 21,-38 Q 5,0 21,38"/>
+      </g>
+    </g>
+    <circle cx="0" cy="0" r="40" fill="none" stroke="${OUT}" stroke-width="${(3.2/k).toFixed(2)}"/>
+  </g>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   물리 계산
+   ══════════════════════════════════════════════════════════ */
+function traj(v0,thDeg,h0){
+  const th=thDeg*Math.PI/180;
+  const vx=v0*Math.cos(th), vy0=v0*Math.sin(th);
+  const T=(vy0+Math.sqrt(vy0*vy0+2*G*h0))/G;
+  return {v0:v0,th:thDeg,h0:h0,vx:vx,vy0:vy0,T:T,R:vx*T,
+          tUp:vy0/G, H:vy0*vy0/(2*G), apex:h0+vy0*vy0/(2*G)};
+}
+function P(){ return traj(st.v0, st.th, st.h0); }
+function at(tr,t){
+  return {x:tr.vx*t, y:tr.h0+tr.vy0*t-0.5*G*t*t, vx:tr.vx, vy:tr.vy0-G*t};
+}
+/* 최대 사거리를 주는 각도 (수치 탐색) */
+function bestAngle(v0,h0){
+  let bt=45,bR=-1;
+  for(let a=1;a<=89;a+=0.25){ const R=traj(v0,a,h0).R; if(R>bR){bR=R;bt=a;} }
+  return {th:bt,R:bR};
+}
+
+/* ══════════════════════════════════════════════════════════
+   좌표 변환 / 눈금
+   ══════════════════════════════════════════════════════════ */
+function mkMap(xMax,yMax,box){
+  const w=box.R-box.L, h=box.GY-box.Top;
+  const s=Math.min(w/Math.max(xMax,0.6), h/Math.max(yMax,0.6));
+  const shift=Math.max(0,Math.min(box.maxShift===undefined?290:box.maxShift,(w-xMax*s)/2));
+  const X0=box.L+shift, GY=box.GY;
+  return {s:s, X0:X0, GY:GY,
+          x:X=>X0+X*s, y:Y=>GY-Y*s};
+}
+function niceStep(range,target){
+  const raw=range/Math.max(1,target);
+  const p=Math.pow(10,Math.floor(Math.log10(Math.max(raw,1e-6))));
+  const c=[1,2,2.5,5,10];
+  for(let i=0;i<c.length;i++) if(raw<=c[i]*p) return c[i]*p;
+  return 10*p;
+}
+function pathD(tr,M,t0,t1,n){
+  let d='';
+  for(let i=0;i<=n;i++){
+    const t=t0+(t1-t0)*i/n, p=at(tr,t);
+    d+=(i?' L ':'M ')+M.x(p.x).toFixed(1)+' '+M.y(p.y).toFixed(1);
+  }
+  return d;
+}
+
+/* ══════════════════════════════════════════════════════════
+   (가) 궤적과 속도 분해
+   ══════════════════════════════════════════════════════════ */
+function speedScale(tr){
+  const vLand=Math.sqrt(tr.vy0*tr.vy0+2*G*tr.h0);
+  const vyMax=Math.max(tr.vy0,vLand);
+  const vMax=Math.hypot(tr.vx,vyMax);
+  /* 가로는 105 px, 세로는 78 px 를 넘지 않게 하여 화살표가 무대 밖으로 나가지 않도록 한다 */
+  return Math.max(1.5,Math.min(12,Math.min(102/Math.max(vMax,1), 66/Math.max(vyMax,0.4))));
+}
+/* 한 지점의 속도 분해 그림 */
+function vecAt(M,tr,t,VS,full){
+  const p=at(tr,t);
+  const bx=M.x(p.x), by=M.y(p.y);
+  const lx=p.vx*VS, ly=p.vy*VS;                 /* px, ly>0 이면 위로 */
+  const tipX=bx+lx, tipY=by-ly;
+  const th=full?12:8, hl=full?20:14, hw=full?25:17;
+  let o='';
+  /* 보조 점선(성분 사각형) */
+  o+=`<path d="M ${bx.toFixed(1)} ${by.toFixed(1)} L ${tipX.toFixed(1)} ${by.toFixed(1)}
+        L ${tipX.toFixed(1)} ${tipY.toFixed(1)} M ${bx.toFixed(1)} ${by.toFixed(1)}
+        L ${bx.toFixed(1)} ${tipY.toFixed(1)} L ${tipX.toFixed(1)} ${tipY.toFixed(1)}"
+      fill="none" stroke="#b9ab8f" stroke-width="1.6" stroke-dasharray="5 5"/>`;
+  /* 합성 속도(주황) */
+  const ang=Math.atan2(-p.vy,p.vx)*180/Math.PI;
+  o+=arrowA(bx,by,Math.hypot(lx,ly),ang,C_V,C_VD,th,hl,hw);
+  /* 수평 성분(파랑) */
+  o+=arrowH(bx,by,lx,C_VX,C_VXD,th+1,hl+2,hw+2);
+  /* 연직 성분(빨강) */
+  if(Math.abs(ly)>2) o+=arrowA(bx,by,Math.abs(ly),p.vy>0?270:90,C_VY,C_VYD,th+1,hl+2,hw+2);
+  return {svg:o,bx:bx,by:by,lx:lx,ly:ly,p:p};
+}
+
+function renderA(){
+  const tr=P(), t=st.tf*tr.T, cur=at(tr,t);
+  const co=traj(st.v0,90-st.th,st.h0);
+  const box={L:96,R:900,Top:56,GY:356,maxShift:320};
+  const xMax=Math.max(tr.R, st.co?co.R:0)*1.03;
+  const yMax=Math.max(tr.apex, st.co?co.apex:0)*1.12;
+  const M=mkMap(xMax,yMax,box);
+  const VS=speedScale(tr);
+  let o='';
+
+  /* ── 모눈 ── */
+  const step=niceStep((box.R-box.L)/M.s,10);
+  const gx0=40,gx1=958,gy0=44,gy1=356;
+  let g='';
+  const nA=Math.ceil((gx0-M.X0)/(step*M.s)), nB=Math.floor((gx1-M.X0)/(step*M.s));
+  for(let n=nA;n<=nB&&n-nA<160;n++){
+    const X=M.x(n*step);
+    g+=`<line x1="${X.toFixed(1)}" y1="${gy0}" x2="${X.toFixed(1)}" y2="${gy1}"
+        stroke="${n===0?'#dccfb2':'#f0e8d8'}" stroke-width="${n===0?1.6:1}"/>`;
+  }
+  const mA=0, mB=Math.floor((gy1-gy0)/(step*M.s));
+  for(let n=mA;n<=mB&&n<160;n++){
+    const Y=M.y(n*step);
+    g+=`<line x1="${gx0}" y1="${Y.toFixed(1)}" x2="${gx1}" y2="${Y.toFixed(1)}"
+        stroke="${n===0?'#dccfb2':'#f0e8d8'}" stroke-width="${n===0?1.6:1}"/>`;
+  }
+  o+=`<g>${g}</g>`;
+
+  /* ── 축 ── */
+  o+=`<line x1="${gx0}" y1="356" x2="962" y2="356" stroke="#8b8071" stroke-width="3"/>`;
+  o+=`<path d="M 962,356 L 950,350.5 L 950,361.5 Z" fill="#8b8071"/>`;
+  o+=`<line x1="${M.X0}" y1="356" x2="${M.X0}" y2="42" stroke="#8b8071" stroke-width="3"/>`;
+  o+=`<path d="M ${M.X0},42 L ${M.X0-5.5},54 L ${M.X0+5.5},54 Z" fill="#8b8071"/>`;
+  o+=lbl(966,364,'x','','#8b8071',18);
+  o+=lbl(M.X0-20,50,'y','','#8b8071',18);
+  o+=lbl(M.X0-16,374,'0','','#8b8071',17);
+
+  /* 눈금 숫자 */
+  for(let n=1;n<=nB&&n<40;n++){
+    const X=M.x(n*step); if(X>946)break;
+    o+=txt(X,375,fmt(n*step,step<1?1:0),'#9a8d78',13,'middle');
+  }
+  for(let n=1;n<=mB&&n<40;n++){
+    const Y=M.y(n*step); if(Y<48)break;
+    o+=txt(M.X0-9,Y+5,fmt(n*step,step<1?1:0),'#9a8d78',13,'end');
+  }
+  o+=txt(gx0+6,464,'모눈 한 칸 = '+fmt(step,step<1?1:0)+' m','#a89b86',13,'start');
+
+  /* ── 발사대(처음 높이) ── */
+  if(st.h0>0.05){
+    const yTop=M.y(st.h0);
+    o+=`<path d="M ${M.X0-92},${yTop} L ${M.X0},${yTop} L ${M.X0},356 L ${M.X0-92},356 Z"
+        fill="url(#gRock)" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>`;
+    o+=`<g stroke="#b7a382" stroke-width="2" opacity=".7">
+        <line x1="${M.X0-92}" y1="${yTop+18}" x2="${M.X0-6}" y2="${yTop+22}"/>
+        <line x1="${M.X0-92}" y1="${yTop+44}" x2="${M.X0-6}" y2="${yTop+40}"/></g>`;
+    /* h0 치수 — 발사대 안쪽에 그려 궤적 쪽 글자와 겹치지 않게 한다 */
+    const hx=M.X0-52;
+    o+=arrowA(hx,yTop+4,Math.max(0,356-yTop-8),90,'#9a8a6d','#7a6c52',5,11,14);
+    o+=arrowA(hx,356-4,Math.max(0,356-yTop-8),270,'#9a8a6d','#7a6c52',5,11,14);
+    o+=lbl(hx+9,(yTop+356)/2+6,'h','0','#7a6c52',18);
+  }
+
+  /* ── 여각 궤적 (θ = 45°이면 자기 자신과 겹치므로 생략) ── */
+  if(st.co&&Math.abs(st.th-45)>0.5){
+    o+=`<path d="${pathD(co,M,0,co.T,90)}" fill="none" stroke="${C_CO}"
+        stroke-width="3" stroke-dasharray="9 6" opacity=".95"/>`;
+    const lp=at(co,co.T*(st.th<45?0.22:0.78));
+    o+=txt(M.x(lp.x)-10,M.y(lp.y)-13,(90-st.th)+'°',C_COD,16,'end',700);
+  }
+
+  /* ── 궤적(실선) ── */
+  o+=`<path d="${pathD(tr,M,0,tr.T,120)}" fill="none" stroke="#8b8071" stroke-width="3"/>`;
+  /* 지나온 부분 강조 */
+  if(t>0.001)
+    o+=`<path d="${pathD(tr,M,0,t,80)}" fill="none" stroke="${C_VD}" stroke-width="3.4" opacity=".55"/>`;
+
+  /* ── 0.2 s 간격 점 ── */
+  if(st.dots){
+    for(let k=0;k*0.2<=tr.T+1e-6&&k<200;k++){
+      const tk=k*0.2, p=at(tr,tk);
+      const big=(k%5===0);
+      o+=`<circle cx="${M.x(p.x).toFixed(1)}" cy="${M.y(p.y).toFixed(1)}"
+          r="${big?6:4.2}" fill="${big?'#f0a76b':'#f6cfa8'}" stroke="${OUT}" stroke-width="${big?2.2:1.8}"/>`;
+      /* 현재 공 위치와 겹치는 시각 표시는 생략한다 */
+      if(big&&k>0&&Math.abs(tk-t)>tr.T*0.09)
+        o+=txt(M.x(p.x),M.y(p.y)-13,fmt(tk,1)+'s','#a08c6d',12,'middle',700);
+    }
+  }
+
+  /* ── 치수선: 최고점 H, 사거리 R ── */
+  if(st.dim){
+    const ax=M.x(tr.R/2), ay=M.y(tr.apex);
+    o+=`<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${ax.toFixed(1)}" y2="356"
+        stroke="#b9ab8f" stroke-width="1.8" stroke-dasharray="6 5"/>`;
+    o+=arrowA(ax,ay+3,Math.max(0,356-ay-6),90,'#9a8a6d','#7a6c52',5,12,15);
+    o+=arrowA(ax,353,Math.max(0,356-ay-6),270,'#9a8a6d','#7a6c52',5,12,15);
+    const right=(ax<520);
+    const tx=right?ax+11:ax-11, an=right?'start':'end';
+    o+=`<text x="${tx.toFixed(1)}" y="${(ay+356)/2-4}" text-anchor="${an}" fill="#7a6c52"
+        font-family="Times New Roman, serif" font-size="19" font-weight="700"
+        paint-order="stroke" stroke="#fff" stroke-width="4"><tspan font-style="italic">H</tspan></text>`;
+    o+=txt(tx,(ay+356)/2+16,'= '+fmt(tr.apex,2)+' m','#7a6c52',13.5,an,700);
+
+    /* 사거리 R */
+    const rx=M.x(tr.R), dy=444;
+    o+=`<line x1="${M.X0}" y1="358" x2="${M.X0}" y2="${dy+8}" stroke="#c7b99c" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+    o+=`<line x1="${rx.toFixed(1)}" y1="358" x2="${rx.toFixed(1)}" y2="${dy+8}" stroke="#c7b99c" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+    o+=arrowH(M.X0+2,dy,Math.max(0,rx-M.X0-4),'#9a8a6d','#7a6c52',5,14,17);
+    o+=arrowH(rx-2,dy,-Math.max(0,rx-M.X0-4),'#9a8a6d','#7a6c52',5,14,17);
+    o+=`<text x="${((M.X0+rx)/2).toFixed(1)}" y="${dy-9}" text-anchor="middle" fill="#7a6c52"
+        font-family="Times New Roman, serif" font-size="19" font-weight="700"
+        paint-order="stroke" stroke="#fff" stroke-width="5"><tspan font-style="italic">R</tspan>
+        <tspan font-family="Pretendard, Malgun Gothic, sans-serif" font-style="normal" font-size="15"
+        > = ${fmt(tr.R,2)} m</tspan></text>`;
+  }
+
+  /* ── 핵심 지점 속도 분해(가는 화살표) ── */
+  if(st.vec&&st.key){
+    [0,tr.tUp,tr.T].forEach(function(tk){
+      if(Math.abs(tk-t)<tr.T*0.045) return;      /* 현재 위치와 겹치면 생략 */
+      o+=vecAt(M,tr,tk,VS,false).svg;
+    });
+    const apxD=M.x(tr.R/2)-M.X0;
+    if(Math.abs(tr.tUp-t)>=tr.T*0.26&&apxD>70){
+      const apx=M.x(tr.R/2), apy=M.y(tr.apex);
+      o+=`<text x="${(apx-12).toFixed(1)}" y="${(apy-34).toFixed(1)}" text-anchor="end" fill="${C_VYD}"
+          font-family="Times New Roman, serif" font-size="17" font-weight="700"
+          paint-order="stroke" stroke="#fff" stroke-width="4"><tspan font-style="italic">v</tspan><tspan
+          font-size="11" dy="4" font-style="italic">y</tspan><tspan dy="-4"> = 0</tspan></text>`;
+    }
+  }
+
+  /* ── 공과 현재 속도 ── */
+  const bx=M.x(cur.x), by=M.y(cur.y);
+  o+=ball(bx,by,15);
+  if(st.vec){
+    const V=vecAt(M,tr,t,VS,true);
+    o+=V.svg;
+    /* 라벨 */
+    const lyAbs=Math.abs(V.ly);
+    o+=`<text x="${(bx+V.lx/2).toFixed(1)}" y="${(by+(V.ly>=0?26:-14)).toFixed(1)}" text-anchor="middle"
+        fill="${C_VXD}" font-family="Times New Roman, serif" font-size="17" font-weight="700"
+        paint-order="stroke" stroke="#fff" stroke-width="4.5"><tspan font-style="italic">v</tspan><tspan
+        font-size="11" dy="4" font-style="italic">x</tspan><tspan dy="-4"> = ${fmt(cur.vx,1)}</tspan></text>`;
+    if(lyAbs>16)
+      o+=`<text x="${(bx-11).toFixed(1)}" y="${(by-V.ly/2+5).toFixed(1)}" text-anchor="end"
+          fill="${C_VYD}" font-family="Times New Roman, serif" font-size="17" font-weight="700"
+          paint-order="stroke" stroke="#fff" stroke-width="4.5"><tspan font-style="italic">v</tspan><tspan
+          font-size="11" dy="4" font-style="italic">y</tspan><tspan dy="-4"> = ${fmt(cur.vy,1)}</tspan></text>`;
+    const spd=Math.hypot(cur.vx,cur.vy);
+    const tipx=bx+V.lx, tipy=by-V.ly;
+    const flip=(tipx+140>982);
+    const lyPos=Math.max(58,Math.min(432,tipy+(V.ly>=0?-9:19)));
+    o+=`<text x="${(tipx+(flip?-10:12)).toFixed(1)}" y="${lyPos.toFixed(1)}"
+        text-anchor="${flip?'end':'start'}"
+        fill="${C_VD}" font-family="Times New Roman, serif" font-size="18" font-weight="700"
+        paint-order="stroke" stroke="#fff" stroke-width="4.5"><tspan font-style="italic">v</tspan><tspan
+        > = ${fmt(spd,1)} m/s</tspan></text>`;
+  }
+
+  /* ── 정보 상자 ── */
+  const boxRight=(M.x(tr.R/2)<520);
+  const ix=boxRight?716:46, iy=48, iw=224, ih=st.co?104:84;
+  o+=`<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="10"
+      fill="#fffdf7" stroke="#e0d6c2" stroke-width="1.6" opacity="0.97"/>`;
+  const rowT=[['최고점 <tspan font-family="Times New Roman, serif" font-style="italic">H</tspan>',fmt(tr.apex,2)+' m'],
+              ['사거리 <tspan font-family="Times New Roman, serif" font-style="italic">R</tspan>',fmt(tr.R,2)+' m'],
+              ['비행 시간 <tspan font-family="Times New Roman, serif" font-style="italic">T</tspan>',fmt(tr.T,2)+' s']];
+  rowT.forEach(function(r,i){
+    const yy=iy+24+i*23;
+    o+=`<text x="${ix+13}" y="${yy}" fill="#6b6152"
+        font-family="Pretendard, Malgun Gothic, sans-serif" font-size="14">${r[0]}</text>`;
+    o+=`<text x="${ix+iw-13}" y="${yy}" text-anchor="end" fill="${C_VD}"
+        font-family="Pretendard, Malgun Gothic, sans-serif" font-size="14.5" font-weight="700">${r[1]}</text>`;
+  });
+  if(st.co){
+    o+=`<text x="${ix+13}" y="${iy+24+3*23}" fill="${C_COD}"
+        font-family="Pretendard, Malgun Gothic, sans-serif" font-size="13.5">여각 ${90-st.th}°의 <tspan
+        font-family="Times New Roman, serif" font-style="italic">R</tspan></text>`;
+    o+=`<text x="${ix+iw-13}" y="${iy+24+3*23}" text-anchor="end" fill="${C_COD}"
+        font-family="Pretendard, Malgun Gothic, sans-serif" font-size="14.5" font-weight="700">${fmt(co.R,2)} m</text>`;
+  }
+
+  /* 발사 각도 표시 */
+  const lx0=M.x(0), ly0=M.y(st.h0);
+  const rr=Math.max(22,Math.min(44,(M.x(tr.R)-M.X0)*0.42)), a0=st.th*Math.PI/180;
+  o+=`<path d="M ${(lx0+rr).toFixed(1)} ${ly0.toFixed(1)} A ${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 0 ${(lx0+rr*Math.cos(a0)).toFixed(1)} ${(ly0-rr*Math.sin(a0)).toFixed(1)}"
+      fill="none" stroke="${C_VD}" stroke-width="2.2"/>`;
+  o+=lbl(lx0+rr*Math.cos(a0/2)+8,ly0-rr*Math.sin(a0/2)+6,'θ','',C_VD,18);
+
+  return o;
+}
+
+/* ══════════════════════════════════════════════════════════
+   (나) 각도와 사거리
+   ══════════════════════════════════════════════════════════ */
+function renderB(){
+  const tr=P(), co=traj(st.v0,90-st.th,st.h0);
+  const best=bestAngle(st.v0,st.h0);
+  const fanA=[10,20,30,40,50,60,70,80];
+  let xMax=Math.max(tr.R,co.R,best.R), yMax=Math.max(tr.apex,co.apex);
+  fanA.forEach(function(a){const q=traj(st.v0,a,st.h0);
+    xMax=Math.max(xMax,q.R); yMax=Math.max(yMax,q.apex);});
+  const M=mkMap(xMax*1.05,yMax*1.12,{L:74,R:512,Top:96,GY:372,maxShift:60});
+  let o='';
+
+  /* ── 왼쪽: 궤적 부채꼴 ── */
+  o+=`<rect x="42" y="52" width="492" height="392" rx="12" fill="#fffdf7" stroke="#e6ddc9" stroke-width="1.5"/>`;
+  o+=txt(58,76,'같은 처음 속력으로 각도만 바꾼 궤적','#5f574a',15,'start',700);
+  o+=`<line x1="52" y1="372" x2="524" y2="372" stroke="#8b8071" stroke-width="2.6"/>`;
+  o+=`<line x1="${M.X0}" y1="372" x2="${M.X0}" y2="${Math.max(94,M.y(yMax*1.05)).toFixed(1)}"
+      stroke="#8b8071" stroke-width="2.2"/>`;
+  if(st.h0>0.05){
+    const yTop=M.y(st.h0);
+    o+=`<path d="M 52,${yTop} L ${M.X0},${yTop} L ${M.X0},372 L 52,372 Z"
+        fill="url(#gRock)" stroke="${OUT}" stroke-width="2.4"/>`;
+  }
+  fanA.forEach(function(a){
+    const q=traj(st.v0,a,st.h0);
+    o+=`<path d="${pathD(q,M,0,q.T,60)}" fill="none" stroke="#ded2b8" stroke-width="2"/>`;
+  });
+  const q45=traj(st.v0,45,st.h0);
+  o+=`<path d="${pathD(q45,M,0,q45.T,70)}" fill="none" stroke="${C_VX}"
+      stroke-width="2.2" stroke-dasharray="7 5" opacity=".85"/>`;
+  if(st.co&&Math.abs(st.th-45)>0.5){
+    o+=`<path d="${pathD(co,M,0,co.T,70)}" fill="none" stroke="${C_CO}" stroke-width="3" stroke-dasharray="9 6"/>`;
+    const lp=at(co,co.T*(st.th<45?0.24:0.76));
+    o+=txt(M.x(lp.x)-7,M.y(lp.y)-8,(90-st.th)+'°',C_COD,14,'end',700);
+  }
+  o+=`<path d="${pathD(tr,M,0,tr.T,80)}" fill="none" stroke="${C_V}" stroke-width="3.6"/>`;
+  o+=txt(M.x(tr.R*0.5),M.y(tr.apex)-11,st.th+'°',C_VD,16,'middle',700);
+  o+=ball(M.x(tr.R),M.y(0)-11,11);
+  o+=`<circle cx="${M.x(co.R).toFixed(1)}" cy="${(M.y(0)-6).toFixed(1)}" r="${st.co?6:0}"
+      fill="${C_CO}" stroke="${OUT}" stroke-width="2"/>`;
+  {
+    const gs=niceStep(xMax,6);
+    let gg='';
+    for(let n=1;n*gs<=xMax*1.05;n++){
+      const X=M.x(n*gs); if(X>520)break;
+      gg+=`<line x1="${X.toFixed(1)}" y1="372" x2="${X.toFixed(1)}" y2="378" stroke="#b8aa8e" stroke-width="2"/>`;
+      gg+=txt(X,392,fmt(n*gs,0),'#a89b86',12,'middle');
+    }
+    o+=gg;
+    o+=txt(58,414,'가로 눈금 한 칸 = '+fmt(gs,0)+' m','#a89b86',12.5,'start');
+  }
+  o+=txt(58,436,'회색 = 10°~80°, 파란 점선 = 45°, 주황 = 현재 각도','#8a7c68',13,'start');
+
+  /* ── 오른쪽: R–θ 그래프 ── */
+  const GX0=596,GX1=946,GY0=96,GY1=372;
+  const Rax=best.R*1.14;
+  const gx=a=>GX0+(a/90)*(GX1-GX0);
+  const gy=R=>GY1-(R/Rax)*(GY1-GY0);
+  o+=`<rect x="562" y="52" width="396" height="392" rx="12" fill="#fffdf7" stroke="#e6ddc9" stroke-width="1.5"/>`;
+  o+=txt(578,76,'각도 θ 에 따른 사거리 R','#5f574a',15,'start',700);
+  const rs=niceStep(Rax,5);
+  for(let n=0;n*rs<=Rax;n++){
+    const Y=gy(n*rs);
+    o+=`<line x1="${GX0}" y1="${Y.toFixed(1)}" x2="${GX1}" y2="${Y.toFixed(1)}"
+        stroke="#efe7d6" stroke-width="1"/>`;
+    o+=txt(GX0-8,Y+5,fmt(n*rs,0),'#a89b86',12,'end');
+  }
+  for(let a=0;a<=90;a+=15){
+    o+=`<line x1="${gx(a).toFixed(1)}" y1="${GY0}" x2="${gx(a).toFixed(1)}" y2="${GY1}"
+        stroke="#efe7d6" stroke-width="1"/>`;
+    o+=txt(gx(a),GY1+20,a+'°','#a89b86',12,'middle');
+  }
+  o+=`<line x1="${GX0}" y1="${GY1}" x2="${GX1+8}" y2="${GY1}" stroke="#8b8071" stroke-width="2.6"/>`;
+  o+=`<line x1="${GX0}" y1="${GY1}" x2="${GX0}" y2="${GY0-8}" stroke="#8b8071" stroke-width="2.6"/>`;
+  o+=lbl(GX1+2,GY1+34,'θ','','#8b8071',17,'middle');
+  o+=lbl(GX0-30,GY0-2,'R','','#8b8071',17);
+  o+=txt(GX0-30,GY0+16,'(m)','#8b8071',12,'start');
+  let d='';
+  for(let a=0;a<=90;a+=0.5){
+    const R=traj(st.v0,a,st.h0).R;
+    d+=(a?' L ':'M ')+gx(a).toFixed(1)+' '+gy(R).toFixed(1);
+  }
+  o+=`<path d="${d}" fill="none" stroke="${C_V}" stroke-width="3.2"/>`;
+  /* 45° 기준선 */
+  o+=`<line x1="${gx(45).toFixed(1)}" y1="${GY0}" x2="${gx(45).toFixed(1)}" y2="${GY1}"
+      stroke="${C_VX}" stroke-width="2" stroke-dasharray="6 5"/>`;
+  /* 최대점 */
+  o+=`<circle cx="${gx(best.th).toFixed(1)}" cy="${gy(best.R).toFixed(1)}" r="6.5"
+      fill="#fff" stroke="${C_VD}" stroke-width="3"/>`;
+  o+=txt(gx(best.th),gy(best.R)-14,'최대 '+fmt(best.R,1)+' m',C_VD,13.5,'middle',700);
+  o+=txt(gx(best.th),gy(best.R)-31,'θ = '+fmt(best.th,1)+'°',C_VD,13.5,'middle',700);
+  /* 현재 각도 */
+  o+=`<line x1="${gx(st.th).toFixed(1)}" y1="${gy(tr.R).toFixed(1)}" x2="${gx(st.th).toFixed(1)}" y2="${GY1}"
+      stroke="#c7b99c" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  o+=`<line x1="${GX0}" y1="${gy(tr.R).toFixed(1)}" x2="${gx(st.th).toFixed(1)}" y2="${gy(tr.R).toFixed(1)}"
+      stroke="#c7b99c" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  o+=`<circle cx="${gx(st.th).toFixed(1)}" cy="${gy(tr.R).toFixed(1)}" r="7" fill="${C_V}" stroke="${OUT}" stroke-width="2.4"/>`;
+  if(st.co){
+    o+=`<circle cx="${gx(90-st.th).toFixed(1)}" cy="${gy(co.R).toFixed(1)}" r="7"
+        fill="${C_CO}" stroke="${OUT}" stroke-width="2.4"/>`;
+  }
+  o+=txt(578,404,st.h0<0.05
+      ? 'h₀ = 0 이면 곡선은 45°에서 좌우 대칭이고 45°가 최대이다.'
+      : 'h₀ > 0 이면 최대점이 45°보다 왼쪽으로 옮겨 간다.','#8a7c68',13,'start');
+  o+=txt(578,426,'θ 와 90°−θ 의 R 이 같은 것은 h₀ = 0 일 때뿐이다.','#8a7c68',13,'start');
+  return o;
+}
+
+/* ══════════════════════════════════════════════════════════
+   (다) 역학적 에너지
+   ══════════════════════════════════════════════════════════ */
+function energyAt(tr,t){
+  const p=at(tr,t);
+  const Ek=0.5*MASS*(p.vx*p.vx+p.vy*p.vy);
+  const Ep=MASS*G*Math.max(0,p.y);
+  return {Ek:Ek,Ep:Ep,E:Ek+Ep,p:p};
+}
+function renderC(){
+  const tr=P(), t=st.tf*tr.T;
+  const M=mkMap(tr.R*1.03,tr.apex*1.15,{L:96,R:948,Top:44,GY:238,maxShift:250});
+  const e=energyAt(tr,t), Etot=0.5*MASS*st.v0*st.v0+MASS*G*st.h0;
+  let o='';
+
+  /* ── 위: 궤적 ── */
+  o+=`<line x1="40" y1="238" x2="960" y2="238" stroke="#8b8071" stroke-width="2.6"/>`;
+  if(st.h0>0.05){
+    const yTop=M.y(st.h0);
+    o+=`<path d="M ${M.X0-80},${yTop} L ${M.X0},${yTop} L ${M.X0},238 L ${M.X0-80},238 Z"
+        fill="url(#gRock)" stroke="${OUT}" stroke-width="2.6"/>`;
+  }
+  o+=`<path d="${pathD(tr,M,0,tr.T,110)}" fill="none" stroke="#c9b998" stroke-width="2.6"/>`;
+  o+=`<path d="${pathD(tr,M,0,Math.max(t,0.0001),70)}" fill="none" stroke="${C_VD}" stroke-width="3.2" opacity=".55"/>`;
+  const bx=M.x(e.p.x), by=M.y(e.p.y);
+  o+=`<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${bx.toFixed(1)}" y2="238"
+      stroke="${E_P}" stroke-width="2" stroke-dasharray="5 5"/>`;
+  o+=ball(bx,by,14);
+  o+=txt(bx+19,by-9,'y = '+fmt(Math.max(0,e.p.y),2)+' m','#1d7a74',13.5,'start',700);
+  o+=txt(48,64,'같은 궤적에서 위치에 따라 두 에너지가 어떻게 바뀌는지 보자.','#8a7c68',13.5,'start');
+
+  /* ── 아래 왼쪽: 에너지 막대 ── */
+  const base=430, hMax=118, bw=54;
+  const bars=[['운동 에너지',e.Ek,E_K,'#4f8ec9'],['위치 에너지',e.Ep,E_P,'#1d7a74'],['역학적 에너지',e.E,E_T,'#c9722f']];
+  o+=`<rect x="42" y="268" width="330" height="196" rx="12" fill="#fffdf7" stroke="#e6ddc9" stroke-width="1.5"/>`;
+  o+=txt(58,290,'에너지 막대 (질량 0.6 kg)','#5f574a',14.5,'start',700);
+  o+=`<line x1="58" y1="${base}" x2="356" y2="${base}" stroke="#8b8071" stroke-width="2.4"/>`;
+  bars.forEach(function(b,i){
+    const x=82+i*94;
+    const h=Etot>0?Math.max(1,b[1]/Etot*hMax):1;
+    o+=`<rect x="${x}" y="${(base-h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}"
+        fill="${b[2]}" stroke="${OUT}" stroke-width="2.4" rx="3"/>`;
+    o+=txt(x+bw/2,base-h-8,fmt(b[1],1)+' J',b[3],13.5,'middle',700);
+    o+=txt(x+bw/2,base+18,b[0],'#7d7263',12.5,'middle');
+  });
+
+  /* ── 아래 오른쪽: 에너지-시간 그래프 ── */
+  const AX0=452,AX1=944,AY0=300,AY1=424;
+  const Emax=Etot*1.18;
+  const ex=tt=>AX0+(tt/tr.T)*(AX1-AX0);
+  const ey=E=>AY1-(E/Emax)*(AY1-AY0);
+  o+=`<rect x="392" y="268" width="566" height="196" rx="12" fill="#fffdf7" stroke="#e6ddc9" stroke-width="1.5"/>`;
+  o+=txt(408,290,'시간에 따른 에너지 변화 (J)','#5f574a',14.5,'start',700);
+  const es=niceStep(Emax,4);
+  for(let n=0;n*es<=Emax;n++){
+    const Y=ey(n*es);
+    o+=`<line x1="${AX0}" y1="${Y.toFixed(1)}" x2="${AX1}" y2="${Y.toFixed(1)}" stroke="#efe7d6" stroke-width="1"/>`;
+    o+=txt(AX0-8,Y+5,fmt(n*es,0),'#a89b86',11.5,'end');
+  }
+  o+=`<line x1="${AX0}" y1="${AY1}" x2="${AX1+6}" y2="${AY1}" stroke="#8b8071" stroke-width="2.4"/>`;
+  o+=`<line x1="${AX0}" y1="${AY1}" x2="${AX0}" y2="${AY0-6}" stroke="#8b8071" stroke-width="2.4"/>`;
+  o+=lbl(AX1+4,AY1+20,'t','','#8b8071',16);
+  let dk='',dp='',de='';
+  for(let i=0;i<=80;i++){
+    const tt=tr.T*i/80, q=energyAt(tr,tt);
+    dk+=(i?' L ':'M ')+ex(tt).toFixed(1)+' '+ey(q.Ek).toFixed(1);
+    dp+=(i?' L ':'M ')+ex(tt).toFixed(1)+' '+ey(q.Ep).toFixed(1);
+    de+=(i?' L ':'M ')+ex(tt).toFixed(1)+' '+ey(q.E ).toFixed(1);
+  }
+  o+=`<path d="${dp}" fill="none" stroke="${E_P}" stroke-width="3"/>`;
+  o+=`<path d="${dk}" fill="none" stroke="${E_K}" stroke-width="3"/>`;
+  o+=`<path d="${de}" fill="none" stroke="${E_T}" stroke-width="3.4"/>`;
+  o+=`<line x1="${ex(t).toFixed(1)}" y1="${AY0-4}" x2="${ex(t).toFixed(1)}" y2="${AY1}"
+      stroke="#b9ab8f" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+  [[e.Ep,E_P],[e.Ek,E_K],[e.E,E_T]].forEach(function(q){
+    o+=`<circle cx="${ex(t).toFixed(1)}" cy="${ey(q[0]).toFixed(1)}" r="5.5" fill="${q[1]}" stroke="${OUT}" stroke-width="2"/>`;
+  });
+  for(let n=0;n<=4;n++){
+    const tt=tr.T*n/4;
+    o+=txt(ex(tt),AY1+16,fmt(tt,1)+'s','#a89b86',11.5,'middle');
+  }
+  /* 범례 */
+  const leg=[['운동',E_K],['위치',E_P],['역학적(합)',E_T]];
+  leg.forEach(function(L,i){
+    const x=636+i*106;
+    o+=`<line x1="${x}" y1="285" x2="${x+22}" y2="285" stroke="${L[1]}" stroke-width="4"/>`;
+    o+=txt(x+27,290,L[0],'#7d7263',12.5,'start');
+  });
+  o+=txt(408,458,'역학적 에너지(주황)는 항상 '+fmt(Etot,1)+' J 로 일정하다 — 역학적 에너지 보존','#8a7c68',13,'start');
+  return o;
+}
+
+/* ══════════════════════════════════════════════════════════
+   패널 · 캡션
+   ══════════════════════════════════════════════════════════ */
+function panel(){
+  const tr=P(), t=st.tf*tr.T, cur=at(tr,t);
+  const sinT=Math.sin(st.th*Math.PI/180), cosT=Math.cos(st.th*Math.PI/180);
+
+  $('vV0').textContent=fmt(st.v0,1)+' m/s';
+  $('vTh').textContent=st.th+'°';
+  $('vH0').textContent=fmt(st.h0,1)+' m';
+  $('vT').textContent=fmt(t,2)+' s';
+
+  /* 최고점 */
+  $('calcH').className='calc';
+  $('calcH').innerHTML=
+    `<div class="eq"><span class="sym">H</span> = (<span class="sym">v</span><sub>0</sub>sin<span class="sym">θ</span>)² / 2<span class="sym">g</span></div>`+
+    `<div class="st">= (${fmt(st.v0,1)} × ${fmt(sinT,3)})² ÷ (2 × 9.8) = <b>${fmt(tr.H,2)} m</b><br>`+
+    (st.h0>0.05
+      ? `지면 기준 최고점 = ${fmt(st.h0,1)} + ${fmt(tr.H,2)} = <b>${fmt(tr.apex,2)} m</b>`
+      : `올라가는 데 걸린 시간 <span class="sym">t</span><sub>H</sub> = ${fmt(tr.vy0,2)} ÷ 9.8 = <b>${fmt(tr.tUp,2)} s</b>`)+
+    `</div>`;
+
+  /* 사거리 */
+  const isMax=(st.h0<0.05&&Math.abs(st.th-45)<0.6);
+  const cR=$('calcR');
+  cR.className='calc'+(isMax?' good':'');
+  if(st.h0<0.05){
+    cR.innerHTML=
+      `<div class="eq"><span class="sym">R</span> = <span class="sym">v</span><sub>0</sub>²sin2<span class="sym">θ</span> / <span class="sym">g</span></div>`+
+      `<div class="st">= ${fmt(st.v0,1)}² × sin${fmt(2*st.th,0)}° ÷ 9.8<br>`+
+      `= ${fmt(st.v0*st.v0,0)} × ${fmt(Math.sin(2*st.th*Math.PI/180),3)} ÷ 9.8 = <b>${fmt(tr.R,2)} m</b><br>`+
+      `<span class="sym">T</span> = 2<span class="sym">v</span><sub>0</sub>sin<span class="sym">θ</span>/<span class="sym">g</span> = <b>${fmt(tr.T,2)} s</b>`+
+      (isMax?'<br><b>sin2θ = 1 → 45°에서 사거리가 최대이다.</b>':'')+
+      `</div>`;
+  }else{
+    cR.innerHTML=
+      `<div class="eq"><span class="sym">R</span> = <span class="sym">v</span><sub>0</sub>cos<span class="sym">θ</span> × <span class="sym">T</span></div>`+
+      `<div class="st"><span class="sym">T</span> = (${fmt(tr.vy0,2)} + √(${fmt(tr.vy0*tr.vy0,1)} + 2×9.8×${fmt(st.h0,1)})) ÷ 9.8 = <b>${fmt(tr.T,2)} s</b><br>`+
+      `<span class="sym">R</span> = ${fmt(tr.vx,2)} × ${fmt(tr.T,2)} = <b>${fmt(tr.R,2)} m</b><br>`+
+      `<span style="color:#a0521f">처음 높이가 있으므로 <span class="sym">R</span> = <span class="sym">v</span><sub>0</sub>²sin2<span class="sym">θ</span>/<span class="sym">g</span> 공식은 쓸 수 없다.</span></div>`;
+  }
+
+  /* 실시간 */
+  const spd=Math.hypot(cur.vx,cur.vy);
+  const en=energyAt(tr,t);
+  $('live').innerHTML=
+    `<span class="sym">t</span> = <b>${fmt(t,2)} s</b> · `+
+    `<span class="sym">x</span> = <b>${fmt(cur.x,2)} m</b> · `+
+    `<span class="sym">y</span> = <b>${fmt(Math.max(0,cur.y),2)} m</b><br>`+
+    `<span class="sym">v<sub>x</sub></span> = <b>${fmt(cur.vx,2)}</b> · `+
+    `<span class="sym">v<sub>y</sub></span> = <b>${fmt(cur.vy,2)}</b> · `+
+    `<span class="sym">v</span> = <b>${fmt(spd,2)} m/s</b><br>`+
+    `운동 <b>${fmt(en.Ek,1)} J</b> + 위치 <b>${fmt(en.Ep,1)} J</b> = <b>${fmt(en.E,1)} J</b>`;
+
+  /* 캡션 */
+  const co=traj(st.v0,90-st.th,st.h0);
+  let cap='';
+  if(st.mode==='a'){
+    cap=`수평 방향은 힘이 0이므로 <b>등속 운동</b>(<span class="fig">x</span> = <span class="fig">v</span><sub>0</sub>cos<span class="fig">θ</span>·<span class="fig">t</span>),
+      연직 방향은 중력만 받아 <b>등가속도 운동</b>(<span class="fig">y</span> = <span class="fig">v</span><sub>0</sub>sin<span class="fig">θ</span>·<span class="fig">t</span> − ½<span class="fig">gt</span>²)을 한다.
+      파란 화살표는 길이가 <b>변하지 않고</b>, 빨간 화살표만 짧아졌다가 방향이 바뀌어 다시 길어진다.`;
+    if(st.co) cap+=` <span style="color:#1d7a74">여각 ${90-st.th}° 궤적의 사거리는 ${fmt(co.R,2)} m 로,
+      ${st.h0<0.05?'현재 각도와 <b>정확히 같다</b>':'처음 높이가 있어 현재 각도와 <b>다르다</b>'}.</span>`;
+  }else if(st.mode==='b'){
+    const b=bestAngle(st.v0,st.h0);
+    cap=`<span class="fig">R</span> = <span class="fig">v</span><sub>0</sub>²sin2<span class="fig">θ</span>/<span class="fig">g</span> 이므로
+      <span class="fig">h</span><sub>0</sub> = 0 일 때 곡선은 45°에 대해 좌우 대칭이고 <b>45°에서 최대</b>가 된다.
+      지금 조건(<span class="fig">v</span><sub>0</sub> = ${fmt(st.v0,1)} m/s, <span class="fig">h</span><sub>0</sub> = ${fmt(st.h0,1)} m)에서
+      최대 사거리는 <b>${fmt(b.th,1)}°</b>일 때 <b>${fmt(b.R,2)} m</b>이다.`;
+  }else{
+    cap=`올라갈 때는 운동 에너지가 위치 에너지로, 내려올 때는 그 반대로 바뀐다.
+      두 에너지의 합인 <b>역학적 에너지는 ${fmt(0.5*MASS*st.v0*st.v0+MASS*G*st.h0,1)} J 로 일정</b>하다.
+      최고점에서도 <span class="fig">v<sub>x</sub></span> = ${fmt(tr.vx,2)} m/s 는 남아 있으므로 운동 에너지가 0이 되지는 않는다.`;
+  }
+  $('caption').innerHTML=cap;
+}
+
+function render(){
+  let out='';
+  if(st.mode==='a') out=renderA();
+  else if(st.mode==='b') out=renderB();
+  else out=renderC();
+  $('scene').innerHTML=out;
+  panel();
+}
+
+/* ══════════════════════════════════════════════════════════
+   애니메이션
+   ══════════════════════════════════════════════════════════ */
+let last=0;
+function loop(ts){
+  if(!st.playing){last=0;return;}
+  if(!last)last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(dt<=0){ requestAnimationFrame(loop); return; }
+  const T=P().T;
+  st.tf+=dt*0.55/Math.max(T,0.2);
+  if(st.tf>=1){ st.tf=1; st.playing=false; $('play').textContent='▶ 던지기'; }
+  $('sT').value=st.tf;
+  render();
+  if(st.playing) requestAnimationFrame(loop);
+}
+function stop(){ st.playing=false; last=0; $('play').textContent='▶ 던지기'; }
+
+/* ══════════════════════════════════════════════════════════
+   이벤트
+   ══════════════════════════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(function(t){
+  t.onclick=function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');});
+    t.classList.add('on'); st.mode=t.dataset.mode; render();
+  };
+});
+$('sV0').oninput=function(e){ st.v0=+e.target.value; render(); };
+$('sTh').oninput=function(e){ st.th=+e.target.value; render(); };
+$('sH0').oninput=function(e){ st.h0=+e.target.value; render(); };
+$('sT').oninput =function(e){ stop(); st.tf=+e.target.value; render(); };
+$('cVec').onchange =function(e){ st.vec =e.target.checked; render(); };
+$('cKey').onchange =function(e){ st.key =e.target.checked; render(); };
+$('cDots').onchange=function(e){ st.dots=e.target.checked; render(); };
+$('cDim').onchange =function(e){ st.dim =e.target.checked; render(); };
+$('cCo').onchange  =function(e){ st.co  =e.target.checked; render(); };
+
+$('play').onclick=function(){
+  if(st.playing){ stop(); return; }
+  if(st.tf>=0.999) st.tf=0;
+  st.playing=true; $('play').textContent='⏸ 멈춤';
+  requestAnimationFrame(loop);
+};
+$('reset').onclick=function(){ stop(); st.tf=0; $('sT').value=0; render(); };
+
+document.querySelectorAll('.preset').forEach(function(b){
+  b.onclick=function(){
+    const p=b.dataset.p.split(',');
+    st.v0=+p[0]; st.th=+p[1]; st.h0=+p[2];
+    $('sV0').value=st.v0; $('sTh').value=st.th; $('sH0').value=st.h0;
+    st.co=(st.th===30||st.th===60); $('cCo').checked=st.co;
+    stop(); st.tf=0.32; $('sT').value=st.tf; render();
+  };
+});
+
+render();
+</script>
+</body>
+</html>
